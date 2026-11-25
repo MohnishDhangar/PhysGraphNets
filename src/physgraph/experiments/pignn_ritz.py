@@ -35,11 +35,15 @@ class MeshCase:
         return self.row['family'], self.row['category']
 
 
-def _case(row,n,basis):
+def _case(row,n,basis,family_basis):
     identity,mesh,case = build_instance(row['specification'],n)
     if identity != row['identity']:
         raise ValueError('input mesh does not match frozen identity')
-    return MeshCase(row,n,mesh,case.problem,prepare_ritz_graph(mesh,case.problem,**basis))
+    selected = family_basis.get(row['family'],basis)
+    degree = basis['degree']
+    width = degree*(degree+3)//2+basis['sine_modes']**2 if selected != basis else None
+    graph = prepare_ritz_graph(mesh,case.problem,**selected,padded_width=width)
+    return MeshCase(row,n,mesh,case.problem,graph)
 
 
 def _transform(cases,floor):
@@ -148,10 +152,11 @@ def run(config_path,archive,output):
     output.mkdir(parents=True)
     runs = []
     with cpu_runtime(1):
-        train = [_case(row,n,config['basis']) for row in pool['train'] for n in config['train_resolutions']]
-        dev = [_case(row,n,config['basis']) for row in pool['dev'] for n in config['dev_resolutions']]
+        family_basis = config.get('family_basis',{})
+        train = [_case(row,n,config['basis'],family_basis) for row in pool['train'] for n in config['train_resolutions']]
+        dev = [_case(row,n,config['basis'],family_basis) for row in pool['dev'] for n in config['dev_resolutions']]
         transforms = _transform(train,config['whitening_floor'])
-        _,training = _pack(train,transforms)
+        train_bases,training = _pack(train,transforms)
         bases,validation = _pack(dev,transforms)
         for seed in config['seeds']:
             torch.manual_seed(seed)
@@ -160,6 +165,8 @@ def run(config_path,archive,output):
             with torch.no_grad():
                 coefficients = (bases @ model(*validation[:2]).unsqueeze(-1)).squeeze(-1)
                 result['L0'] = _evaluate(dev,coefficients,criteria,'dev')
+                fitted = (train_bases @ model(*training[:2]).unsqueeze(-1)).squeeze(-1)
+                result['L0_train'] = _evaluate(train,fitted,criteria,'train')
             path = output/f'seed_{seed}.pt'
             torch.save(dict(model=model.state_dict(),transforms=transforms,config=config),path)
             result['checkpoint_sha256'] = checksum(path)

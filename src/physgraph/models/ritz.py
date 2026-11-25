@@ -24,7 +24,8 @@ class RitzOperator(nn.Module):
 
     def forward(self, stiffness, load):
         diagonal = stiffness.diagonal(dim1=-2,dim2=-1)
-        strength = diagonal.mean(dim=-1).clamp_min(1e-8)
+        active = (diagonal > 1e-12*diagonal.amax(dim=-1,keepdim=True)).sum(dim=-1).clamp_min(1)
+        strength = (diagonal.sum(dim=-1)/active).clamp_min(1e-8)
         scaled_load = load/strength[:,None]
         i,j = self.triangle
         features = stiffness[:,i,j]/strength[:,None]

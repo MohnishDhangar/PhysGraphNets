@@ -1,0 +1,40 @@
+{
+  "protocol": "experiments/scalar_round3.json",
+  "train_resolutions": [
+    3,
+    5
+  ],
+  "dev_resolutions": [
+    3,
+    5,
+    7,
+    9
+  ],
+  "basis": {
+    "degree": 6,
+    "sine_modes": 3
+  },
+  "whitening_floor": 0.002,
+  "width": 96,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "adam_updates": 2600,
+  "learning_rate": 0.001,
+  "polish_updates": 80,
+  "fit_seconds_per_seed": 100,
+  "selection": "Lowest mean normalized weak potential increment on unchanged dev grid, earliest tie.",
+  "hypothesis": "A smaller square trial dictionary removes modes unresolved by n=3/5 while keeping the curved-domain basis fixed.",
+  "family_basis": {
+    "square": {
+      "degree": 2,
+      "sine_modes": 2
+    },
+    "graded_square": {
+      "degree": 2,
+      "sine_modes": 2
+    }
+  }
+}

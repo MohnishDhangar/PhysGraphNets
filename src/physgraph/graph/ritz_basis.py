@@ -50,10 +50,14 @@ def _trace_extension(mesh, problem, fields):
     return torch.from_numpy(extension)
 
 
-def prepare_ritz_graph(mesh, problem, *, degree, sine_modes):
+def prepare_ritz_graph(mesh, problem, *, degree, sine_modes, padded_width=None):
     """Project element and boundary integrals without solving a PDE."""
     op = prepare_weak_form(mesh,problem,energy_limit=0)
     b = torch.from_numpy(trial_values(mesh.nodes,degree,sine_modes))
+    if padded_width is not None:
+        if padded_width < b.shape[1]:
+            raise ValueError('trial width cannot exceed the shared model width')
+        b = torch.nn.functional.pad(b,(0,padded_width-b.shape[1]))
     extension = _trace_extension(mesh,problem,torch.column_stack((op.values,b)).numpy())
     offset = op.constrain(extension[:,0])
     basis = torch.where(op.prescribed[:,None],0.,b-extension[:,1:]).contiguous()
