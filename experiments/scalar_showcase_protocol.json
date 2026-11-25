@@ -1,0 +1,42 @@
+{
+  "pool": {"train": {"seed": 26112511, "per_family": 20}, "dev": {"seed": 26112533, "per_family": 4}},
+  "protected_protocols": [
+    "configs/experiments/pignn_recovery_locked_holdout.json",
+    "configs/experiments/pignn_transfer_locked_20261117.json",
+    "configs/experiments/pignn_potential_locked_20261125.json"
+  ],
+  "dev_resolutions": [3, 5, 7, 9],
+  "criteria": {
+    "relative_fem_l2": {"mean": 0.05, "max": 0.10},
+    "relative_fem_h1": {"mean": 0.20, "max": 0.40},
+    "max_dirichlet_error": {"max": 1e-12}
+  },
+  "selection": "Mean normalized mass residual on development fields, earliest tie, eligibility requires every seed-resolution cell",
+  "advance": "All five model seeds must meet the frozen gates at every trained and unseen development resolution before the protected holdout",
+  "nodal_caps": {"Adam": 300, "L-BFGS": 120, "CG": 1500},
+  "diagnostics": [
+    {"name":"ladder_1", "seed":0, "instances":1, "resolutions":[3], "epochs":4096, "score_every":100, "seconds":38, "checkpoints":[100,250,1000,4000]},
+    {"name":"ladder_2", "seed":0, "instances":2, "resolutions":[3], "epochs":1000, "score_every":50, "seconds":38, "checkpoints":[100,250,1000]},
+    {"name":"ladder_4", "seed":0, "instances":4, "resolutions":[3], "epochs":250, "seconds":36, "checkpoints":[100,250]},
+    {"name":"ladder_8", "seed":0, "instances":8, "resolutions":[3], "epochs":250, "seconds":36, "checkpoints":[100,250]},
+    {"name":"ladder_all", "seed":0, "instances":100, "resolutions":[3], "epochs":100, "seconds":55, "checkpoints":[10,50,100]},
+    {"name":"ladder_8_multi", "seed":0, "instances":8, "resolutions":[3,5], "epochs":250, "seconds":65, "checkpoints":[100,250]},
+    {"name":"matched_baseline", "seed":0, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "checkpoints":[10,50,100]},
+    {"name":"matched_baseline", "seed":1, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "checkpoints":[10,50,100]},
+    {"name":"matched_baseline", "seed":2, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "checkpoints":[10,50,100]},
+    {"name":"supervised_control", "seed":0, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "class":"L2"},
+    {"name":"hybrid_control", "seed":0, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "class":"L1"}
+  ],
+  "hypotheses": {
+    "H1": [
+      {"name":"longer", "seed":0, "instances":10, "resolutions":[3,5], "epochs":250, "seconds":100},
+      {"name":"longer", "seed":1, "instances":10, "resolutions":[3,5], "epochs":250, "seconds":100},
+      {"name":"longer", "seed":2, "instances":10, "resolutions":[3,5], "epochs":250, "seconds":100}
+    ],
+    "H2": [
+      {"name":"initial_scale", "seed":0, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "initial_balance":true},
+      {"name":"initial_scale", "seed":1, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "initial_balance":true},
+      {"name":"initial_scale", "seed":2, "instances":10, "resolutions":[3,5], "epochs":100, "seconds":100, "initial_balance":true}
+    ]
+  }
+}

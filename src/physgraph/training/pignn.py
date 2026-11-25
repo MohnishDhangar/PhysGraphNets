@@ -117,6 +117,33 @@ def predict(model, sample, normalization, *, apply_correction=True):
     return field
 
 
+def fit_input_normalization(training, method):
+    # Input statistics are fit only on training data. No solution normalization.
+    def statistics(samples, attribute):
+        if method == 'node_pooled':
+            joined = torch.cat([getattr(sample, attribute) for sample in samples])
+            mean = joined.mean(0)
+            scale = joined.std(0, correction=0)
+            return mean, torch.where(scale > 1e-12, scale, torch.ones_like(scale))
+        # Give each physical identity equal influence. Refinements of the same
+        # identity are averaged within that group, and dense graphs do not
+        # dominate normalization merely by containing more nodes/edges.
+        grouped = {}
+        for sample in samples:
+            values = getattr(sample, attribute)
+            moments = (values.mean(0), values.square().mean(0))
+            grouped.setdefault(sample.identity, []).append(moments)
+        first, second = [], []
+        for moments in grouped.values():
+            first.append(torch.stack([item[0] for item in moments]).mean(0))
+            second.append(torch.stack([item[1] for item in moments]).mean(0))
+        mean = torch.stack(first).mean(0)
+        variance = (torch.stack(second).mean(0)-mean.square()).clamp_min(0)
+        scale = variance.sqrt()
+        return mean, torch.where(scale > 1e-12, scale, torch.ones_like(scale))
+    return (*statistics(training, 'nodes'), *statistics(training, 'edges'))
+
+
 def train(*, training, validation, output, mode='physics', norm='energy', objective='mse',
           physics_weight=1., data_weight=1., h1_weight=1., epochs=100, width=32, depth=3,
           learning_rate=.001, seed=0, resume=None, architecture='local', correction_steps=0,
@@ -163,36 +190,13 @@ def train(*, training, validation, output, mode='physics', norm='energy', object
             or (mode != 'supervised' and physics_weight == 0)
             or (mode != 'physics' and data_weight == 0)):
         raise ValueError('invalid objective weights or learning rate')
-    # Input statistics are fit only on training data. No solution normalization.
-    def statistics(samples, attribute):
-        if input_normalization == 'node_pooled':
-            joined = torch.cat([getattr(sample, attribute) for sample in samples])
-            mean = joined.mean(0)
-            scale = joined.std(0, correction=0)
-            return mean, torch.where(scale > 1e-12, scale, torch.ones_like(scale))
-        # Give each physical identity equal influence. Refinements of the same
-        # identity are averaged within that group, and dense graphs do not
-        # dominate normalization merely by containing more nodes/edges.
-        grouped = {}
-        for sample in samples:
-            values = getattr(sample, attribute)
-            moments = (values.mean(0), values.square().mean(0))
-            grouped.setdefault(sample.identity, []).append(moments)
-        first, second = [], []
-        for moments in grouped.values():
-            first.append(torch.stack([item[0] for item in moments]).mean(0))
-            second.append(torch.stack([item[1] for item in moments]).mean(0))
-        mean = torch.stack(first).mean(0)
-        variance = (torch.stack(second).mean(0)-mean.square()).clamp_min(0)
-        scale = variance.sqrt()
-        return mean, torch.where(scale > 1e-12, scale, torch.ones_like(scale))
     node_counts = {int(s.nodes.shape[1]) for s in training+validation}
     edge_counts = {int(s.edges.shape[1]) for s in training+validation}
     if len(node_counts) != 1 or len(edge_counts) != 1:
         raise ValueError('all samples must use the same node/edge feature schema')
     if architecture == 'local' and (node_counts != {9} or edge_counts != {8}):
         raise ValueError('the legacy local architecture supports only the original 9/8 feature schema')
-    normalization = (*statistics(training, 'nodes'), *statistics(training, 'edges'))
+    normalization = fit_input_normalization(training, input_normalization)
     normal_json = [a.tolist() for a in normalization]
     geometry_feature_mode, operator_feature_mode = next(iter(feature_modes))
     config = dict(mode=mode, norm=norm, objective=objective, architecture=architecture, physics_weight=physics_weight,

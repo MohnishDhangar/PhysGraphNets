@@ -11,6 +11,7 @@ from physgraph.physics.parametric_square import square_case
 from physgraph.physics.annulus import radial_log_case
 from physgraph.physics.cylinder import cylinder_case
 from physgraph.physics.airfoil import airfoil_case
+from physgraph.physics.randomized_elliptic import heterogeneous_case
 
 
 def build_instance(specification, resolution):
@@ -27,6 +28,9 @@ def build_instance(specification, resolution):
     family = specification['family']
     geometry = dict(specification.get('geometry', {}))
     physics = dict(specification.get('physics', {}))
+    manufactured = physics.pop('heterogeneous_p1', None)
+    if manufactured is not None and set(physics)-{'boundary_mode'}:
+        raise ValueError('heterogeneous cases take coefficient and forcing parameters only from heterogeneous_p1')
     if type(resolution) is not int or resolution < 2:
         raise ValueError('resolution must be an integer >= 2')
     if family == 'square':
@@ -59,5 +63,8 @@ def build_instance(specification, resolution):
     bound.apply_defaults()
     case = case_fn(*bound.args, **bound.kwargs)
     physical = {'family': family, 'geometry': geometry_identity, 'physics': dict(bound.arguments)}
+    if manufactured is not None:
+        case = heterogeneous_case(case, **manufactured)
+        physical['physics']['heterogeneous_p1'] = manufactured
     identity = hashlib.sha256(json.dumps(physical, sort_keys=True, allow_nan=False).encode()).hexdigest()
     return identity, mesh, case
