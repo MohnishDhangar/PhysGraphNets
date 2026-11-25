@@ -66,7 +66,7 @@ python -m pytest -q -rs
 python scripts/mesh_convergence.py --sizes 8 16 32 --output "$RUN/convergence"
 ```
 
-At `73a7841` the full suite returned **592 passed, 10 skipped in 133.52 s**. One skip is the simulated missing-FEniCSx path because FEniCSx is installed. Nine require an explicitly enabled real GPU run. A separate Python environment confirmed Torch was absent, then ran **36 passed in 10.73 s** with these arguments.
+At `73a7841` the full suite returned **592 passed, 10 skipped in 133.52 s**. The fresh-audit replay regression at `e27ce9f` brought the full result to **593 passed, 10 skipped in 129.76 s** with the same command. One skip is the simulated missing-FEniCSx path because FEniCSx is installed. Nine require an explicitly enabled real GPU run. A separate Python environment confirmed Torch was absent, then ran **36 passed in 10.73 s** with these arguments.
 
 ```bash
 python -m pytest -q tests/test_mesh.py tests/test_elliptic.py tests/test_poisson.py tests/test_io.py \
@@ -76,4 +76,4 @@ python -m pytest -q tests/test_mesh.py tests/test_elliptic.py tests/test_poisson
 
 The no-Torch checks cover exact nonzero prescribed values, mixed conormal sign and positive CCW triangle areas. At n=8/16/32 the sine FEM relative L² errors were 0.04221224/0.01075142/0.00270066 and H¹ seminorm errors were 0.19437753/0.09792576/0.04905618. The respective 16→32 refinement orders were 1.993 and 0.997.
 
-The Round 3 archive is `outputs/scalar_round3_20261125.TlQHiU`. Its 53-file `SHA256SUMS` has SHA-256 `c1673f04408dc6800a4d79e2a31c819dfa2438507d0db39b02198b0f91c1c812`. Only source, configuration and Markdown documentation are committed.
+The Round 3 archive is `outputs/scalar_round3_20261125.TlQHiU`. Its 53-file `SHA256SUMS` has SHA-256 `c1673f04408dc6800a4d79e2a31c819dfa2438507d0db39b02198b0f91c1c812`. The review exports and convergence evidence have a separate `REVIEW_SHA256SUMS`. The repository commits contain source, configuration and Markdown documentation.

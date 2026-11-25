@@ -17,6 +17,13 @@ Both arms use seeds 0–2, the same ten identities at n=3 and 5, the same 20 dev
 
 Each table value pair is the mean of the casewise relative FEM errors. The unchanged gates also use maximum errors and the prescribed nodal error. All prescribed nodal errors were exactly zero. Seed 1 L0 failed the n=5 training cell at the polished endpoint because max H¹ was 0.4833 against 0.40, despite mean 0.1838. Every seed in both arms completed 100 and 250. Two L0 seeds reached 1,000 and none of the L2 seeds reached it. No seed reached 4,000 within the 100-second fitting cap, so there is no matched comparison at those nominal budgets. The per-budget table distinguishes planned milestones from capped observations. Peak process RSS for L0/L2 was 562,327,552/552,656,896 bytes, including framework and diagnostics. The aggregate elapsed times were 297.12/295.72 s.
 
+At the matched 100- and 250-update budgets, polished train H¹ improved much faster than development H¹. Values average the original per-seed, per-resolution cell means.
+
+| Arm | Train H¹ at 100 | Train H¹ at 250 | Development H¹ at 100 | Development H¹ at 250 |
+| --- | ---: | ---: | ---: | ---: |
+| L0 | 0.9096 | 0.4360 | 1.7028 | 1.5459 |
+| L2 | 0.7285 | 0.3259 | 1.5466 | 1.4323 |
+
 The R3-C decision concerns the capacity of the model to fit this training cohort and its failure to generalize. The observed gap does not isolate dataset coverage from inductive bias. The strong decline in training H¹ under both losses also leaves optimization and conditioning relevant at short budgets. The dev failure persists even using the supervised objective and the polished endpoint.
 
 ## B3 ten versus 100 at fixed mixture
