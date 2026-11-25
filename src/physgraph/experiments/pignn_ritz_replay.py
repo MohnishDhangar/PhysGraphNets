@@ -10,7 +10,7 @@ from physgraph.core.torch_runtime import cpu_runtime
 from physgraph.experiments.pignn_ritz import _case, _evaluate, _pack
 from physgraph.experiments.pignn_round3_integrity import checked_json, checksum
 from physgraph.io.manifest import environment_manifest, write_manifest
-from physgraph.models.ritz import RitzOperator
+from physgraph.inference.ritz import _model_from_state
 
 
 def prepare_observations(rows, resolutions, config, observations):
@@ -30,9 +30,7 @@ def prepare_observations(rows, resolutions, config, observations):
 
 
 def predict_coefficients(checkpoint, query, sensors, config):
-    model = RitzOperator(query[0].graph.basis.shape[1],config['width'])
-    model.load_state_dict(checkpoint['model'])
-    model.eval()
+    model = _model_from_state(checkpoint,query[0].graph.basis.shape[1],config['width'])
     matrices,packed = _pack(sensors,checkpoint['transforms'])
     return (matrices @ model(*packed[:2]).unsqueeze(-1)).squeeze(-1)
 

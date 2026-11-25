@@ -22,16 +22,25 @@ class RitzOperator(nn.Module):
         nn.init.zeros_(self.network[-1].bias)
         self.double()
 
-    def forward(self, stiffness, load):
+    def response(self, stiffness):
+        """Build the learned response for fixed stiffness moments."""
         diagonal = stiffness.diagonal(dim1=-2,dim2=-1)
         active = (diagonal > 1e-12*diagonal.amax(dim=-1,keepdim=True)).sum(dim=-1).clamp_min(1)
         strength = (diagonal.sum(dim=-1)/active).clamp_min(1e-8)
-        scaled_load = load/strength[:,None]
         i,j = self.triangle
         features = stiffness[:,i,j]/strength[:,None]
         correction = self.network(features).reshape(-1,self.rank,self.rank)
         correction = (correction+correction.transpose(1,2))*.5
+        return strength,correction
+
+    @staticmethod
+    def apply_response(response, load):
+        strength,correction = response
+        scaled_load = load/strength[:,None]
         return scaled_load+torch.bmm(correction,scaled_load.unsqueeze(-1)).squeeze(-1)
+
+    def forward(self, stiffness, load):
+        return self.apply_response(self.response(stiffness),load)
 
 
 def fit_whitening(stiffnesses, floor):

@@ -17,7 +17,7 @@ from physgraph.experiments.pignn_holdout import assess_rows
 from physgraph.experiments.pignn_round3_integrity import checked_json, checksum
 from physgraph.fem.elliptic import solve
 from physgraph.fem.geometry import element_geometry
-from physgraph.graph.ritz_basis import prepare_ritz_graph
+from physgraph.graph.ritz_basis import basis_options, prepare_ritz_graph, whiten_moments
 from physgraph.io.manifest import environment_manifest, write_manifest
 from physgraph.models.ritz import RitzOperator, energy_increment, fit_whitening
 
@@ -39,10 +39,7 @@ def _case(row,n,basis,family_basis):
     identity,mesh,case = build_instance(row['specification'],n)
     if identity != row['identity']:
         raise ValueError('input mesh does not match frozen identity')
-    selected = family_basis.get(row['family'],basis)
-    degree = basis['degree']
-    width = degree*(degree+3)//2+basis['sine_modes']**2 if selected != basis else None
-    graph = prepare_ritz_graph(mesh,case.problem,**selected,padded_width=width)
+    graph = prepare_ritz_graph(mesh,case.problem,**basis_options(row['family'],basis,family_basis))
     return MeshCase(row,n,mesh,case.problem,graph)
 
 
@@ -58,7 +55,7 @@ def _pack(cases, transforms):
     matrices = torch.stack([case.graph.stiffness for case in cases])
     loads = torch.stack([case.graph.load for case in cases])
     scale = torch.tensor([case.graph.operator.scale for case in cases],dtype=torch.float64)
-    return bases,(bases.transpose(1,2) @ matrices @ bases,(bases @ loads.unsqueeze(-1)).squeeze(-1),scale)
+    return bases,(*whiten_moments(matrices,loads,bases),scale)
 
 
 def _score(model, data):

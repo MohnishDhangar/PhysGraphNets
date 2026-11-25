@@ -67,3 +67,17 @@ def prepare_ritz_graph(mesh, problem, *, degree, sine_modes, padded_width=None):
     residual = op.residual(offset,free_only=False)
     load = -basis.T @ residual
     return RitzGraph(op,offset,basis,(stiffness+stiffness.T)/2,load)
+
+
+def basis_options(family, basis, family_basis):
+    """Resolve a family's dictionary and any trailing model padding."""
+    chosen = family_basis.get(family,basis)
+    degree = basis['degree']
+    rank = degree*(degree+3)//2+basis['sine_modes']**2
+    return dict(chosen,padded_width=rank if chosen != basis else None)
+
+
+def whiten_moments(matrices, loads, transforms):
+    """Transform batches of projected weak operators and right-hand sides."""
+    return (transforms.transpose(1,2) @ matrices @ transforms,
+            (transforms @ loads.unsqueeze(-1)).squeeze(-1))
