@@ -13,6 +13,30 @@ from physgraph.io.manifest import environment_manifest, write_manifest
 from physgraph.models.ritz import RitzOperator
 
 
+def prepare_observations(rows, resolutions, config, observations):
+    def make(row, n):
+        return _case(row,n,config['basis'],config.get('family_basis',{}))
+
+    query = [make(row,n) for row in rows for n in resolutions]
+    lookup = {(case.row['identity'],case.resolution):case for case in query}
+    sensors = []
+    for case in query:
+        n = observations.get(case.row['family'],case.resolution)
+        key = case.row['identity'],n
+        if key not in lookup:
+            lookup[key] = make(case.row,n)
+        sensors.append(lookup[key])
+    return query,sensors
+
+
+def predict_coefficients(checkpoint, query, sensors, config):
+    model = RitzOperator(query[0].graph.basis.shape[1],config['width'])
+    model.load_state_dict(checkpoint['model'])
+    model.eval()
+    matrices,packed = _pack(sensors,checkpoint['transforms'])
+    return (matrices @ model(*packed[:2]).unsqueeze(-1)).squeeze(-1)
+
+
 def replay(config_path, archive, output, checkpoints):
     started = perf_counter()
     environment = environment_manifest()
@@ -52,23 +76,10 @@ def replay(config_path, archive, output, checkpoints):
     output.mkdir(parents=True)
     runs = []
     with cpu_runtime(1), torch.no_grad():
-        query = [_case(row,n,config['basis'],config.get('family_basis',{}))
-                 for row in pool['dev'] for n in config['dev_resolutions']]
-        lookup = {(item.row['identity'],item.resolution):item for item in query}
-        sensors = []
-        for case in query:
-            observation_n = observation.get(case.row['family'],case.resolution)
-            key = case.row['identity'],observation_n
-            if key not in lookup:
-                lookup[key] = _case(case.row,observation_n,config['basis'],config.get('family_basis',{}))
-            sensors.append(lookup[key])
+        query,sensors = prepare_observations(pool['dev'],config['dev_resolutions'],config,observation)
         for seed,(path,run) in sorted(selected.items()):
             checkpoint = torch.load(path,weights_only=True,map_location='cpu')
-            model = RitzOperator(query[0].graph.basis.shape[1],config['width'])
-            model.load_state_dict(checkpoint['model'])
-            model.eval()
-            matrices,packed = _pack(sensors,checkpoint['transforms'])
-            coefficients = (matrices @ model(*packed[:2]).unsqueeze(-1)).squeeze(-1)
+            coefficients = predict_coefficients(checkpoint,query,sensors,config)
             result = _evaluate(query,coefficients,config['criteria'],'dev')
             runs.append(dict(seed=seed,selected=run['selected'],checkpoint_sha256=run['checkpoint_sha256'],L0=result))
             print(seed,[cell['passed'] for cell in result['cells'].values()],flush=True)
