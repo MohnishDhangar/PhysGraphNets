@@ -22,7 +22,7 @@ def test_batched_objectives_match_independent_cases():
         guesses = [s.operator.constrain(torch.linspace(.8,1.2,len(s.nodes),dtype=torch.float64)) for s in samples]
         field = torch.cat(guesses).requires_grad_()
         for kind, name in [('L0','potential'),('mass','mass'),('L2','sobolev')]:
-            parts = [data_loss(f,s,name) if kind=='L2' else s.operator.loss(f,name)
+            parts = [data_loss(s.operator.constrain(f),s,name) if kind=='L2' else s.operator.loss(f,name)
                      for f,s in zip([field[section] for section in batch.node_slices],samples)]
             actual = batch.case_losses(field,kind)
             torch.testing.assert_close(actual,torch.stack(parts),atol=1e-12,rtol=1e-12)

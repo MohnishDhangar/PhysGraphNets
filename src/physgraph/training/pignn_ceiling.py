@@ -59,6 +59,7 @@ class GraphBatch:
         return torch.stack((self._sum(mass,self.element_graph),self._sum(gradient,self.element_graph)))
 
     def case_losses(self, field, kind):
+        field = torch.where(self.prescribed,self.prescribed_values,field)
         if kind == 'L2':
             return (self._p1_integrals(field-self.targets)/self.reference_integrals).sum(0)
         values = field[self.tri]
