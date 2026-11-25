@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "case_identity": "thermal-channel-laminar-ramped-wall-v1",
+  "quadrature_order": 7,
+  "runs": [
+    {
+      "id": "diffusion_8",
+      "case": "diffusion",
+      "n": 8,
+      "dt": 0.00125,
+      "steps": 40
+    },
+    {
+      "id": "diffusion_16",
+      "case": "diffusion",
+      "n": 16,
+      "dt": 0.00125,
+      "steps": 40
+    },
+    {
+      "id": "diffusion_32",
+      "case": "diffusion",
+      "n": 32,
+      "dt": 0.00125,
+      "steps": 40
+    },
+    {
+      "id": "advection_8",
+      "case": "advection",
+      "n": 8,
+      "dt": 0.00125,
+      "steps": 40
+    },
+    {
+      "id": "advection_16",
+      "case": "advection",
+      "n": 16,
+      "dt": 0.00125,
+      "steps": 40
+    },
+    {
+      "id": "advection_32",
+      "case": "advection",
+      "n": 32,
+      "dt": 0.00125,
+      "steps": 40
+    },
+    {
+      "id": "temporal_4",
+      "case": "temporal",
+      "n": 16,
+      "dt": 0.1,
+      "steps": 4
+    },
+    {
+      "id": "temporal_8",
+      "case": "temporal",
+      "n": 16,
+      "dt": 0.05,
+      "steps": 8
+    },
+    {
+      "id": "temporal_16",
+      "case": "temporal",
+      "n": 16,
+      "dt": 0.025,
+      "steps": 16
+    },
+    {
+      "id": "mixed_flux",
+      "case": "mixed",
+      "n": 8,
+      "dt": 0.01,
+      "steps": 5
+    },
+    {
+      "id": "prescribed_space_4",
+      "case": "channel",
+      "n": 4,
+      "dt": 0.00625,
+      "steps": 32,
+      "velocity": "prescribed",
+      "fine_space": false
+    },
+    {
+      "id": "prescribed_space_8",
+      "case": "channel",
+      "n": 8,
+      "dt": 0.00625,
+      "steps": 32,
+      "velocity": "prescribed",
+      "fine_space": false
+    },
+    {
+      "id": "prescribed_space_16",
+      "case": "channel",
+      "n": 16,
+      "dt": 0.00625,
+      "steps": 32,
+      "velocity": "prescribed",
+      "fine_space": true
+    },
+    {
+      "id": "numerical_space_4",
+      "case": "channel",
+      "n": 4,
+      "dt": 0.00625,
+      "steps": 32,
+      "velocity": "numerical",
+      "fine_space": false
+    },
+    {
+      "id": "numerical_space_8",
+      "case": "channel",
+      "n": 8,
+      "dt": 0.00625,
+      "steps": 32,
+      "velocity": "numerical",
+      "fine_space": false
+    },
+    {
+      "id": "numerical_space_16",
+      "case": "channel",
+      "n": 16,
+      "dt": 0.00625,
+      "steps": 32,
+      "velocity": "numerical",
+      "fine_space": true
+    },
+    {
+      "id": "numerical_time_8",
+      "case": "channel",
+      "n": 16,
+      "dt": 0.025,
+      "steps": 8,
+      "velocity": "numerical",
+      "fine_space": true
+    },
+    {
+      "id": "numerical_time_16",
+      "case": "channel",
+      "n": 16,
+      "dt": 0.0125,
+      "steps": 16,
+      "velocity": "numerical",
+      "fine_space": true
+    },
+    {
+      "id": "numerical_supg_4",
+      "case": "channel",
+      "n": 4,
+      "dt": 0.00625,
+      "steps": 32,
+      "velocity": "numerical",
+      "supg": true
+    }
+  ],
+  "criteria": {
+    "absolute_boundary": 1e-12,
+    "absolute_heat_balance": 1e-08,
+    "reference_nodal": 1e-08,
+    "reference_flux": 1e-08,
+    "archive_probe": 1e-12,
+    "flow_weak_divergence": 1e-10,
+    "mixed_l2": 1e-11,
+    "minimum_space_l2_order": 1.65,
+    "minimum_space_h1_order": 0.9,
+    "minimum_time_order": 0.9,
+    "temperature_bound_error": 1.25,
+    "fine_temperature_bound_error": 0.35,
+    "channel_space_l2": 0.45,
+    "channel_space_top_flux": 7.0,
+    "channel_time_l2": 0.15,
+    "channel_time_top_flux": 3.5,
+    "control_space_l2": 0.45,
+    "control_space_top_flux": 7.0
+  },
+  "comparisons": {
+    "channel_space": [
+      "numerical_space_4",
+      "numerical_space_8",
+      "numerical_space_16"
+    ],
+    "channel_time": [
+      "numerical_time_8",
+      "numerical_time_16",
+      "numerical_space_16"
+    ],
+    "control_space": [
+      "prescribed_space_4",
+      "prescribed_space_8",
+      "prescribed_space_16"
+    ],
+    "coarse_plain_to_fine": [
+      "numerical_space_4",
+      "numerical_space_16"
+    ],
+    "coarse_supg_to_fine": [
+      "numerical_supg_4",
+      "numerical_space_16"
+    ]
+  },
+  "showcase": [
+    "numerical_space_4",
+    "numerical_space_16"
+  ]
+}
