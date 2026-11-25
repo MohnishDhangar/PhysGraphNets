@@ -1,0 +1,18 @@
+{
+  "archive_sha256": {
+    "pool_file": "0695f9f145c9deded9befc7fd11cbc1a5f707248c2057bd0a48818536f490820",
+    "diagnostics": "024b8cf24309b319e5618cba4fc211b032a6206a38d25096c8539e389c97cabd",
+    "hypotheses": "b62948ef9576477e546255ed44bbef46696729c4f03d7db3a9821ece00a01862",
+    "controls": "e7c723d6aa0c15bbe3a420ad2579b0dd052b12c503e4c56bb25c0e907e955fe2"
+  },
+  "source_protocol_sha256": "5e41d874f68e37e6385e50c685e22dedd0307cf8778ff61f895ec5d6f646a876",
+  "train_resolutions": [3, 5],
+  "dev_resolutions": [3, 5, 7, 9],
+  "seeds": [0, 1, 2],
+  "adam_budgets": [100, 250, 1000, 4000],
+  "fit_wall_seconds": 100,
+  "branch_per_variant_fit_wall_seconds": 32,
+  "polish_closures_per_milestone": 8,
+  "optimizer": "Adam lr .003 with L-BFGS strong-Wolfe at milestone clones",
+  "checkpoint_selection": "Minimum mean normalized mass residual on development fields, earliest tie. Same score for L0 and supervised ceiling. Final and polished errors are diagnostic."
+}
