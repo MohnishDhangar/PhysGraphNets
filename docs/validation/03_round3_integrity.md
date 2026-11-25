@@ -8,7 +8,7 @@ python scripts/audit_pignn_round3.py --config experiments/scalar_round3.json --a
 
 ## A1 and E5 checkpoint selection
 
-The score is the mean normalized weak mass residual over the same development cases at n=3/5/7/9. Lower is better, ties go to the earlier checkpoint. Each reference trajectory matches its longer counterpart exactly through epoch 100. The override did apply, and all three longer runs completed epoch 250. The seed-1 minimum was at epoch 40 and neither run beat it. Identical evaluation is therefore expected.
+The score is the mean normalized weak mass residual over the same development cases at n=3/5/7/9. Lower is better, ties go to the earlier checkpoint. Each reference trajectory matches its longer counterpart exactly through epoch 100. The override did apply, and all three longer runs completed epoch 250. The seed-1 minimum was at epoch 40 and neither run beat it. All 28 serialized model tensors from the two seed-1 selected checkpoints were also exactly equal under torch.equal.
 
 | Run | Seed | Completed epoch | Selected epoch | Score at 1 | Selected score | Final score |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
