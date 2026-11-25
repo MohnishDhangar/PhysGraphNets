@@ -146,10 +146,13 @@ def _max_shared_comparison(coarse, fine):
         j = np.argmin(abs(tf.times-t))
         if not np.isclose(tf.times[j], t, rtol=0., atol=1e-12):
             raise ValueError('refinement levels must share all coarser physical times')
-        samples.append(dict(time=t, **compare_levels(mc, mf, tc.temperature[i], tf.temperature[j])))
+        samples.append(dict(time=t, **compare_levels(
+            mc, mf, tc.temperature[i], tf.temperature[j], prescribed_tags=('left', 'bottom', 'top'))))
     return dict(coarse=rc['id'], fine=rf['id'], samples=samples,
                 maximum_l2=max(s['direct']['l2'] for s in samples),
                 maximum_h1=max(s['direct']['h1'] for s in samples),
+                maximum_near_wall_l2=max(s['near_wall_l2'] for s in samples),
+                maximum_prescribed_transfer_error=max(s['prescribed_transfer_error'] for s in samples),
                 maximum_top_reaction=max(abs(tc.diagnostics[i-1]['outward_dirichlet_reaction']['top']
                     -tf.diagnostics[np.argmin(abs(tf.times-t))-1]['outward_dirichlet_reaction']['top'])
                     for i, t in enumerate(tc.times[1:], 1)))
@@ -184,7 +187,7 @@ def _assess(rows, comparisons, gates):
             checks[case+'_order'] = dict(l2=rate('absolute_l2') >= gates['minimum_time_order'])
         else:
             checks[case+'_order'] = dict(l2=rate('absolute_l2') >= gates['minimum_space_l2_order'],
-                                      h1=rate('absolute_h1') >= gates['minimum_space_h1_order'])
+                                      h1=rate('absolute_h1_seminorm') >= gates['minimum_space_h1_order'])
     mixed = [r for r, _, _ in rows.values() if r['case'] == 'mixed']
     checks['mixed_patch'] = {'l2': bool(mixed) and all(r['analytic']['absolute_l2'] <= gates['mixed_l2'] for r in mixed)}
     for name in ('channel_space', 'channel_time', 'control_space'):
@@ -195,7 +198,8 @@ def _assess(rows, comparisons, gates):
             first, last = pairs
             checks[name].update(l2=last['maximum_l2'] <= gates[name+'_l2'],
                 top_flux=last['maximum_top_reaction'] <= gates[name+'_top_flux'],
-                decreasing_l2=last['maximum_l2'] < first['maximum_l2'])
+                decreasing_l2=last['maximum_l2'] < first['maximum_l2'],
+                transferred_trace=max(p['maximum_prescribed_transfer_error'] for p in pairs) <= gates['absolute_boundary'])
     checks['supg_comparison'] = {'complete': all(len(comparisons.get(key, [])) == 1
         for key in ('coarse_plain_to_fine', 'coarse_supg_to_fine'))}
     return checks

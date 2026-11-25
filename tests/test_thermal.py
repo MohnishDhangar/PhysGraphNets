@@ -140,3 +140,20 @@ def test_thermal_archive_parity_and_corruption(tmp_path):
     (path/'pressure.bin').write_bytes(b'corrupt')
     with pytest.raises(ValueError, match='checksum mismatch'):
         read_thermal_archive(path)
+
+
+def test_study_reports_spatial_h1_gate_with_standard_error_keys():
+    from physgraph.experiments.thermal import _assess
+    from pathlib import Path
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    gates = json.loads((root/'configs/experiments/thermal_channel_study.json').read_text())['criteria']
+    rows = {}
+    for n in (8, 16, 32):
+        row = dict(id=str(n), case='diffusion', n=n, dt=.00125, minimum_area=1.,
+                   max_prescribed_error=0., max_absolute_heat_balance=0., reference_max_nodal_error=0.,
+                   reference_max_flux_error=0., reference_max_reaction_error=0.,
+                   analytic=dict(absolute_l2=1./n**2, absolute_h1_seminorm=1./n))
+        rows[row['id']] = (row, None, None)
+    assert _assess(rows, {}, gates)['diffusion_order'] == {'l2': True, 'h1': True}
