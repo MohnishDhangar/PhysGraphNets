@@ -69,3 +69,23 @@ def test_diversity_keeps_exposure_and_wider_boundary_classes():
             assert prepare(two,n).sample.identity == two['identity']
     with pytest.raises(ValueError,match='overlaps'):
         wider_instances(original,config['wider'],{widened[-1]['identity']})
+
+
+def test_ceiling_accepts_a_fresh_integrity_audit_only_from_matched_sources(tmp_path):
+    import hashlib
+    import json
+
+    from physgraph.experiments.pignn_round3_ceiling import verify_integrity
+
+    receipt = tmp_path/'manifest.json'
+    metrics = dict(A1=[{}]*6, A2=[{}]*7, A3_spectral=[{}]*240,
+                   A3_jacobi=[{}]*1200, A4=[{}]*60, test_evaluated=False)
+    audit = dict(git_dirty=False,source_sha256='source',config={'config_sha256':'config'},metrics=metrics)
+    receipt.write_text(json.dumps(audit))
+    assert verify_integrity(receipt,'config','source') == hashlib.sha256(receipt.read_bytes()).hexdigest()
+    with pytest.raises(ValueError,match='same clean source'):
+        verify_integrity(receipt,'config','changed source')
+    metrics['A3_spectral'].pop()
+    receipt.write_text(json.dumps(audit))
+    with pytest.raises(ValueError,match='complete'):
+        verify_integrity(receipt,'config','source')

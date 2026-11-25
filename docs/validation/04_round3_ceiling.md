@@ -34,7 +34,7 @@ For selected fields the mean n=7 H¹ decreased from 1.8307 to 1.5513 in L0 and f
 
 ## Reproduce and inspect
 
-Run from a clean checkout of `3a645eb` for B1/B2 and `e043506` for B3. Set `ARCHIVE` to the checksum-verified previous showcase output and `RUN` to a fresh output directory. Set `PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 UCX_TLS=self MPLBACKEND=Agg` and use the CPU Python 3.12 environment. Run the integrity audit first.
+Run from a clean checkout of `3a645eb` for B1/B2 and `e043506` for B3. Set `ARCHIVE` to the checksum-verified previous showcase output and `RUN` to a fresh output directory. Set `PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 UCX_TLS=self MPLBACKEND=Agg` and use the CPU Python 3.12 environment. At those historical revisions, supply the original checked integrity manifest from the Round 3 archive. The current branch also accepts a fresh complete audit generated from the same clean checkout and configuration.
 
 ```bash
 for arm in L0 L2; do

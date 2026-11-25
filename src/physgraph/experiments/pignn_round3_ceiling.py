@@ -1,4 +1,5 @@
 """Run the reproducible ceiling ladders on the unmodified development protocol."""
+import hashlib
 import json
 from pathlib import Path
 import resource
@@ -31,6 +32,22 @@ def _summary(run, criteria):
     return run
 
 
+def verify_integrity(path, config_digest, source_digest):
+    """Accept the original checked audit or a complete audit from this clean source."""
+    payload = Path(path).read_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
+    if digest == '93877fe973cf04abf8c705533ad0ad27fa631d7956398b10e1e6e7d1706fc519':
+        return digest
+    audit = json.loads(payload)
+    metrics = audit['metrics']
+    counts = {'A1':6, 'A2':7, 'A3_spectral':240, 'A3_jacobi':1200, 'A4':60}
+    if (audit['git_dirty'] is not False or audit['source_sha256'] != source_digest
+        or audit['config']['config_sha256'] != config_digest or metrics['test_evaluated'] is not False
+        or any(len(metrics.get(section, [])) != count for section, count in counts.items())):
+        raise ValueError('complete the development integrity audit from the same clean source and configuration')
+    return digest
+
+
 def run_ceiling(config_path, archive, output, integrity, arm, *, pool_size=10, target=None):
     initial_env = environment_manifest()
     if initial_env['git_dirty'] is not False:
@@ -38,15 +55,14 @@ def run_ceiling(config_path, archive, output, integrity, arm, *, pool_size=10, t
     began = perf_counter()
     config_path, archive, output = map(Path,(config_path,archive,output))
     config = json.loads(config_path.read_bytes())
-    audit = checked_json(integrity,'93877fe973cf04abf8c705533ad0ad27fa631d7956398b10e1e6e7d1706fc519')
-    if len(audit['metrics']['A3_spectral']) != 240:
-        raise ValueError('complete development integrity audit first')
+    config_digest = checksum(config_path)
+    integrity_digest = verify_integrity(integrity,config_digest,initial_env['source_sha256'])
     root = Path(__file__).resolve().parents[3]
     criteria = checked_json(root/'experiments/scalar_showcase_protocol.json',config['source_protocol_sha256'])['criteria']
     pool = checked_json(archive/'diagnostics/development_pool.json',config['archive_sha256']['pool_file'])
     runs = []
     output.mkdir(parents=True)
-    provenance = config | dict(config_sha256=checksum(config_path),integrity_sha256=checksum(integrity),arm=arm,
+    provenance = config | dict(config_sha256=config_digest,integrity_sha256=integrity_digest,arm=arm,
                                pool_size=pool_size,target=target,criteria=criteria)
     with cpu_runtime(1):
         training = [prepare(row,n,labels=arm=='L2') for row in pool['train'][:pool_size]
