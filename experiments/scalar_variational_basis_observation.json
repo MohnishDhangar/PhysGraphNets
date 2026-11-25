@@ -1,0 +1,6 @@
+{
+  "observations_by_family": {"square": 5, "graded_square": 5},
+  "checkpoint_rule": "Reuse checksum-verified compact-square checkpoints, with no refitting or reselection.",
+  "label_class": "L0",
+  "hypothesis": "A fixed observation grid removes square operator-input drift while the output is still evaluated on the query mesh."
+}
