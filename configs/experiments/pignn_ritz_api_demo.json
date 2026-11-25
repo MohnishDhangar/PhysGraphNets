@@ -1,0 +1,39 @@
+{
+  "case": {
+    "identity": "b505f03358efe299146292b02de965d1b408823bf665263158df8b1bfc19d478",
+    "family": "airfoil",
+    "category": "airfoil_neumann",
+    "specification": {
+      "family": "airfoil",
+      "geometry": {
+        "thickness": 0.11159496
+      },
+      "physics": {
+        "boundary_mode": "airfoil_neumann",
+        "heterogeneous_p1": {
+          "offset": 1.19830052,
+          "slopes": [
+            0.68546439,
+            -0.39646435
+          ],
+          "quadratic": [
+            0.16044907,
+            0.06997742
+          ],
+          "wave": 0.32552955,
+          "frequency": [
+            0.73616082,
+            1.32057976
+          ],
+          "diffusion": [
+            0.96521464,
+            0.14183012,
+            0.21124798
+          ],
+          "reaction": 0.79175274
+        }
+      }
+    }
+  },
+  "resolution": 7
+}

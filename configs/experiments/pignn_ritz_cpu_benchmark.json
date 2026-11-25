@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "parity_tolerance": {"atol": 1e-12, "rtol": 1e-10},
+  "identity_generator_seed": 915283103,
+  "cold_cases_per_family": 3,
+  "prepared_cases_per_family": 2,
+  "resolutions": [3, 5, 7, 9],
+  "seeds": [0, 1, 2, 3, 4],
+  "forcing_amplitudes": [-0.3, -0.15, 0.15, 0.3],
+  "forcing_profile": "f_new(x,y) = f_base(x,y) + amplitude * sin(x) * cos(y); geometry, diffusion, reaction and boundary data are fixed",
+  "repetitions": 3,
+  "threads": 1,
+  "criteria": {
+    "relative_fem_l2": {"mean": 0.05, "max": 0.10},
+    "relative_fem_h1": {"mean": 0.20, "max": 0.40},
+    "max_dirichlet_error": {"max": 1e-12}
+  }
+}
