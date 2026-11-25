@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "case": "de-vahl-davis-ra1000-pr071-side-heated-unit-square",
+  "rayleigh": 1000.0,
+  "prandtl": 0.71,
+  "quadrature_order": 4,
+  "reference_source": "https://doi.org/10.1002/fld.1650030305",
+  "reference": {
+    "u_max": 3.649,
+    "u_y": 0.813,
+    "v_max": 3.697,
+    "v_x": 0.178,
+    "nu_domain": 1.118,
+    "nu_midplane": 1.118,
+    "nu_hot_gradient": 1.117,
+    "nu_cold_gradient": 1.117,
+    "nu_hot_reaction": 1.117,
+    "nu_cold_reaction": 1.117
+  },
+  "runs": [
+    {"id": "space_8", "n": 8, "dt": 0.05, "steps": 16},
+    {"id": "space_16", "n": 16, "dt": 0.05, "steps": 16},
+    {"id": "space_32", "n": 32, "dt": 0.05, "steps": 16},
+    {"id": "time_32", "n": 32, "dt": 0.025, "steps": 32},
+    {"id": "time_64", "n": 32, "dt": 0.0125, "steps": 64, "external": true}
+  ],
+  "space_ladder": ["space_8", "space_16", "space_32"],
+  "time_ladder": ["space_32", "time_32", "time_64"],
+  "criteria": {
+    "boundary": 1e-12,
+    "balance": 1e-8,
+    "continuity": 1e-10,
+    "bound_slack": 1e-8,
+    "steady_velocity": 0.0002,
+    "steady_temperature": 0.00002,
+    "published_relative": 0.02,
+    "published_location": 0.01,
+    "wall_gradient_reaction_gap": 0.02,
+    "independent_coefficient": 1e-8,
+    "space_relative": 0.02,
+    "time_velocity_l2": 0.2,
+    "time_temperature_l2": 0.008,
+    "time_steady_relative": 0.0003
+  }
+}

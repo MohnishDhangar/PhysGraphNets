@@ -1,8 +1,9 @@
-"""Independent mixed UFL/SNES reference for the manufactured coupled case."""
+"""Independent mixed UFL/SNES trajectories for coupled verification cases."""
 from pathlib import Path
 
 import numpy as np
 
+from physgraph.physics.cavity import SideHeatedCavity
 from physgraph.verification.fenicsx import coordinate_permutation, require_fenicsx
 
 
@@ -31,13 +32,19 @@ def boussinesq_reference(mesh, case, dt, steps, *, cache_dir='/tmp/physgraph-bou
     time = fem.Constant(domain, PETSc.ScalarType(0))
     t = ufl.variable(time)
     x, y = ufl.SpatialCoordinate(domain)
-    psi = 32*x*x*(1-x)**2*y*y*(1-y)**2
-    exact_u = ufl.exp(t)*ufl.as_vector((1+psi.dx(1), -.5-psi.dx(0)))
-    exact_p = ufl.exp(t)*(x*x+y*y-2/3)
-    tref = case.reference_temperature
-    exact_t = tref+ufl.exp(t)*(x+.25*ufl.sin(np.pi*x)*ufl.sin(np.pi*y))
-    viscosity = case.flow.viscosity
-    capacity, k = case.heat_capacity, case.conductivity
+    cavity = isinstance(case, SideHeatedCavity)
+    if cavity:
+        exact_u, exact_t = fem.Constant(domain, np.zeros(2, dtype=PETSc.ScalarType)), 1-x
+        tref, viscosity = .5, case.prandtl
+        capacity, k = 1., 1.
+    else:
+        psi = 32*x*x*(1-x)**2*y*y*(1-y)**2
+        exact_u = ufl.exp(t)*ufl.as_vector((1+psi.dx(1), -.5-psi.dx(0)))
+        exact_p = ufl.exp(t)*(x*x+y*y-2/3)
+        tref = case.reference_temperature
+        exact_t = tref+ufl.exp(t)*(x+.25*ufl.sin(np.pi*x)*ufl.sin(np.pi*y))
+        viscosity = case.flow.viscosity
+        capacity, k = case.heat_capacity, case.conductivity
 
     def stress(velocity):
         return 2*viscosity*ufl.sym(ufl.grad(velocity))
@@ -45,9 +52,12 @@ def boussinesq_reference(mesh, case, dt, steps, *, cache_dir='/tmp/physgraph-bou
     def gravity(temperature):
         return ufl.as_vector((0., case.buoyancy*(temperature-tref)))
 
-    force = (ufl.diff(exact_u, t)+ufl.dot(ufl.grad(exact_u), exact_u)
-             -ufl.div(stress(exact_u))+ufl.grad(exact_p)-gravity(exact_t))
-    source = capacity*(ufl.diff(exact_t, t)+ufl.dot(exact_u, ufl.grad(exact_t)))-k*ufl.div(ufl.grad(exact_t))
+    if cavity:
+        force, source = ufl.as_vector((0., 0.)), ufl.as_ufl(0.)
+    else:
+        force = (ufl.diff(exact_u, t)+ufl.dot(ufl.grad(exact_u), exact_u)
+                 -ufl.div(stress(exact_u))+ufl.grad(exact_p)-gravity(exact_t))
+        source = capacity*(ufl.diff(exact_t, t)+ufl.dot(exact_u, ufl.grad(exact_t)))-k*ufl.div(ufl.grad(exact_t))
 
     domain.topology.create_connectivity(1, 2)
     facets = dxmesh.exterior_facet_indices(domain.topology)
@@ -57,10 +67,10 @@ def boussinesq_reference(mesh, case, dt, steps, *, cache_dir='/tmp/physgraph-bou
     names = np.array([tagged[tuple(sorted(edge))] for edge in geometry_ids[transmitted]])
     essential_heat = np.isin(names, ('left', 'right'))
     marker = dxmesh.meshtags(domain, 1, facets, np.where(essential_heat, 1, 2).astype(np.int32))
-    metadata = {'quadrature_degree': 16}
+    metadata = {'quadrature_degree': 5 if cavity else 16}
     dx = ufl.Measure('dx', domain=domain, metadata=metadata)
     ds = ufl.Measure('ds', domain=domain, subdomain_data=marker, metadata=metadata)
-    flux = -k*ufl.dot(ufl.grad(exact_t), ufl.FacetNormal(domain))
+    flux = ufl.as_ufl(0.) if cavity else -k*ufl.dot(ufl.grad(exact_t), ufl.FacetNormal(domain))
     jit = {'cache_dir': str(Path(cache_dir).resolve())}
     lu = {'ksp_type': 'preonly', 'pc_type': 'lu', 'pc_factor_mat_solver_type': 'mumps',
           'ksp_error_if_not_converged': True}
