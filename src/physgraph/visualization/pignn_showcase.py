@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from physgraph.datasets.pignn import build_instance
+from physgraph.experiments.pignn_holdout import assess_rows
 from physgraph.visualization.pignn_diagnostics import diagnostic_figure
 
 
@@ -112,9 +113,11 @@ def render(receipt, output):
                 for item in ('family','category'):
                     for name in sorted({r[item] for r in dev}):
                         rows = [r for r in dev if r[item]==name]
-                        grouped.append(prefix | dict(resolution=n,group=item,name=name,cases=len(rows)) |
-                                       {metric:float(np.mean([r[metric] for r in rows]))
-                                        for metric in ('relative_fem_l2','relative_fem_h1','max_dirichlet_error')})
+                        assessment = assess_rows(rows, stage['config']['criteria'])
+                        grouped.append(prefix | dict(resolution=n, group=item, name=name, cases=len(rows),
+                                                     passed=assessment['passed']) |
+                                       {f'{metric}_{key}': value[key] for metric,value in assessment['metrics'].items()
+                                        for key in ('mean','max')})
     _table(destination/'seed_resolution.csv',cell_rows)
     _table(destination/'family_and_boundary.csv',grouped)
     _table(destination/'matched_controls.csv',[{k:v for k,v in row.items() if k!='specification'}
