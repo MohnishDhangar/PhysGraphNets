@@ -1,4 +1,6 @@
 """Independent UFL/SNES trajectory, including its own constrained projection."""
+from itertools import chain
+
 import numpy as np
 from physgraph.verification.fenicsx import require_fenicsx, coordinate_permutation
 from physgraph.evaluation.stokes import stokes_boundary_integrals
@@ -6,6 +8,18 @@ from physgraph.physics.cylinder_flow import CylinderFlowCase
 
 
 def compare_navier_stokes(trajectory, case, tolerance=1e-9):
+    return _compare_segments(iter((trajectory,)), case, tolerance)
+
+
+def compare_archived_navier_stokes(archive, case, tolerance=1e-9):
+    """Independently evolve all committed times with local data loaded by segment."""
+    return _compare_segments(iter(archive.iter_segments()), case, tolerance)
+
+
+def _compare_segments(segments, case, tolerance):
+    trajectory = next(segments, None)
+    if trajectory is None:
+        raise ValueError('independent comparison requires a nonempty trajectory')
     if trajectory.diagnostics[0]['step'] != 1:
         raise ValueError('independent comparison requires the complete trajectory from its original projection')
     if not np.isfinite(tolerance) or tolerance <= 0:
@@ -161,7 +175,12 @@ def compare_navier_stokes(trajectory, case, tolerance=1e-9):
             body_forms.append(fem.form(ufl.action(residual, test), jit_options=jit))
         errors['max_obstacle_reaction_difference'] = 0.
     iterations = []
-    for step, value in enumerate(trajectory.times[1:], 1):
+    def frames():
+        for segment in chain((trajectory,), segments):
+            yield from (segment.frame(i) for i in range(1, len(segment.times)))
+
+    for frame in frames():
+        step, value = frame.diagnostics['step'], frame.diagnostics['time']
         time.value = value
         if trajectory.scheme == 'bdf2' and step > 1:
             coefficients.value[:] = [1.5, -2., .5]
@@ -175,25 +194,25 @@ def compare_navier_stokes(trajectory, case, tolerance=1e-9):
         velocity, pressure = values(w)
         shift.value = fem.assemble_scalar(pressure_mean_form)/volume if mean_gauge else 0.
         pressure -= float(shift.value)
-        errors['max_velocity_difference'] = max(errors['max_velocity_difference'], float(np.max(np.abs(velocity-trajectory.velocity[step]))))
-        errors['max_pressure_difference'] = max(errors['max_pressure_difference'], float(np.max(np.abs(pressure-trajectory.pressure[step-1]))))
-        integrals = stokes_boundary_integrals(trajectory.frame(step))['by_tag']
+        errors['max_velocity_difference'] = max(errors['max_velocity_difference'], float(np.max(np.abs(velocity-frame.velocity))))
+        errors['max_pressure_difference'] = max(errors['max_pressure_difference'], float(np.max(np.abs(pressure-frame.pressure))))
+        integrals = stokes_boundary_integrals(frame)['by_tag']
         for tag in tags:
             flux = fem.assemble_scalar(flux_forms[tag])
             load = np.array([fem.assemble_scalar(form) for form in load_forms[tag]])
             errors['max_boundary_flux_difference'] = max(errors['max_boundary_flux_difference'], abs(float(flux)-integrals[tag]['flux']))
             errors['max_boundary_load_difference'] = max(errors['max_boundary_load_difference'], float(np.max(np.abs(load-integrals[tag]['force_on_fluid']))))
         reaction = np.array([fem.assemble_scalar(form) for form in reaction_forms])
-        errors['max_reaction_difference'] = max(errors['max_reaction_difference'], float(np.max(np.abs(reaction-trajectory.diagnostics[step-1]['dirichlet_reaction_on_fluid']))))
+        errors['max_reaction_difference'] = max(errors['max_reaction_difference'], float(np.max(np.abs(reaction-frame.diagnostics['dirichlet_reaction_on_fluid']))))
         if cylinder:
             from physgraph.evaluation.obstacle_stokes import obstacle_dofs
-            body = obstacle_dofs(trajectory.frame(step), ('cylinder',))
-            own = trajectory.reactions[step-1][body].sum(axis=0)
+            body = obstacle_dofs(frame, ('cylinder',))
+            own = frame.velocity_reactions[body].sum(axis=0)
             other = np.array([fem.assemble_scalar(form) for form in body_forms])
             errors['max_obstacle_reaction_difference'] = max(errors['max_obstacle_reaction_difference'],float(np.max(np.abs(own-other))))
         older.x.array[:] = previous.x.array
         previous.x.array[:] = w.x.array
     return {**errors, 'passed': bool(max(errors.values()) <= tolerance), 'tolerance': tolerance,
             'dolfinx_version': dolfinx.__version__, 'petsc_version': list(PETSc.Sys.getVersion()),
-            'steps_compared': len(trajectory.times)-1, 'initial_projection_compared': True,
+            'steps_compared': len(iterations), 'initial_projection_compared': True,
             'snes_iterations': iterations}

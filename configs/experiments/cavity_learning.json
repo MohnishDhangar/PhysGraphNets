@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "dt": 0.025,
+  "steps": 6,
+  "cases": [
+    {
+      "rayleigh": 550,
+      "prandtl": 0.67,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 650,
+      "prandtl": 0.71,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 750,
+      "prandtl": 0.75,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 850,
+      "prandtl": 0.69,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 950,
+      "prandtl": 0.73,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 1050,
+      "prandtl": 0.67,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 1150,
+      "prandtl": 0.71,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 1250,
+      "prandtl": 0.75,
+      "split": "train",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 700,
+      "prandtl": 0.73,
+      "split": "development",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 1100,
+      "prandtl": 0.69,
+      "split": "development",
+      "coarse": 4,
+      "fine": 8
+    },
+    {
+      "rayleigh": 800,
+      "prandtl": 0.67,
+      "split": "development",
+      "coarse": 8,
+      "fine": 16
+    },
+    {
+      "rayleigh": 1200,
+      "prandtl": 0.73,
+      "split": "development",
+      "coarse": 8,
+      "fine": 16
+    }
+  ],
+  "width": 12,
+  "depth": 2,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 20,
+  "learning_rate": 0.002,
+  "criteria": {
+    "max_divergence": 0.001,
+    "max_boundary": 1e-12,
+    "min_improvement": 0.05
+  }
+}

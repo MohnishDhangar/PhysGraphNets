@@ -1,0 +1,13 @@
+{
+  "levels": [8, 16, 32],
+  "time_steps": [0.01, 0.005, 0.0025],
+  "external": true,
+  "linear_backend": "mumps",
+  "chunk_steps": 32,
+  "refinement_criteria": {
+    "summary": 0.03,
+    "peak_times": 0.05,
+    "history_rms": 0.05
+  },
+  "surface_reaction_tolerance": 0.05
+}

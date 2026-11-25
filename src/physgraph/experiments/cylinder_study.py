@@ -5,13 +5,14 @@ import numpy as np
 
 from physgraph.evaluation.cylinder_study import compare_cylinder_histories, refinement_acceptance
 from physgraph.experiments.cylinder_flow import run_cylinder_flow
+from physgraph.experiments.cylinder_stream import run_streamed_cylinder
 from physgraph.io.manifest import environment_manifest, write_manifest
 from physgraph.fem.flow_linear_solver import backend_identity
 
 
 def run_cylinder_study(*, output, levels=(4, 8, 16), time_steps=(.02, .01, .005),
                        external=True, refinement_criteria=None, surface_reaction_tolerance=.05,
-                       linear_backend='scipy'):
+                       linear_backend='scipy', chunk_steps=None, resume=False):
     levels, time_steps = list(levels), list(time_steps)
     if (len(levels) < 3 or any(type(n) is not int or n < 2 for n in levels)
             or any(b != 2*a for a, b in zip(levels, levels[1:]))):
@@ -30,8 +31,12 @@ def run_cylinder_study(*, output, levels=(4, 8, 16), time_steps=(.02, .01, .005)
     if (not np.isfinite([*criteria.values(), surface_reaction_tolerance]).all()
             or min(*criteria.values(), surface_reaction_tolerance) <= 0):
         raise ValueError('acceptance tolerances must be positive and finite')
+    if chunk_steps is not None and (type(chunk_steps) is not int or chunk_steps < 1):
+        raise ValueError('chunk_steps must be a positive integer')
+    if type(resume) is not bool or (resume and chunk_steps is None):
+        raise ValueError('study resume requires an explicit streaming chunk size')
     dest = Path(output)
-    if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
+    if dest.exists() and (not dest.is_dir() or (any(dest.iterdir()) and not resume)):
         raise ValueError('study output must be empty; preserve prior attempts')
     dest.mkdir(parents=True, exist_ok=True)
     config = dict(levels=levels, time_steps=time_steps, external=bool(external), final_time=8.,
@@ -43,6 +48,8 @@ def run_cylinder_study(*, output, levels=(4, 8, 16), time_steps=(.02, .01, .005)
         acceptance_policy='all discrete checks; finest benchmark; finest mesh/time pairs; independent trajectory')
     started = perf_counter()
     identity = environment_manifest()
+    if chunk_steps is not None and identity['git_dirty'] is not False:
+        raise ValueError('streamed DFG qualification requires clean committed source')
     metrics = {'status': 'running', 'runs': [], 'spatial': [], 'temporal': []}
 
     def persist():
@@ -51,6 +58,12 @@ def run_cylinder_study(*, output, levels=(4, 8, 16), time_steps=(.02, .01, .005)
             raise RuntimeError('source changed during cylinder study; start a fresh study')
         return write_manifest(dest/'manifest.json', config, metrics, perf_counter()-started)
 
+    if resume:
+        import json
+        prior = json.loads((dest/'manifest.json').read_text())
+        if (prior['config'] != config or prior['source_sha256'] != identity['source_sha256']
+                or prior['code_revision'] != identity['code_revision']):
+            raise ValueError('study resume requires the original configuration and source')
     persist()
     cache = {}
 
@@ -58,9 +71,13 @@ def run_cylinder_study(*, output, levels=(4, 8, 16), time_steps=(.02, .01, .005)
         key = (level, dt)
         if key not in cache:
             label = f'level{level}_dt{dt:g}'
-            report = run_cylinder_flow(output=dest/label, level=level, dt=dt,
-                external=external and level == levels[-1] and dt == time_steps[-1],
-                linear_backend=linear_backend)
+            options = dict(output=dest/label, level=level, dt=dt,
+                           external=external and level == levels[-1] and dt == time_steps[-1],
+                           linear_backend=linear_backend)
+            if chunk_steps is None:
+                report = run_cylinder_flow(**options)
+            else:
+                report = run_streamed_cylinder(**options, chunk_steps=chunk_steps, resume=resume)
             cache[key] = report['metrics']
             metrics['runs'].append({'path': label+'/manifest.json', 'level': level, 'dt': dt,
                 'status': report['metrics']['status'], 'checks': report['metrics']['checks'],

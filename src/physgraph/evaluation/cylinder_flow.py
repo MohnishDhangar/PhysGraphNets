@@ -37,6 +37,10 @@ def cylinder_history(trajectory, case):
             net_flux=integrals['net_flux'], inlet_flux=integrals['by_tag']['left']['flux'],
             outlet_flux=integrals['by_tag']['right']['flux'], load_kind=integrals['load_kind'],
             **frame.diagnostics))
+    return summarize_cylinder_rows(rows)
+
+
+def summarize_cylinder_rows(rows):
     drag_peak = max(rows, key=lambda r:r['drag'])
     lift_peak = max(rows, key=lambda r:r['lift'])
     return {'rows': rows, 'max_drag': drag_peak['drag'], 'time_max_drag': drag_peak['time'],
