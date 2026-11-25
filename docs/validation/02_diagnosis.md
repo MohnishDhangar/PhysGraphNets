@@ -54,3 +54,7 @@ E6 found max/min gradient magnitude ratios of 519×, 271× and 81× over the 20 
 | H7 Capacity | Inconclusive. The same network fits one instance, while the experiment has not isolated multi-case capacity from optimization. |
 
 The two committed screening rounds change Adam updates and fixed case weights independently. The existing L0 comparison makes no locked claim. There is no outstanding user decision before those rounds.
+
+### Round 3 E5 addendum
+
+The three 250-epoch trajectories matched their reference trajectories exactly through epoch 100. The unchanged selection score chose epoch 40 for seed 1 in both runs, and selected and terminal epochs differed in five of six runs. The [integrity report](03_round3_integrity.md) gives every selected and terminal score and the archived trajectory table.
