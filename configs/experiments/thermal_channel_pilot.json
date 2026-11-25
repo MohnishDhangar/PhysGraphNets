@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "case_identity": "thermal-channel-laminar-ramped-wall-v1",
+  "quadrature_order": 6,
+  "runs": [
+    {"id": "pilot_diffusion", "case": "diffusion", "n": 6, "dt": 0.005, "steps": 10},
+    {"id": "pilot_mixed", "case": "mixed", "n": 4, "dt": 0.01, "steps": 4},
+    {"id": "pilot_control", "case": "channel", "velocity": "prescribed", "n": 3, "dt": 0.0125, "steps": 8},
+    {"id": "pilot_flow_coarse", "case": "channel", "velocity": "numerical", "n": 3, "dt": 0.0125, "steps": 8},
+    {"id": "pilot_flow_fine", "case": "channel", "velocity": "numerical", "n": 6, "dt": 0.0125, "steps": 8},
+    {"id": "pilot_flow_half_dt", "case": "channel", "velocity": "numerical", "n": 6, "dt": 0.00625, "steps": 16}
+  ],
+  "comparisons": {
+    "channel_space": ["pilot_flow_coarse", "pilot_flow_fine"],
+    "channel_time": ["pilot_flow_fine", "pilot_flow_half_dt"]
+  },
+  "showcase": ["pilot_flow_coarse", "pilot_flow_fine"]
+}
