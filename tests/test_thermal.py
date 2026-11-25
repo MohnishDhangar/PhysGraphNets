@@ -10,7 +10,8 @@ from physgraph.fem.stokes import taylor_hood_space
 from physgraph.fem.thermal import FlowVelocity, solve_thermal
 from physgraph.fem.thermal_transfer import p1_transfer
 from physgraph.mesh.structured import tagged_unit_square_mesh
-from physgraph.physics.thermal_cases import manufactured_thermal, thermal_reference
+from physgraph.physics.thermal_cases import (channel_thermal, channel_velocity, heated_channel_mesh,
+                                             manufactured_thermal, thermal_reference)
 from physgraph.verification.fenicsx import FEniCSxUnavailable
 from physgraph.verification.thermal import verify_thermal
 
@@ -96,10 +97,14 @@ def test_nested_transfer_patch():
     assert discrepancy['transferred']['l2'] < 1e-12
 
 
-@pytest.mark.parametrize('case', ['mixed', 'diffusion', 'advection', 'temporal'])
+@pytest.mark.parametrize('case', ['mixed', 'diffusion', 'advection', 'temporal', 'channel'])
 def test_independent_thermal(case):
-    mesh = tagged_unit_square_mesh(3)
-    problem, velocity = manufactured_thermal(case)
+    if case == 'channel':
+        mesh = heated_channel_mesh(3)
+        problem, velocity = channel_thermal(), channel_velocity
+    else:
+        mesh = tagged_unit_square_mesh(3)
+        problem, velocity = manufactured_thermal(case)
     result = solve_thermal(mesh, problem, dt=.02, steps=2, velocity=velocity, quadrature_order=7)
     try:
         fields, fluxes = verify_thermal(mesh, case, dt=.02, steps=2)

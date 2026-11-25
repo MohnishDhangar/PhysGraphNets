@@ -78,12 +78,12 @@ def verify_thermal(mesh, case, *, dt, steps, flow=None,
 
     jit = {'cache_dir': str(Path(cache_dir).resolve())}
     previous = fem.Function(space)
-    previous.interpolate(fem.Expression(exact, space.element.interpolation_points, jit_options=jit))
+    previous.interpolate(fem.Expression(exact, space.element.interpolation_points, comm=domain.comm, jit_options=jit))
     bcs, traces = [], []
     for tag, value in boundary.items():
         g = fem.Function(space)
         dofs = fem.locate_dofs_topological(space, 1, facets[names == tag])
-        expr = fem.Expression(value, space.element.interpolation_points, jit_options=jit)
+        expr = fem.Expression(value, space.element.interpolation_points, comm=domain.comm, jit_options=jit)
         bcs.append(fem.dirichletbc(g, dofs))
         traces.append((g, expr))
     p, v = ufl.TrialFunction(space), ufl.TestFunction(space)
