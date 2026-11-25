@@ -122,7 +122,7 @@ class _ThermalAssembly:
             result[nodes] = values
         return result[self.fixed]
 
-    def load(self, time):
+    def load(self, time, streamline=None):
         p = self.problem
         source = sample_thermal(p.source, self.points.reshape(-1, 2), time, name='heat source')
         local = self.areas[:, None]*((source.reshape(self.points.shape[:2])*self.weights) @ self.bary)
@@ -139,7 +139,11 @@ class _ThermalAssembly:
                 weighted = facet.length*self.edge_weights*q
                 rhs[self.edge_vertices[i]] -= weighted @ self.edge_shape
                 flux[facet.tag] += float(weighted.sum())
-        return rhs, source_total, flux
+        stabilization = np.zeros_like(rhs)
+        if streamline is not None:
+            local = self.areas[:, None]*(streamline @ source.reshape(*self.points.shape[:2], 1))[:, :, 0]
+            np.add.at(stabilization, self.cells, local)
+        return rhs, source_total, flux, stabilization
 
     def velocity(self, velocity, time):
         if isinstance(velocity, FlowVelocity):
@@ -157,10 +161,24 @@ class _ThermalAssembly:
             (self.bary.T*self.weights) @ gradient_projection)
         return self.matrix(local)
 
-    def diagnostics(self, current, previous, prescribed, dt, advection, vel, edge_vel, rhs, source, natural):
+    def supg(self, velocity, dt):
+        """Element-interior strong residual, with zero P1 Laplacian for constant k."""
+        capacity = self.problem.heat_capacity
+        h = self.h[:, None]
+        alpha = self.problem.conductivity/capacity
+        speed_squared = np.sum(velocity**2, axis=-1)
+        tau = 1/np.sqrt((2/dt)**2+4*speed_squared/h**2+(4*alpha/h**2)**2)
+        derivatives = velocity @ self.gradients.transpose(0, 2, 1)
+        streamline = derivatives.transpose(0, 2, 1)*(tau*self.weights)[:, None, :]
+        measure = (capacity*self.areas)[:, None, None]
+        return (self.matrix(measure*(streamline @ self.bary)),
+                self.matrix(measure*(streamline @ derivatives)), streamline)
+
+    def diagnostics(self, current, previous, prescribed, dt, advection, vel, edge_vel,
+                    rhs, source, natural, stabilization):
         rate = self.mass @ ((current-previous)/dt)
         advective = advection @ current
-        residual = rate+advective+self.diffusion@current-rhs
+        residual = rate+advective+self.diffusion@current-rhs+stabilization
         gradient = np.einsum('ci,cid->cd', current[self.cells], self.gradients)
         estimated = -self.problem.conductivity*self.edge_lengths*np.einsum(
             'ed,ed->e', gradient[self.edge_cells], self.normals)
@@ -202,8 +220,10 @@ class _ThermalAssembly:
                     peclet_p50=float(np.median(peclet)), peclet_max=float(peclet.max()))
 
 
-def solve_thermal(mesh, problem, *, dt, steps, velocity=None, quadrature_order=4):
+def solve_thermal(mesh, problem, *, dt, steps, velocity=None, quadrature_order=4, supg=False):
     """Advance heat on a fixed mesh. Passing no velocity gives pure diffusion."""
+    if type(supg) is not bool or (supg and velocity is None):
+        raise ValueError('SUPG requires an advective velocity and a boolean option')
     start = perf_counter()
     times = thermal_times(dt, steps)
     if isinstance(velocity, FlowVelocity):
@@ -236,7 +256,11 @@ def solve_thermal(mesh, problem, *, dt, steps, velocity=None, quadrature_order=4
             vel, edge_vel = assembly.velocity(velocity, time)
             advection = assembly.transport(vel)
         matrix = static+advection
-        rhs, source, natural = assembly.load(time)
+        streamline = None
+        if supg:
+            supg_mass, supg_transport, streamline = assembly.supg(vel, dt)
+            matrix += supg_mass/dt+supg_transport
+        rhs, source, natural, stabilization = assembly.load(time, streamline)
         prescribed = assembly.temperature_data(time)
         current[fixed] = prescribed
         if len(free):
@@ -246,9 +270,13 @@ def solve_thermal(mesh, problem, *, dt, steps, velocity=None, quadrature_order=4
                 previous_matrix = reduced
                 count += 1
             full_rhs = rhs+assembly.mass@(previous/dt)
+            if supg:
+                full_rhs += supg_mass@(previous/dt)+stabilization
             current[free] = factor.solve(full_rhs[free]-matrix[free][:, fixed]@prescribed)
         if not np.isfinite(current).all():
             raise RuntimeError('thermal solve produced nonfinite temperatures')
+        if supg:
+            stabilization = supg_mass@((current-previous)/dt)+supg_transport@current-stabilization
         diagnostic.append(assembly.diagnostics(
-            current, previous, prescribed, dt, advection, vel, edge_vel, rhs, source, natural))
+            current, previous, prescribed, dt, advection, vel, edge_vel, rhs, source, natural, stabilization))
     return ThermalTrajectory(times, fields, tuple(diagnostic), setup, perf_counter()-start, count)

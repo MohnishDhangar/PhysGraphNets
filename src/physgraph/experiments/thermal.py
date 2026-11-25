@@ -72,6 +72,7 @@ def _archive_probes(path, mesh, thermal, flow):
 def _run_case(row, order, provenance, output, reference):
     case, n, dt, steps = (row[key] for key in ('case', 'n', 'dt', 'steps'))
     mode = row.get('velocity')
+    supg = row.get('supg', False)
     mesh = heated_channel_mesh(n) if case == 'channel' else tagged_unit_square_mesh(n)
     flow = None
     start = perf_counter()
@@ -84,7 +85,7 @@ def _run_case(row, order, provenance, output, reference):
     else:
         problem, velocity = manufactured_thermal(case)
     velocity_seconds = perf_counter()-start
-    thermal = solve_thermal(mesh, problem, dt=dt, steps=steps, quadrature_order=order, velocity=velocity)
+    thermal = solve_thermal(mesh, problem, dt=dt, steps=steps, quadrature_order=order, velocity=velocity, supg=supg)
     history = thermal.diagnostics
     result = dict(**row, **_mesh_stats(mesh), temperature_dofs=len(mesh.nodes),
         velocity_dofs=0 if flow is None else 2*len(flow.space.points),
@@ -117,7 +118,7 @@ def _run_case(row, order, provenance, output, reference):
     _json(output/'history.json', [dict(time=t, **d) for t, d in zip(thermal.times[1:], history)])
     if reference:
         start = perf_counter()
-        external, fluxes = verify_thermal(mesh, case, dt=dt, steps=steps, flow=velocity if flow else None)
+        external, fluxes = verify_thermal(mesh, case, dt=dt, steps=steps, flow=velocity if flow else None, supg=supg)
         result.update(reference='fenicsx', reference_seconds=perf_counter()-start,
             reference_max_nodal_error=float(np.max(np.abs(thermal.temperature-external))),
             reference_final=nodal_errors(mesh, thermal.temperature[-1], external[-1]),
@@ -129,7 +130,7 @@ def _run_case(row, order, provenance, output, reference):
     if case == 'channel':
         archive = output/'trajectory'
         write_thermal_archive(archive, mesh, thermal, flow, {**provenance, 'run': row,
-            'flow_velocity_order': 2 if flow else None, 'thermal_scheme': 'backward_euler'})
+            'flow_velocity_order': 2 if flow else None, 'thermal_scheme': 'backward_euler', 'supg': supg})
         result['archive_probe_max_abs_errors'] = _archive_probes(archive, mesh, thermal, flow)
     _json(output/'result.json', result)
     return result, mesh, thermal
@@ -166,6 +167,8 @@ def _assess(rows, comparisons, gates):
                                  run.get('reference_max_reaction_error', float('inf'))) <= gates['reference_flux'])
         if run['case'] == 'channel':
             checks[run['id']]['temperature_bounds'] = max(run['undershoot'], run['overshoot']) <= gates['temperature_bound_error']
+            if run.get('fine_space'):
+                checks[run['id']]['fine_temperature_bounds'] = max(run['undershoot'], run['overshoot']) <= gates['fine_temperature_bound_error']
             checks[run['id']]['archive'] = max(run['archive_probe_max_abs_errors'].values()) <= gates['archive_probe']
             if run.get('velocity') == 'numerical':
                 checks[run['id']]['flow_divergence'] = run['flow_max_weak_divergence'] <= gates['flow_weak_divergence']
@@ -193,6 +196,8 @@ def _assess(rows, comparisons, gates):
             checks[name].update(l2=last['maximum_l2'] <= gates[name+'_l2'],
                 top_flux=last['maximum_top_reaction'] <= gates[name+'_top_flux'],
                 decreasing_l2=last['maximum_l2'] < first['maximum_l2'])
+    checks['supg_comparison'] = {'complete': all(len(comparisons.get(key, [])) == 1
+        for key in ('coarse_plain_to_fine', 'coarse_supg_to_fine'))}
     return checks
 
 

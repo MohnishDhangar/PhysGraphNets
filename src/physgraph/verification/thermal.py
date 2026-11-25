@@ -8,7 +8,7 @@ from physgraph.verification.fenicsx import coordinate_permutation, require_fenic
 
 
 def verify_thermal(mesh, case, *, dt, steps, flow=None,
-                   cache_dir='/tmp/physgraph-thermal-fenicsx'):
+                   cache_dir='/tmp/physgraph-thermal-fenicsx', supg=False):
     """Return an independently integrated nodal trajectory and boundary quantities."""
     require_fenicsx()
     from mpi4py import MPI
@@ -91,6 +91,12 @@ def verify_thermal(mesh, case, *, dt, steps, flow=None,
     load = (capacity*previous*v/dt+source*v)*dx
     for tag, value in natural.items():
         load -= value*v*ds(tags[tag])
+    if supg:
+        h = ufl.CellDiameter(domain)
+        tau = 1/ufl.sqrt((2/dt)**2+4*ufl.dot(velocity, velocity)/h**2+(4*k/(capacity*h**2))**2)
+        streamline = tau*ufl.dot(velocity, ufl.grad(v))
+        a += capacity*(p/dt+ufl.dot(velocity, ufl.grad(p)))*streamline*dx
+        load += (capacity*previous/dt+source)*streamline*dx
     solution = fem.Function(space)
     problem = LinearProblem(a, load, bcs=bcs, u=solution, petsc_options_prefix='physgraph_heat_',
         petsc_options={'ksp_type': 'preonly', 'pc_type': 'lu', 'ksp_error_if_not_converged': True}, jit_options=jit)

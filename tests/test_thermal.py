@@ -97,17 +97,18 @@ def test_nested_transfer_patch():
     assert discrepancy['transferred']['l2'] < 1e-12
 
 
-@pytest.mark.parametrize('case', ['mixed', 'diffusion', 'advection', 'temporal', 'channel'])
-def test_independent_thermal(case):
+@pytest.mark.parametrize(('case', 'supg'), [('mixed', False), ('diffusion', False),
+    ('advection', False), ('temporal', False), ('channel', False), ('channel', True)])
+def test_independent_thermal(case, supg):
     if case == 'channel':
         mesh = heated_channel_mesh(3)
         problem, velocity = channel_thermal(), channel_velocity
     else:
         mesh = tagged_unit_square_mesh(3)
         problem, velocity = manufactured_thermal(case)
-    result = solve_thermal(mesh, problem, dt=.02, steps=2, velocity=velocity, quadrature_order=7)
+    result = solve_thermal(mesh, problem, dt=.02, steps=2, velocity=velocity, quadrature_order=7, supg=supg)
     try:
-        fields, fluxes = verify_thermal(mesh, case, dt=.02, steps=2)
+        fields, fluxes = verify_thermal(mesh, case, dt=.02, steps=2, supg=supg)
     except FEniCSxUnavailable as exc:
         pytest.skip(str(exc))
     np.testing.assert_allclose(result.temperature, fields, atol=1e-10, rtol=0.)
