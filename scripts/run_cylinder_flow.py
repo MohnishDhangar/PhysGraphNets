@@ -1,6 +1,7 @@
 """Run a DFG 2D-3 cylinder trajectory and preserve all acceptance results."""
 import argparse
 from physgraph.experiments.cylinder_flow import run_cylinder_flow
+from physgraph.experiments.cylinder_stream import run_streamed_cylinder
 
 
 def main():
@@ -11,9 +12,15 @@ def main():
     parser.add_argument('--final-time',type=float,default=8.)
     parser.add_argument('--fenicsx',action='store_true')
     parser.add_argument('--linear-backend',choices=('scipy','mumps','rocm_gmres','cpu_cached','rocm_cached'),default='scipy')
+    parser.add_argument('--chunk-steps', type=int)
+    parser.add_argument('--resume', action='store_true')
     args=parser.parse_args()
-    report=run_cylinder_flow(output=args.output,level=args.level,dt=args.dt,
-        final_time=args.final_time,external=args.fenicsx,linear_backend=args.linear_backend)
+    if args.resume and args.chunk_steps is None:
+        parser.error('--resume requires --chunk-steps')
+    runner = run_cylinder_flow if args.chunk_steps is None else run_streamed_cylinder
+    streaming = {} if args.chunk_steps is None else dict(chunk_steps=args.chunk_steps, resume=args.resume)
+    report=runner(output=args.output,level=args.level,dt=args.dt,
+        final_time=args.final_time,external=args.fenicsx,linear_backend=args.linear_backend, **streaming)
     metrics=report['metrics']
     print(metrics['status'])
     print({k:v for k,v in metrics['history'].items() if k!='rows'})

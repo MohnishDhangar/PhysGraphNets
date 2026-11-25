@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "prior_manifest_sha256": "963f9b94f0eb715d1b3f3148f3e206d3f575b1022c2d41696a866b01bc9ff412",
+  "training_coarse": 4,
+  "orders": [
+    3,
+    3,
+    2,
+    2
+  ]
+}
