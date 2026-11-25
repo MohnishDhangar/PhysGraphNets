@@ -47,3 +47,25 @@ def test_spectrum_recovers_h1_and_prescribed_values():
         residual[example.sample.operator.prescribed] += .1
         with pytest.raises(ValueError,match='prescribed'):
             spectrum(example,matrix,[residual])
+
+
+def test_diversity_keeps_exposure_and_wider_boundary_classes():
+    from collections import Counter
+    import json
+    from pathlib import Path
+
+    from physgraph.experiments.pignn_round3_diversity import exposure_orders, wider_instances
+
+    config = json.loads((Path(__file__).resolve().parents[1]/'experiments/scalar_round3_diversity.json').read_bytes())
+    orders = exposure_orders(config['schedule_levels'],config['schedule_repeats'])
+    assert Counter(orders['interleaved']) == Counter(orders['curriculum']) == {3:30,5:30,7:30}
+    assert orders['curriculum'] == sorted(orders['curriculum'])
+    pool, _ = create_pool({'train':{'seed':915,'per_family':2}},set())
+    original = pool['train']
+    widened = wider_instances(original,config['wider'],{row['identity'] for row in original})
+    for one,two in zip(original,widened):
+        assert (one['family'],one['category']) == (two['family'],two['category'])
+        for n in (3,5,7,9):
+            assert prepare(two,n).sample.identity == two['identity']
+    with pytest.raises(ValueError,match='overlaps'):
+        wider_instances(original,config['wider'],{widened[-1]['identity']})

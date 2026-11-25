@@ -106,7 +106,8 @@ def _measure(model, data, split):
                 operator = example.sample.operator
                 boundary_error = (row_field[operator.prescribed]-operator.values[operator.prescribed]).abs().max()
                 values.append(example.metadata | dict(relative_fem_l2=l2,relative_fem_h1=h1,
-                              max_dirichlet_error=float(boundary_error),split=split,selection_score=score[index].item()))
+                              free_dofs=int(operator.free.sum()), max_dirichlet_error=float(boundary_error),
+                              split=split,selection_score=score[index].item()))
     return values
 
 
@@ -174,6 +175,16 @@ def fit_ceiling(training, development, settings, make_model, destination, *, nor
     model = make_model(training[0].sample)
     train = batches(training,normal,case_weights(training,settings.get('match_mixture',False)))
     dev = batches(development,normal,np.full(len(development),1/len(development)))
+    order = settings.get('resolution_order')
+    scheduled = {}
+    if order is not None:
+        available = {e.resolution for e in training}
+        if len(order) != max(settings['budgets']) or set(order) != available:
+            raise ValueError('resolution order must cover the declared training resolutions and updates')
+        for resolution in sorted(available):
+            subset = [e for e in training if e.resolution == resolution]
+            weights = case_weights(subset,settings.get('match_mixture',False))
+            scheduled[resolution] = batches(subset,normal,weights)
     adam = torch.optim.Adam(model.parameters(),lr=.003,foreach=False)
     destination = Path(destination)
     destination.mkdir(parents=True)
@@ -202,6 +213,7 @@ def fit_ceiling(training, development, settings, make_model, destination, *, nor
             rows['polished_terminal'] = _measure(polish,train,'train')+_measure(polish,dev,'dev')
         path = destination/f'epoch_{epoch}.pt'
         torch.save({'model':best_model.state_dict(),'last_model':model.state_dict(),'adam':adam.state_dict(),
+                    'polished_model':None if polish is None else polish.state_dict(),
                     'normalization':normal,'best_epoch':best_epoch,'best_score':best_score,'best_stage':best_stage,
                     'completed_epoch':epoch,'settings':settings,'rng':torch.get_rng_state()},path)
         checkpoints.append(dict(epoch=epoch,milestone=milestone,rows=rows,polish=status,
@@ -211,7 +223,8 @@ def fit_ceiling(training, development, settings, make_model, destination, *, nor
     for epoch in range(1,maximum+1):
         if epoch > 1 and perf_counter() >= deadline-reserve:
             break
-        value = _backprop(model,train,kind,adam)
+        epoch_train = train if order is None else scheduled[order[epoch-1]]
+        value = _backprop(model,epoch_train,kind,adam)
         adam.step()
         epochs = epoch
         if epoch == 1 or epoch%10 == 0 or epoch in settings['budgets']:

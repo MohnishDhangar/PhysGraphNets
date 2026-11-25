@@ -1,0 +1,23 @@
+{
+  "hypothesis": "Additional distinct instances, wider parameter ranges, or ordered resolution exposure reduce development H1 error for the shared L0 architecture.",
+  "linked_ceiling_config": "experiments/scalar_round3.json",
+  "result": "See docs/validation/05_round3_decision.md.",
+  "fit_seconds": 32,
+  "adam_updates": 90,
+  "ceilings": {
+    "n7_minimum_reduction": 0.5,
+    "n3_maximum_increase": 0.0
+  },
+  "wider": {
+    "coefficient_factors": [0.72, 1.4],
+    "square_amplitude_2": [-0.45, 0.45],
+    "wave_factors": [0.65, 1.45],
+    "frequency_factors": [0.8, 1.25],
+    "grading": 1.85,
+    "annulus_inner_radius": [0.28, 0.65],
+    "cylinder_radius": [0.19, 0.39],
+    "airfoil_thickness": [0.085, 0.155]
+  },
+  "schedule_levels": [3, 5, 7],
+  "schedule_repeats": 30
+}
