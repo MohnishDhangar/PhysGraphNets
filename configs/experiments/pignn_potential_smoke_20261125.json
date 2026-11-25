@@ -1,0 +1,20 @@
+{
+  "resolution": 3,
+  "train_instances": [
+    {"offset": 0.93, "amplitude_1": 0.56},
+    {"offset": 1.17, "amplitude_2": -0.22, "boundary_mode": "right_neumann"}
+  ],
+  "validation_instances": [{"offset": 1.09, "amplitude_1": 0.64, "boundary_mode": "right_neumann"}],
+  "features": {"geometry_normalization": true},
+  "training": {
+    "mode": "physics",
+    "norm": "potential",
+    "validation_norm": "mass",
+    "architecture": "general_global",
+    "width": 16,
+    "depth": 2,
+    "epochs": 15,
+    "learning_rate": 0.003,
+    "seed": 0
+  }
+}

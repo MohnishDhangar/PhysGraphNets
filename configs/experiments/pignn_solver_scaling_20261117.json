@@ -1,0 +1,17 @@
+{
+  "resolutions": [3, 4, 5, 7],
+  "cases": [
+    {"name": "square", "instance": {"family": "square"}},
+    {"name": "annulus", "instance": {"family": "annulus"}},
+    {"name": "cylinder", "instance": {"family": "cylinder"}}
+  ],
+  "criteria": {
+    "linear_rtol": 1e-9,
+    "linear_atol": 1e-12,
+    "multigrid_rtol": 1e-9,
+    "max_vcycles": 80,
+    "fixed_jacobi_steps": 4,
+    "coarse_size": 24,
+    "coarse_fraction": 0.5
+  }
+}

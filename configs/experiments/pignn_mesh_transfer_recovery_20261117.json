@@ -1,0 +1,55 @@
+{
+  "experiment": {
+    "train_resolutions": [3, 5],
+    "validation_resolutions": [3, 5, 7],
+    "train_instances": [
+      {"family": "square", "physics": {"offset": 1.0}},
+      {"family": "square", "geometry": {"grading": 1.45}, "physics": {"offset": 1.05, "amplitude_1": 0.45, "amplitude_2": 0.18, "diffusion_base": 0.8, "diffusion_x": 0.55, "reaction": 0.25}},
+      {"family": "square", "physics": {"offset": 1.15, "slope_x": 0.25, "amplitude_1": 0.9, "amplitude_2": -0.2, "diffusion_base": 1.25, "diffusion_y": 0.45, "reaction": 0.8, "boundary_mode": "right_neumann"}},
+      {"family": "annulus", "physics": {"inner_value": 1.0, "outer_value": 2.0, "diffusivity": 0.8}},
+      {"family": "annulus", "geometry": {"inner_radius": 0.43}, "physics": {"inner_value": 1.1, "outer_value": 2.25, "diffusivity": 1.4, "boundary_mode": "inner_neumann"}},
+      {"family": "cylinder", "physics": {"case": "quadratic", "diffusivity": 1.0}},
+      {"family": "cylinder", "physics": {"case": "affine", "boundary_mode": "cylinder_neumann", "diffusivity": 0.75}}
+    ],
+    "validation_instances": [
+      {"family": "square", "geometry": {"grading": 1.2}, "physics": {"offset": 1.23, "amplitude_1": 0.55, "amplitude_2": -0.12, "diffusion_base": 1.1, "diffusion_x": 0.25, "diffusion_y": 0.35, "reaction": 0.65}},
+      {"family": "annulus", "physics": {"inner_value": 1.25, "outer_value": 2.4, "diffusivity": 1.2}},
+      {"family": "cylinder", "physics": {"case": "quadratic", "diffusivity": 1.3}}
+    ],
+    "features": {"geometry_normalization": false, "quadrature_operator": false},
+    "training": {
+      "mode": "physics",
+      "architecture": "general_global",
+      "norm": "mass",
+      "epochs": 25,
+      "width": 16,
+      "depth": 2,
+      "learning_rate": 0.003,
+      "correction_steps": 0,
+      "coarse_size": 0
+    }
+  },
+  "variants": {
+    "single_resolution": {
+      "experiment": {"train_resolutions": [3]}
+    },
+    "multires_identity_balanced": {
+      "training": {"input_normalization": "identity_balanced"}
+    },
+    "multires_node_pooled": {
+      "training": {"input_normalization": "node_pooled"}
+    },
+    "multires_geometry_normalized": {
+      "experiment": {"features": {"geometry_normalization": true, "quadrature_operator": false}}
+    },
+    "multires_quadrature_operator": {
+      "experiment": {"features": {"geometry_normalization": false, "quadrature_operator": true}}
+    }
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "validation_criteria": {
+    "relative_fem_l2": {"mean": 0.05, "max": 0.1},
+    "relative_fem_h1": {"mean": 0.2, "max": 0.4},
+    "max_dirichlet_error": {"max": 1e-12}
+  }
+}

@@ -25,6 +25,8 @@ jobs:
           python -c "import torch; assert torch.version.cuda is None"
       - run: python -m pytest -q
       - run: python scripts/mesh_convergence.py --sizes 8 16 32
+      - if: matrix.backend == 'torch'
+        run: python scripts/run_pignn.py --config configs/experiments/pignn_physics_smoke.json
   fenicsx:
     runs-on: ubuntu-latest
     defaults:

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "purpose": "Conditional final qualification after the 20261125 scalar validation study. Evaluate only an eligible frozen raw model, once.",
+  "selection_rule": "Require all seed-resolution validation cells to pass. If both variants qualify, prefer lower pooled mean validation relative FEM H1, then lower L2, then lexical variant name.",
+  "resolutions": [5, 7],
+  "seeds": [0, 1, 2, 3, 4],
+  "criteria": {
+    "relative_fem_l2": {"mean": 0.05, "max": 0.1},
+    "relative_fem_h1": {"mean": 0.2, "max": 0.4},
+    "max_dirichlet_error": {"max": 1e-12}
+  },
+  "cases": [
+    {"name": "square_forcing", "category": "unseen_parameter", "instance": {"family": "square", "physics": {"offset": 0.8, "amplitude_1": 0.47, "amplitude_2": 0.19, "diffusion_base": 0.82, "diffusion_y": 0.43, "reaction": 0.29}}},
+    {"name": "square_high_grading", "category": "mesh_quality_and_parameter", "instance": {"family": "square", "geometry": {"grading": 1.67}, "physics": {"offset": 1.41, "amplitude_1": 0.85, "amplitude_2": -0.21, "diffusion_x": 0.47, "reaction": 0.71, "boundary_mode": "right_neumann"}}},
+    {"name": "annulus_new_radius", "category": "geometry_parameter_shift", "instance": {"family": "annulus", "geometry": {"inner_radius": 0.39}, "physics": {"inner_value": 1.04, "outer_value": 2.17, "diffusivity": 1.38}}},
+    {"name": "annulus_new_boundary", "category": "boundary_shift", "instance": {"family": "annulus", "geometry": {"inner_radius": 0.53}, "physics": {"inner_value": 1.21, "outer_value": 2.28, "diffusivity": 0.94, "boundary_mode": "inner_neumann"}}},
+    {"name": "cylinder_new_radius", "category": "geometry_parameter_shift", "instance": {"family": "cylinder", "geometry": {"radius": 0.31}, "physics": {"case": "quadratic", "diffusivity": 1.12, "boundary_mode": "cylinder_neumann"}}},
+    {"name": "cylinder_new_boundary", "category": "boundary_shift", "instance": {"family": "cylinder", "geometry": {"radius": 0.23}, "physics": {"case": "affine", "diffusivity": 1.23, "boundary_mode": "outer_neumann"}}},
+    {"name": "airfoil_unseen_family", "category": "heldout_geometry_family", "instance": {"family": "airfoil", "geometry": {"thickness": 0.13}, "physics": {"case": "quadratic", "diffusivity": 1.08, "boundary_mode": "airfoil_neumann"}}}
+  ]
+}

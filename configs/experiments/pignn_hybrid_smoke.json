@@ -1,0 +1,31 @@
+{
+  "resolution": 4,
+  "train_instances": [
+    {
+      "offset": 1.0,
+      "boundary_mode": "dirichlet"
+    },
+    {
+      "offset": 1.2,
+      "boundary_mode": "right_neumann"
+    }
+  ],
+  "validation_instances": [
+    {
+      "offset": 1.1,
+      "boundary_mode": "right_neumann"
+    }
+  ],
+  "training": {
+    "mode": "hybrid",
+    "norm": "energy",
+    "epochs": 200,
+    "width": 16,
+    "depth": 2,
+    "learning_rate": 0.003,
+    "seed": 0,
+    "physics_weight": 1.0,
+    "data_weight": 1.0,
+    "objective": "sobolev"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "experiment": {
+    "train_resolutions": [3, 5],
+    "validation_resolutions": [3, 5, 7],
+    "train_instances": [
+      {"family": "square", "physics": {"offset": 0.91, "amplitude_1": 0.51, "amplitude_2": 0.16, "diffusion_base": 0.86, "reaction": 0.32}},
+      {"family": "square", "geometry": {"grading": 1.38}, "physics": {"offset": 1.18, "slope_x": 0.32, "amplitude_1": 0.81, "amplitude_2": -0.25, "diffusion_x": 0.64, "reaction": 0.76, "boundary_mode": "right_neumann"}},
+      {"family": "square", "geometry": {"grading": 1.19}, "physics": {"offset": 1.32, "slope_y": -0.38, "amplitude_1": 0.39, "amplitude_2": -0.09, "diffusion_base": 1.36, "diffusion_y": 0.51, "reaction": 0.58}},
+      {"family": "annulus", "geometry": {"inner_radius": 0.41}, "physics": {"inner_value": 0.88, "outer_value": 1.94, "diffusivity": 0.91}},
+      {"family": "annulus", "geometry": {"inner_radius": 0.49}, "physics": {"inner_value": 1.27, "outer_value": 2.21, "diffusivity": 1.29, "boundary_mode": "inner_neumann"}},
+      {"family": "annulus", "geometry": {"inner_radius": 0.57}, "physics": {"inner_value": 1.06, "outer_value": 2.43, "diffusivity": 1.09, "boundary_mode": "outer_neumann"}},
+      {"family": "cylinder", "geometry": {"radius": 0.24}, "physics": {"case": "quadratic", "diffusivity": 0.92}},
+      {"family": "cylinder", "geometry": {"radius": 0.28}, "physics": {"case": "affine", "diffusivity": 1.18, "boundary_mode": "cylinder_neumann"}},
+      {"family": "cylinder", "geometry": {"radius": 0.34}, "physics": {"case": "quadratic", "diffusivity": 1.41, "boundary_mode": "outer_neumann"}}
+    ],
+    "validation_instances": [
+      {"family": "square", "physics": {"offset": 1.06, "amplitude_1": 0.62, "amplitude_2": 0.08, "diffusion_base": 1.13, "diffusion_y": 0.38, "reaction": 0.47}},
+      {"family": "square", "geometry": {"grading": 1.52}, "physics": {"offset": 1.25, "slope_x": 0.43, "amplitude_1": 0.74, "amplitude_2": -0.17, "diffusion_x": 0.52, "reaction": 0.63, "boundary_mode": "right_neumann"}},
+      {"family": "annulus", "geometry": {"inner_radius": 0.35}, "physics": {"inner_value": 0.99, "outer_value": 2.06, "diffusivity": 1.04}},
+      {"family": "annulus", "geometry": {"inner_radius": 0.49}, "physics": {"inner_value": 1.17, "outer_value": 2.36, "diffusivity": 1.22, "boundary_mode": "outer_neumann"}},
+      {"family": "cylinder", "geometry": {"radius": 0.28}, "physics": {"case": "affine", "diffusivity": 1.33, "boundary_mode": "cylinder_neumann"}},
+      {"family": "cylinder", "geometry": {"radius": 0.37}, "physics": {"case": "quadratic", "diffusivity": 1.24, "boundary_mode": "outer_neumann"}}
+    ],
+    "validation_categories": ["forcing_coefficient", "graded_mixed_boundary", "geometry_parameter", "mixed_boundary", "mixed_boundary", "geometry_parameter"],
+    "numerical_only_steps": 4,
+    "features": {"geometry_normalization": true, "quadrature_operator": false},
+    "training": {
+      "mode": "physics",
+      "norm": "mass",
+      "validation_norm": "mass",
+      "architecture": "general_global",
+      "width": 16,
+      "depth": 2,
+      "epochs": 100,
+      "learning_rate": 0.003,
+      "correction_steps": 0,
+      "coarse_size": 0,
+      "input_normalization": "identity_balanced"
+    }
+  },
+  "variants": {
+    "mass_residual": {},
+    "elementwise_potential": {"training": {"norm": "potential"}}
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "validation_criteria": {
+    "relative_fem_l2": {"mean": 0.05, "max": 0.1},
+    "relative_fem_h1": {"mean": 0.2, "max": 0.4},
+    "max_dirichlet_error": {"max": 1e-12}
+  }
+}
