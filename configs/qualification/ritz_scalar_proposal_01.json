@@ -1,0 +1,768 @@
+{
+  "schema_version": 1,
+  "approval_status": "PROPOSED",
+  "purpose": "One-time raw L0 scalar diffusion-reaction qualification within trained mesh families.",
+  "generator": {
+    "seed": 79153901,
+    "per_mesh_family": 4,
+    "draws": "first four draws per family; transformations fixed by case role"
+  },
+  "criteria": {
+    "relative_fem_l2": {
+      "mean": 0.05,
+      "max": 0.1
+    },
+    "relative_fem_h1": {
+      "mean": 0.2,
+      "max": 0.4
+    },
+    "max_dirichlet_error": {
+      "max": 1e-12
+    }
+  },
+  "resolutions": [
+    3,
+    5,
+    7,
+    9
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cases": [
+    {
+      "name": "square_new_instance",
+      "category": "new_instance",
+      "mesh_family": "square",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "square",
+        "geometry": {},
+        "physics": {
+          "offset": 0.94517362,
+          "slope_x": 0.68295519,
+          "slope_y": -0.23564941,
+          "amplitude_1": 0.84445896,
+          "amplitude_2": -0.24052621,
+          "diffusion_base": 1.06708113,
+          "diffusion_x": 0.61863251,
+          "diffusion_y": 0.31805108,
+          "reaction": 0.75264698,
+          "boundary_mode": "dirichlet"
+        }
+      },
+      "physical_identity": "18c7c69c49180bd91fc77b380b9ca87532d203dbb4eaae9675747c0d1fa219f6"
+    },
+    {
+      "name": "graded_square_new_instance",
+      "category": "new_instance",
+      "mesh_family": "graded_square",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "square",
+        "geometry": {
+          "grading": 1.64728577
+        },
+        "physics": {
+          "offset": 1.01284461,
+          "slope_x": 0.51127881,
+          "slope_y": -0.19977036,
+          "amplitude_1": 0.68205371,
+          "amplitude_2": 0.05304762,
+          "diffusion_base": 0.93511691,
+          "diffusion_x": 0.48040225,
+          "diffusion_y": 0.58408597,
+          "reaction": 0.59979304,
+          "boundary_mode": "dirichlet"
+        }
+      },
+      "physical_identity": "7ff96df1908d5b87cf6553e1256a5932cc8d5f4dc23d8cd8cea665b69d893f8c"
+    },
+    {
+      "name": "annulus_new_instance",
+      "category": "new_instance",
+      "mesh_family": "annulus",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "annulus",
+        "geometry": {
+          "inner_radius": 0.44956203
+        },
+        "physics": {
+          "boundary_mode": "dirichlet",
+          "heterogeneous_p1": {
+            "offset": 1.3828555,
+            "slopes": [
+              0.21318283,
+              -0.17377406
+            ],
+            "quadratic": [
+              0.09152971,
+              0.19079132
+            ],
+            "wave": 0.21832444,
+            "frequency": [
+              1.24408404,
+              1.39244303
+            ],
+            "diffusion": [
+              0.85511543,
+              0.10678814,
+              0.25200413
+            ],
+            "reaction": 0.70654774
+          }
+        }
+      },
+      "physical_identity": "e6da140c8ed4118a4a1aa6d493f8583000165afe8384ef6cf337f2b4865c2632"
+    },
+    {
+      "name": "cylinder_new_instance",
+      "category": "new_instance",
+      "mesh_family": "cylinder",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "cylinder",
+        "geometry": {
+          "radius": 0.2209153
+        },
+        "physics": {
+          "boundary_mode": "dirichlet",
+          "heterogeneous_p1": {
+            "offset": 1.37025979,
+            "slopes": [
+              0.60055811,
+              -0.3797194
+            ],
+            "quadratic": [
+              0.07314292,
+              0.15178315
+            ],
+            "wave": 0.15733245,
+            "frequency": [
+              0.73927174,
+              1.22995514
+            ],
+            "diffusion": [
+              1.01387865,
+              0.23881762,
+              0.22281224
+            ],
+            "reaction": 0.4951825
+          }
+        }
+      },
+      "physical_identity": "bb8e3951a5cc8d1f1be6446b4b736c6725228abcb804abcefbbb9c7dd7f8f4db"
+    },
+    {
+      "name": "airfoil_new_instance",
+      "category": "new_instance",
+      "mesh_family": "airfoil",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "airfoil",
+        "geometry": {
+          "thickness": 0.09973878
+        },
+        "physics": {
+          "boundary_mode": "dirichlet",
+          "heterogeneous_p1": {
+            "offset": 1.06721861,
+            "slopes": [
+              0.33551645,
+              -0.16129727
+            ],
+            "quadratic": [
+              0.2190465,
+              0.11911678
+            ],
+            "wave": 0.13454627,
+            "frequency": [
+              1.3743507,
+              1.08004739
+            ],
+            "diffusion": [
+              0.84200987,
+              0.08102483,
+              0.23113776
+            ],
+            "reaction": 0.42393913
+          }
+        }
+      },
+      "physical_identity": "923899518d1e1565d9d8d9f6ed2ba9acd23610a300286abccc1681c99fe4cf89"
+    },
+    {
+      "name": "square_mixed_amplitude_shift",
+      "category": "mixed_amplitude_shift",
+      "mesh_family": "square",
+      "boundary_mode": "right_neumann",
+      "instance": {
+        "family": "square",
+        "geometry": {},
+        "physics": {
+          "offset": 1.19904642,
+          "slope_x": 0.86612643,
+          "slope_y": -0.30547461,
+          "amplitude_1": 0.62276665,
+          "amplitude_2": -0.24080801,
+          "diffusion_base": 1.22362228,
+          "diffusion_x": 0.50616901,
+          "diffusion_y": 0.46344478,
+          "reaction": 0.28343412,
+          "boundary_mode": "right_neumann"
+        }
+      },
+      "physical_identity": "872c8297f7500a78446b9739f06cf050a7360dbcf4955dfbc9430c6f7193fbab"
+    },
+    {
+      "name": "graded_square_mixed_amplitude_shift",
+      "category": "mixed_amplitude_shift",
+      "mesh_family": "graded_square",
+      "boundary_mode": "right_neumann",
+      "instance": {
+        "family": "square",
+        "geometry": {
+          "grading": 1.28142457
+        },
+        "physics": {
+          "offset": 1.8087931,
+          "slope_x": 0.5767659,
+          "slope_y": -0.28974928,
+          "amplitude_1": 0.96510345,
+          "amplitude_2": 0.3192232,
+          "diffusion_base": 0.75841445,
+          "diffusion_x": 0.30148266,
+          "diffusion_y": 0.07192263,
+          "reaction": 0.52968263,
+          "boundary_mode": "right_neumann"
+        }
+      },
+      "physical_identity": "6d98b0045877e7ea25d80038be18987934e045a2fe298cb4b0920ea012ca7e66"
+    },
+    {
+      "name": "annulus_mixed_amplitude_shift",
+      "category": "mixed_amplitude_shift",
+      "mesh_family": "annulus",
+      "boundary_mode": "inner_neumann",
+      "instance": {
+        "family": "annulus",
+        "geometry": {
+          "inner_radius": 0.3748627
+        },
+        "physics": {
+          "boundary_mode": "inner_neumann",
+          "heterogeneous_p1": {
+            "offset": 2.0587342,
+            "slopes": [
+              0.61397584,
+              -0.50780263
+            ],
+            "quadratic": [
+              0.2724377,
+              0.17669282
+            ],
+            "wave": 0.29556796,
+            "frequency": [
+              1.3813591,
+              0.69962625
+            ],
+            "diffusion": [
+              0.73208129,
+              0.06706992,
+              0.17143662
+            ],
+            "reaction": 0.34346081
+          }
+        }
+      },
+      "physical_identity": "c2266aaf547b9b0f602d4567e72a343cc21e253f1055ad9adec83ff1ea37d0f7"
+    },
+    {
+      "name": "cylinder_mixed_amplitude_shift",
+      "category": "mixed_amplitude_shift",
+      "mesh_family": "cylinder",
+      "boundary_mode": "cylinder_neumann",
+      "instance": {
+        "family": "cylinder",
+        "geometry": {
+          "radius": 0.24510222
+        },
+        "physics": {
+          "boundary_mode": "cylinder_neumann",
+          "heterogeneous_p1": {
+            "offset": 1.4849512,
+            "slopes": [
+              0.86044247,
+              -0.4091535
+            ],
+            "quadratic": [
+              0.22073327,
+              0.26832946
+            ],
+            "wave": 0.42712406,
+            "frequency": [
+              1.05123921,
+              1.29800945
+            ],
+            "diffusion": [
+              0.75086157,
+              0.12422824,
+              0.22119542
+            ],
+            "reaction": 0.49514254
+          }
+        }
+      },
+      "physical_identity": "b8627634061461a8ef5bc4ad03cfb7dc022d5c8b7b9f09bd186a32be3a03ab47"
+    },
+    {
+      "name": "airfoil_mixed_amplitude_shift",
+      "category": "mixed_amplitude_shift",
+      "mesh_family": "airfoil",
+      "boundary_mode": "airfoil_neumann",
+      "instance": {
+        "family": "airfoil",
+        "geometry": {
+          "thickness": 0.14101316
+        },
+        "physics": {
+          "boundary_mode": "airfoil_neumann",
+          "heterogeneous_p1": {
+            "offset": 1.45304141,
+            "slopes": [
+              0.63569861,
+              -0.26187082
+            ],
+            "quadratic": [
+              0.18255186,
+              0.16509091
+            ],
+            "wave": 0.42918953,
+            "frequency": [
+              0.86740648,
+              1.11812906
+            ],
+            "diffusion": [
+              1.11368785,
+              0.1113293,
+              0.08791082
+            ],
+            "reaction": 0.28248163
+          }
+        }
+      },
+      "physical_identity": "aab7ddaed69752d4f638b4a6c7d1d5c317c766238d981a6c5aae6fafc67fd1ec"
+    },
+    {
+      "name": "square_coefficient_forcing_shift",
+      "category": "coefficient_forcing_shift",
+      "mesh_family": "square",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "square",
+        "geometry": {},
+        "physics": {
+          "offset": 0.88113534,
+          "slope_x": 0.2927578,
+          "slope_y": -0.44976126,
+          "amplitude_1": 0.99,
+          "amplitude_2": 0.20254988,
+          "diffusion_base": 1.23405832,
+          "diffusion_x": 0.06058091,
+          "diffusion_y": 0.20844479,
+          "reaction": 0.91,
+          "boundary_mode": "dirichlet"
+        }
+      },
+      "physical_identity": "68fae7ebcba103d564a1f28a7cc03b8f541c93854b0aee146a39c0bd5967a8a7"
+    },
+    {
+      "name": "graded_square_coefficient_forcing_shift",
+      "category": "coefficient_forcing_shift",
+      "mesh_family": "graded_square",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "square",
+        "geometry": {
+          "grading": 1.32564283
+        },
+        "physics": {
+          "offset": 0.83605956,
+          "slope_x": 0.26457756,
+          "slope_y": -0.47406605,
+          "amplitude_1": 0.99,
+          "amplitude_2": 0.19778802,
+          "diffusion_base": 1.39244642,
+          "diffusion_x": 0.66413555,
+          "diffusion_y": 0.25900891,
+          "reaction": 0.91,
+          "boundary_mode": "dirichlet"
+        }
+      },
+      "physical_identity": "39b2ec2e39e0780a4860cc80a3fbf541ca455572e1da02e58613392de9a7081f"
+    },
+    {
+      "name": "annulus_coefficient_forcing_shift",
+      "category": "coefficient_forcing_shift",
+      "mesh_family": "annulus",
+      "boundary_mode": "outer_neumann",
+      "instance": {
+        "family": "annulus",
+        "geometry": {
+          "inner_radius": 0.39291549
+        },
+        "physics": {
+          "boundary_mode": "outer_neumann",
+          "heterogeneous_p1": {
+            "offset": 1.18225267,
+            "slopes": [
+              0.33363078,
+              -0.44076755
+            ],
+            "quadratic": [
+              0.07878398,
+              0.18180341
+            ],
+            "wave": 0.405,
+            "frequency": [
+              0.78876773,
+              0.82394305
+            ],
+            "diffusion": [
+              0.94744392,
+              0.16276097,
+              0.12742052
+            ],
+            "reaction": 0.91
+          }
+        }
+      },
+      "physical_identity": "86d8bc10ca6d314992c8a77719d9d1e01fe4f8b935d9fc8debe5faa428a7fbcf"
+    },
+    {
+      "name": "cylinder_coefficient_forcing_shift",
+      "category": "coefficient_forcing_shift",
+      "mesh_family": "cylinder",
+      "boundary_mode": "outer_neumann",
+      "instance": {
+        "family": "cylinder",
+        "geometry": {
+          "radius": 0.28498434
+        },
+        "physics": {
+          "boundary_mode": "outer_neumann",
+          "heterogeneous_p1": {
+            "offset": 1.02361185,
+            "slopes": [
+              0.34109447,
+              -0.34499996
+            ],
+            "quadratic": [
+              0.05359162,
+              0.21068236
+            ],
+            "wave": 0.405,
+            "frequency": [
+              0.82901977,
+              1.02128457
+            ],
+            "diffusion": [
+              1.62522597,
+              0.30496503,
+              0.21502955
+            ],
+            "reaction": 0.91
+          }
+        }
+      },
+      "physical_identity": "70dbe3434f93c14feacfd2dd83a2cdef4de794de476513bf1c55440f3a5b9f14"
+    },
+    {
+      "name": "airfoil_coefficient_forcing_shift",
+      "category": "coefficient_forcing_shift",
+      "mesh_family": "airfoil",
+      "boundary_mode": "farfield_neumann",
+      "instance": {
+        "family": "airfoil",
+        "geometry": {
+          "thickness": 0.13026415
+        },
+        "physics": {
+          "boundary_mode": "farfield_neumann",
+          "heterogeneous_p1": {
+            "offset": 1.25276002,
+            "slopes": [
+              0.35935179,
+              -0.26910395
+            ],
+            "quadratic": [
+              0.06526314,
+              0.10763541
+            ],
+            "wave": 0.405,
+            "frequency": [
+              1.04422821,
+              0.93769547
+            ],
+            "diffusion": [
+              1.37859077,
+              0.2497054,
+              0.19726723
+            ],
+            "reaction": 0.91
+          }
+        }
+      },
+      "physical_identity": "a1a48bd850941a839634acfb5680a60f06ef2798e2a6de4d1ea580eaf53e1f5e"
+    },
+    {
+      "name": "square_combined_shift",
+      "category": "combined_shift",
+      "mesh_family": "square",
+      "boundary_mode": "right_neumann",
+      "instance": {
+        "family": "square",
+        "geometry": {},
+        "physics": {
+          "offset": 1.19539361,
+          "slope_x": 0.56377862,
+          "slope_y": -0.20097114,
+          "amplitude_1": 0.93,
+          "amplitude_2": 0.00337692,
+          "diffusion_base": 1.20990174,
+          "diffusion_x": 0.69725992,
+          "diffusion_y": 0.26718903,
+          "reaction": 0.91,
+          "boundary_mode": "right_neumann"
+        }
+      },
+      "physical_identity": "6dcefef1c46b6005e315d7feab681dee8ee507c44786da63bf93fb301f505d1e"
+    },
+    {
+      "name": "graded_square_mesh_grading_shift",
+      "category": "mesh_grading_shift",
+      "mesh_family": "graded_square",
+      "boundary_mode": "right_neumann",
+      "instance": {
+        "family": "square",
+        "geometry": {
+          "grading": 1.92
+        },
+        "physics": {
+          "offset": 1.07015921,
+          "slope_x": 0.46719206,
+          "slope_y": -0.30026647,
+          "amplitude_1": 0.41589993,
+          "amplitude_2": 0.20331275,
+          "diffusion_base": 0.85035975,
+          "diffusion_x": 0.60335267,
+          "diffusion_y": 0.52011562,
+          "reaction": 0.4023419,
+          "boundary_mode": "right_neumann"
+        }
+      },
+      "physical_identity": "4ed6687131aa56b6b9bcf437bbbc04b5b42ef03ba0f2e18cbf2922d150e18428"
+    },
+    {
+      "name": "annulus_geometry_shift",
+      "category": "geometry_shift",
+      "mesh_family": "annulus",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "annulus",
+        "geometry": {
+          "inner_radius": 0.63
+        },
+        "physics": {
+          "boundary_mode": "dirichlet",
+          "heterogeneous_p1": {
+            "offset": 1.32263027,
+            "slopes": [
+              0.48514989,
+              -0.21781112
+            ],
+            "quadratic": [
+              0.12798344,
+              0.15580493
+            ],
+            "wave": 0.34392862,
+            "frequency": [
+              0.85317645,
+              1.25176936
+            ],
+            "diffusion": [
+              1.27581973,
+              0.06767492,
+              0.13231318
+            ],
+            "reaction": 0.57211658
+          }
+        }
+      },
+      "physical_identity": "ff3c650678e72d3ea6270322c3a63696d849b6e72d8ac81aeac5d4a50629bb22"
+    },
+    {
+      "name": "cylinder_geometry_shift",
+      "category": "geometry_shift",
+      "mesh_family": "cylinder",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "cylinder",
+        "geometry": {
+          "radius": 0.375
+        },
+        "physics": {
+          "boundary_mode": "dirichlet",
+          "heterogeneous_p1": {
+            "offset": 1.53269911,
+            "slopes": [
+              0.38882854,
+              -0.32485854
+            ],
+            "quadratic": [
+              0.14826159,
+              0.16376399
+            ],
+            "wave": 0.18238788,
+            "frequency": [
+              1.22396818,
+              1.27496588
+            ],
+            "diffusion": [
+              1.3334229,
+              0.27435082,
+              0.27585076
+            ],
+            "reaction": 0.71614107
+          }
+        }
+      },
+      "physical_identity": "ddafd826773a5993de39d485f566f737ff39a02f5ec97e5246dcdc992b6756c8"
+    },
+    {
+      "name": "airfoil_geometry_shift",
+      "category": "geometry_shift",
+      "mesh_family": "airfoil",
+      "boundary_mode": "dirichlet",
+      "instance": {
+        "family": "airfoil",
+        "geometry": {
+          "thickness": 0.151
+        },
+        "physics": {
+          "boundary_mode": "dirichlet",
+          "heterogeneous_p1": {
+            "offset": 1.46388884,
+            "slopes": [
+              0.30574434,
+              -0.42683895
+            ],
+            "quadratic": [
+              0.06837024,
+              0.08952627
+            ],
+            "wave": 0.2721772,
+            "frequency": [
+              1.39513481,
+              1.02132477
+            ],
+            "diffusion": [
+              1.25235689,
+              0.20299188,
+              0.12397035
+            ],
+            "reaction": 0.40928712
+          }
+        }
+      },
+      "physical_identity": "559006c3208d1ce9ca23f03fdcffcfc7d159eddadff72477811d9953973079c5"
+    }
+  ],
+  "model": {
+    "label_class": "L0",
+    "architecture": "RitzOperator",
+    "baseline_revision": "74d29f6",
+    "training_config": {
+      "path": "experiments/scalar_variational_basis_square.json",
+      "sha256": "3eddd6c9eb2bf96a25e1bd8fa528fcfa13f4ee4de5556c34d15ded8507654494",
+      "seed_override": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "train_resolutions": [
+        3,
+        5
+      ]
+    },
+    "development_pool_sha256": "0695f9f145c9deded9befc7fd11cbc1a5f707248c2057bd0a48818536f490820",
+    "checkpoint_selection": "Lowest mean normalized weak potential increment on unchanged dev grid, earliest tie.",
+    "selection_inputs": "Native observation on the unchanged development query meshes, as in the five-seed development study.",
+    "advance_inputs": "Replay those selected checkpoints with the frozen square observation policy; do not select again.",
+    "observation_config": {
+      "path": "experiments/scalar_variational_basis_observation.json",
+      "sha256": "4dc266c1991c7ac2d997ff1879f40ec54726babf708a81fd4accc645d5e16e78",
+      "by_mesh_family": {
+        "square": 5,
+        "graded_square": 5
+      }
+    }
+  },
+  "advancement": {
+    "dev_resolutions": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "all_seed_resolution_cells_must_pass": true,
+    "holdout_access": "Open once only after fresh development pass and pre-evaluation freeze of the sources, config, protocol, selection record and five checkpoint hashes."
+  },
+  "required_gates": [
+    "overall",
+    "per_seed",
+    "per_resolution",
+    "per_seed_resolution",
+    "per_category",
+    "per_geometry"
+  ],
+  "grouping": {
+    "per_geometry": "Canonical instance family: graded and ungraded squares share square.",
+    "per_category": "Predeclared shift category. Geometry and category gates pool seeds and resolutions as in the existing evaluator.",
+    "required_row_grid": "Every seed \u00d7 query resolution \u00d7 case exactly once; absent or nonfinite required scores fail closed."
+  },
+  "reporting_groups": [
+    "mesh_family",
+    "boundary_mode"
+  ],
+  "reporting_notes": "Native and fixed square replay differ in the observation input. Report the fixed policy as the raw qualified candidate, separately from any numerical comparator.",
+  "claims": [
+    "new physical identities in known families",
+    "refinement within known families on the stated observation policy"
+  ],
+  "exclusions": {
+    "known_identity_count": 189,
+    "checked_input_source_count": 174,
+    "protected_protocols": [
+      {
+        "path": "configs/experiments/pignn_recovery_locked_holdout.json",
+        "sha256": "543242149a90c0321a7114d7a8bde696fa3d214cf906d3c07ec3aedbff068685"
+      },
+      {
+        "path": "configs/experiments/pignn_transfer_locked_20261117.json",
+        "sha256": "61d8a4ca9c057f598c62a9837b4ec231b542b2343732d7a6b1a93b1b010c433c"
+      },
+      {
+        "path": "configs/experiments/pignn_potential_locked_20261125.json",
+        "sha256": "b1921e865f5ff99b9919954fd669626f3e227c5b8e6eee12d3b29877e59878ad"
+      }
+    ]
+  }
+}
