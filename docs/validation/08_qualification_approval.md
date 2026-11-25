@@ -1,6 +1,6 @@
 # Approval packet for scalar Ritz qualification
 
-Status is ready for approval. Approve the exact proposed JSON by digest. Record approval separately so those bytes remain unchanged when frozen.
+The exact candidate was approved by digest and frozen without changing its bytes. [Locked qualification results](09_locked_ritz_qualification.md)
 
 | Item | Value |
 | --- | --- |
@@ -41,4 +41,4 @@ After approval, freeze the protocol before final training. Use the checksummed 1
 
 The metadata-only preflight enumerated all 80 meshes. It found positive CCW triangle areas, a nonempty free set on every mesh, boundary partitions matching the prescribed modes, and a known trained transform for every family and boundary combination. Meshes had 16–2,880 nodes and 4–2,592 free DOFs. The audit found zero overlaps with **189 historical canonical identities**, collected from **174 input specification records**, including the three protected protocols and the wider-data development cohort. The normalized shape check found no same-profile aliases after ignoring geometry grading, constant offsets, amplitude scale and boundary tag where applicable. The archived results, FEM labels and predictions were outside this preflight.
 
-The approval packet was built from clean revision `74d29f6`. Its machine-readable preflight and deterministic generator are archived under `outputs/scalar_qualification_proposal.KlE4JP`. The previously locked protocols remain sealed.
+The approval packet was built from clean revision `74d29f6`. Its machine-readable preflight and deterministic generator are archived under `outputs/scalar_qualification_proposal.KlE4JP`. The earlier 25 November holdout remains sealed.

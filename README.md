@@ -58,4 +58,4 @@ The CPU FEM reference reproduced approximately second-order L² and first-order 
 
 In Round 3, the supervised ceiling passed 6/6 training cells and 0/12 development cells. Expanding the label-free training pool from 10 to 100 identities lowered mean H¹ at n=7 by 15.3%, below the 50% continuation rule. Round 3 ended at Tier 1. [Round 3 decision and evidence](docs/validation/05_round3_decision.md)
 
-The subsequent raw label-free variational-basis model passed all 20 development seed–resolution cells and all reported family and boundary groups. The locked evaluation remains pending. [Development results and reproduction](docs/validation/07_variational_basis.md)
+The subsequent raw label-free variational-basis model passed all 20 development seed–resolution cells and all reported family and boundary groups. The one-time locked run also passed all 20 seed–resolution cells and all required category and geometry gates. At n=9 mean relative L² was 0.00794 and mean H¹ was 0.06296 over the tested families. [Locked qualification](docs/validation/09_locked_ritz_qualification.md) · [Development results](docs/validation/07_variational_basis.md)
