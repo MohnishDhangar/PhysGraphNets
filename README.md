@@ -57,3 +57,5 @@ Start with `docs/architecture.md`, then `docs/verification.md` and `docs/pinn.md
 The CPU FEM reference reproduced approximately second-order L² and first-order H¹ convergence. The scalar PIGNN reached Tier 1 failure characterization. Across three development seeds, the best bounded label-free intervention lowered fine-mesh mean H¹ from 1.821 to 1.679 and passed 0/12 seed–resolution cells. The locked holdout remains sealed. [Measured results and reproduction](docs/validation/03_results.md)
 
 In Round 3, the supervised ceiling passed 6/6 training cells and 0/12 development cells. Expanding the label-free training pool from 10 to 100 identities lowered mean H¹ at n=7 by 15.3%, below the 50% continuation rule. Round 3 ended at Tier 1. [Round 3 decision and evidence](docs/validation/05_round3_decision.md)
+
+The subsequent raw label-free variational-basis model passed all 20 development seed–resolution cells and all reported family and boundary groups. The locked evaluation remains pending. [Development results and reproduction](docs/validation/07_variational_basis.md)
