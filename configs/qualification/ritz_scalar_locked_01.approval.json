@@ -1,0 +1,7 @@
+{
+  "status": "APPROVED",
+  "approved_message": "Approve cfaa145f4061",
+  "protocol": "configs/qualification/ritz_scalar_locked_01.json",
+  "protocol_sha256": "cfaa145f40614ab459fc9b98ff31513d9d41c57acc8e01c953310c3996d73beb",
+  "scope": "Reproduce the approved development fit and evaluate the approved new locked protocol once if advancement passes."
+}
