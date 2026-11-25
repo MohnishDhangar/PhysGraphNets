@@ -13,7 +13,9 @@ from physgraph.evaluation.pignn import evaluate_prediction
 from physgraph.evaluation.pignn_analysis import relative_quadratic
 from physgraph.fem.elliptic import solve
 from physgraph.fem.geometry import element_geometry
-from physgraph.training.pignn import data_loss, fit_input_normalization, make_pignn_model, predict, prepare_sample
+from physgraph.training.gnn import source_fingerprint
+from physgraph.training.pignn import (data_loss, fit_input_normalization, make_pignn_model,
+                                        predict, prepare_sample, sample_checksum)
 
 
 @dataclass(frozen=True)
@@ -94,7 +96,28 @@ def _case_gradients(model, train, normalization, objective):
     return records
 
 
-def fit(training, development, setting, dest=None):
+def fixed_case_weights(initial):
+    initial = np.asarray(initial, dtype=float)
+    if initial.ndim != 1 or len(initial) == 0 or not np.isfinite(initial).all() or np.any(initial < 0):
+        raise ValueError('initial residuals must be finite and nonnegative')
+    scale = np.clip(np.median(initial)/np.maximum(initial, 1e-12), .1, 10.)
+    return scale/scale.mean()
+
+
+def _fixed_square(shape, width, depth):
+    from physgraph.models.global_gnn import GlobalGraphNetwork
+
+    class FixedSquare(GlobalGraphNetwork):
+        def forward(self, nodes, edges, edge_index, prescribed, values, graph_index=None):
+            graph_index = torch.zeros(len(nodes), dtype=torch.long)
+            return super().forward(nodes, edges, edge_index, prescribed, values, graph_index)
+
+    features = (shape.nodes[0], shape.edges[0])
+    identity = tuple(tensor for values in features for tensor in (torch.zeros_like(values), torch.ones_like(values)))
+    return FixedSquare(width, depth), identity
+
+
+def fit(training, development, setting, dest=None, *, resume=None):
     """One full-batch Adam update per epoch with graph-wise gradient accumulation."""
     if {item.sample.identity for item in training} & {item.sample.identity for item in development}:
         raise ValueError('development fit has overlapping physical identities')
@@ -108,9 +131,13 @@ def fit(training, development, setting, dest=None):
     torch.manual_seed(seed)
     normalization = fit_input_normalization([e.sample for e in training], 'identity_balanced')
     shape = training[0].sample
-    model = make_pignn_model(setting.get('width', 16), setting.get('depth', 2),
-                             setting.get('architecture', 'general_global'),
-                             node_features=shape.nodes.shape[1], edge_features=shape.edges.shape[1])
+    width, depth = setting.get('width', 16), setting.get('depth', 2)
+    architecture = setting.get('architecture', 'general_global')
+    if architecture == 'global_square':
+        model, normalization = _fixed_square(shape, width, depth)
+    else:
+        model = make_pignn_model(width, depth, architecture, node_features=shape.nodes.shape[1],
+                                 edge_features=shape.edges.shape[1])
     optimizer = torch.optim.Adam(_parameters(model), lr=.003, foreach=False)
     if setting.get('schedule') == 'cosine':
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, setting['epochs'], eta_min=.0003)
@@ -120,14 +147,31 @@ def fit(training, development, setting, dest=None):
     if setting.get('initial_balance'):
         with torch.no_grad():
             initial = np.array([_fit_score(model, e, normalization)[1].item() for e in training])
-        scale = np.clip(np.median(initial)/np.maximum(initial, 1e-12), .1, 10.)
-        scale /= scale.mean()
+        scale = fixed_case_weights(initial)
     snapshots, history = [], []
     start = perf_counter()
     best, best_epoch, best_state = float('inf'), 0, None
     checkpoints = set(setting.get('checkpoints', ()))
     probe = setting.get('probe', True)
-    for epoch in range(1, setting['epochs']+1):
+    signature = None
+    if dest is not None or resume is not None:
+        signature = dict(source=source_fingerprint(), settings={k:v for k,v in setting.items() if k != 'seconds'},
+                         train=[sample_checksum(e.sample, include_target=classify!='L0') for e in training],
+                         dev=[sample_checksum(e.sample) for e in development])
+    first_epoch = 1
+    if resume is not None:
+        previous = torch.load(resume, weights_only=True, map_location='cpu')
+        if previous['signature'] != signature or previous['epoch'] >= setting['epochs']:
+            raise ValueError('incompatible or already-complete diagnostic checkpoint')
+        model.load_state_dict(previous['last_model'])
+        optimizer.load_state_dict(previous['optimizer'])
+        if sched is not None:
+            sched.load_state_dict(previous['scheduler'])
+        torch.set_rng_state(previous['rng'])
+        best_state, best_epoch, best = previous['model'], previous['best_epoch'], previous['best_score']
+        history, snapshots = previous['history'], previous['snapshots']
+        first_epoch = previous['epoch']+1
+    for epoch in range(first_epoch, setting['epochs']+1):
         model.train()
         optimizer.zero_grad()
         total = 0.
@@ -151,7 +195,7 @@ def fit(training, development, setting, dest=None):
         model.eval()
         budget_end = perf_counter()-start >= setting.get('seconds', float('inf'))
         # Match selection cadence across variants, including longer schedules.
-        if epoch == 1 or epoch % setting.get('score_every', 10) == 0 or epoch in checkpoints or epoch == setting['epochs'] or budget_end:
+        if epoch == 1 or epoch % setting.get('score_every', 10) == 0 or epoch in checkpoints or epoch == setting['epochs']:
             score = _selection(model, development, normalization)
             if not np.isfinite(score):
                 raise FloatingPointError('nonfinite checkpoint score')
@@ -178,7 +222,9 @@ def fit(training, development, setting, dest=None):
         checkpoint = path/'checkpoint.pt'
         torch.save({'model': best_state, 'last_model': last_state,
                     'optimizer': optimizer.state_dict(), 'normalization': normalization, 'epoch': epoch,
-                    'best_epoch': best_epoch, 'training': setting, 'rng': torch.get_rng_state()}, checkpoint)
+                    'best_epoch': best_epoch, 'best_score': best, 'training': setting,
+                    'scheduler': None if sched is None else sched.state_dict(), 'history': history,
+                    'snapshots': snapshots, 'signature': signature, 'rng': torch.get_rng_state()}, checkpoint)
         checksum = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
 
     rows = []
