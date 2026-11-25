@@ -1,0 +1,15 @@
+{
+  "protocol": "experiments/scalar_round3.json",
+  "train_resolutions": [3, 5],
+  "dev_resolutions": [3, 5, 7, 9],
+  "basis": {"degree": 6, "sine_modes": 3},
+  "whitening_floor": 0.002,
+  "width": 96,
+  "seeds": [0, 1, 2],
+  "adam_updates": 2600,
+  "learning_rate": 0.001,
+  "polish_updates": 80,
+  "fit_seconds_per_seed": 100,
+  "selection": "Lowest mean normalized weak potential increment on unchanged dev grid, earliest tie.",
+  "hypothesis": "Fixed smooth global trial functions and a shared projected operator reduce the low-mode and near-boundary errors without a solve at inference."
+}
