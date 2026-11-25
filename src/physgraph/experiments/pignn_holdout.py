@@ -121,7 +121,8 @@ def _evaluate_holdout(study, variant, protocol, expected_sha256, output):
                         tick = perf_counter()
                         sample = prepare_sample(identity, mesh, case.problem, energy_limit=0,
                                                 geometry_features=cfg.get('geometry_features', False),
-                                                operator_features=cfg.get('operator_features', False))
+                                                operator_features=cfg.get('operator_features', False),
+                                                boundary_lifting=cfg.get('boundary_lifting', False))
                         operator_preparation_seconds = perf_counter()-tick
                         preparation_seconds = mesh_construction_seconds+operator_preparation_seconds
                         reference_start = perf_counter()
@@ -236,7 +237,8 @@ def _evaluate_holdout(study, variant, protocol, expected_sha256, output):
                                           None if mesh.boundary_edges is None else inverse[mesh.boundary_edges], mesh.boundary_edge_tags)
                         renamed = prepare_sample(sample.identity, permuted, case.problem, energy_limit=0,
                                                  geometry_features=cfg.get('geometry_features', False),
-                                                 operator_features=cfg.get('operator_features', False))
+                                                 operator_features=cfg.get('operator_features', False),
+                                                 boundary_lifting=cfg.get('boundary_lifting', False))
                         with torch.no_grad():
                             transformed = predict(model, renamed, normalization)
                         row['permutation_max_difference'] = float(np.max(np.abs(transformed.numpy()-prediction.numpy()[permutation])))

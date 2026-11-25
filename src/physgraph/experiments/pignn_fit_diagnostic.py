@@ -44,13 +44,13 @@ class Example:
         return relative_quadratic(values, reference, mass), float(h1)
 
 
-def prepare(row, resolution, labels=False, features=True):
+def prepare(row, resolution, labels=False, features=True, *, boundary_lifting=False):
     identity, mesh, case = build_instance(row['specification'], resolution)
     if identity != row['identity']:
         raise ValueError('prepared identity disagrees with the frozen development pool')
     fem = solve(mesh, case.problem)
     sample = prepare_sample(identity, mesh, case.problem, target=fem.values if labels else None,
-                            energy_limit=0, geometry_features=features)
+                            energy_limit=0, geometry_features=features, boundary_lifting=boundary_lifting)
     areas, gradients = zip(*(element_geometry(mesh.nodes[triangle]) for triangle in mesh.triangles))
     return Example(row, resolution, sample, case, fem, np.array(areas), np.array(gradients))
 

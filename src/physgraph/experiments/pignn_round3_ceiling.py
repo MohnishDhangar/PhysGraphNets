@@ -48,7 +48,7 @@ def verify_integrity(path, config_digest, source_digest):
     return digest
 
 
-def run_ceiling(config_path, archive, output, integrity, arm, *, pool_size=10, target=None):
+def run_ceiling(config_path, archive, output, integrity, arm, *, pool_size=10, target=None, boundary_lifting=False, intervention=None):
     initial_env = environment_manifest()
     if initial_env['git_dirty'] is not False:
         raise ValueError('commit sources before the ceiling comparison')
@@ -63,11 +63,12 @@ def run_ceiling(config_path, archive, output, integrity, arm, *, pool_size=10, t
     runs = []
     output.mkdir(parents=True)
     provenance = config | dict(config_sha256=config_digest,integrity_sha256=integrity_digest,arm=arm,
-                               pool_size=pool_size,target=target,criteria=criteria)
+                               pool_size=pool_size,target=target,criteria=criteria,
+                               boundary_lifting=boundary_lifting,intervention=intervention)
     with cpu_runtime(1):
-        training = [prepare(row,n,labels=arm=='L2') for row in pool['train'][:pool_size]
+        training = [prepare(row,n,labels=arm=='L2',boundary_lifting=boundary_lifting) for row in pool['train'][:pool_size]
                     for n in config['train_resolutions']]
-        dev = [prepare(row,n) for row in pool['dev'] for n in config['dev_resolutions']]
+        dev = [prepare(row,n,boundary_lifting=boundary_lifting) for row in pool['dev'] for n in config['dev_resolutions']]
         reference_size = 10*len(config['train_resolutions'])
         normal_examples = None if target is None else training[:reference_size]
         provenance['normalization_case_count'] = len(training) if normal_examples is None else len(normal_examples)

@@ -89,3 +89,38 @@ def test_ceiling_accepts_a_fresh_integrity_audit_only_from_matched_sources(tmp_p
     receipt.write_text(json.dumps(audit))
     with pytest.raises(ValueError,match='complete'):
         verify_integrity(receipt,'config','source')
+
+
+@pytest.mark.parametrize('operator_features',[False,True])
+def test_lift_respects_constant_shift_of_mixed_reaction_problem(operator_features):
+    from dataclasses import replace
+
+    from physgraph.datasets.pignn import build_instance
+    from physgraph.fem.elliptic import solve
+    from physgraph.training.pignn import make_pignn_model, predict, prepare_sample
+
+    with cpu_runtime(1):
+        pool, _ = create_pool({'train':{'seed':915,'per_family':2}},set())
+        row = pool['train'][6]
+        identity, mesh, case = build_instance(row['specification'],5)
+        problem = case.problem
+        shift = 1.375
+        shifted = replace(problem, forcing=lambda points: problem.forcing(points)+shift*problem.reaction(points),
+                          boundary=replace(problem.boundary,dirichlet=lambda points: problem.boundary.dirichlet(points)+shift))
+        kwargs = dict(energy_limit=0,geometry_features=True,boundary_lifting=True,operator_features=operator_features)
+        original = prepare_sample(identity,mesh,problem,**kwargs)
+        moved = prepare_sample('shifted',mesh,shifted,**kwargs)
+        assert original.target is None and original.operator.cholesky is None
+        torch.testing.assert_close(original.nodes,moved.nodes,atol=2e-12,rtol=2e-12)
+        torch.testing.assert_close(original.edges,moved.edges,atol=0,rtol=0)
+        model = make_pignn_model(8,2,'general_global',node_features=original.nodes.shape[1],edge_features=original.edges.shape[1])
+        normal = fit_input_normalization([original],'identity_balanced')
+        a,b = (predict(model,sample,normal) for sample in (original,moved))
+        torch.testing.assert_close(b-a,torch.full_like(a,shift),atol=2e-12,rtol=2e-12)
+        torch.testing.assert_close(b[moved.operator.prescribed],moved.operator.values[moved.operator.prescribed],atol=0,rtol=0)
+        torch.testing.assert_close(original.operator.residual(a),moved.operator.residual(b),atol=2e-12,rtol=2e-12)
+        np.testing.assert_allclose(solve(mesh,shifted).values-solve(mesh,problem).values,shift,atol=2e-12)
+        example = prepare(row,5,boundary_lifting=True)
+        batch = GraphBatch([example],normal if not operator_features else fit_input_normalization([example.sample],'identity_balanced'),[1.])
+        if not operator_features:
+            torch.testing.assert_close(batch(model),a)

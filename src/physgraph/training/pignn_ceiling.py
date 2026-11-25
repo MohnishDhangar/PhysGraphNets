@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from physgraph.experiments.pignn_round3_integrity import checksum
+from physgraph.graph.dirichlet_lift import reconstruct_prediction
 from physgraph.training.pignn import fit_input_normalization
 
 
@@ -30,6 +31,7 @@ class GraphBatch:
         self.prescribed = torch.cat([o.prescribed for o in ops])
         self.prescribed_values = torch.cat([o.values for o in ops])
         self.free = ~self.prescribed
+        self.lift = torch.cat([sample.lift for sample in samples]) if samples[0].lift is not None else None
         self.tri = torch.cat([o.triangles+int(i) for i,o in zip(offsets,ops)])
         self.matrices = torch.cat([o.matrices for o in ops])
         self.loads = torch.cat([o.loads for o in ops])
@@ -47,7 +49,8 @@ class GraphBatch:
     def __call__(self, model):
         if hasattr(model, 'evaluate_batch'):
             return model.evaluate_batch(self)
-        return model(self.nodes,self.edges,self.arcs,self.prescribed,self.prescribed_values,self.graph)
+        field = model(self.nodes,self.edges,self.arcs,self.prescribed,self.prescribed_values,self.graph)
+        return reconstruct_prediction(field,self.lift,self.prescribed,self.prescribed_values)
 
     def _sum(self, values, groups):
         return values.new_zeros(len(self.examples)).index_add(0,groups,values)
@@ -106,7 +109,7 @@ def _measure(model, data, split):
                 operator = example.sample.operator
                 boundary_error = (row_field[operator.prescribed]-operator.values[operator.prescribed]).abs().max()
                 values.append(example.metadata | dict(relative_fem_l2=l2,relative_fem_h1=h1,
-                              free_dofs=int(operator.free.sum()), max_dirichlet_error=float(boundary_error),
+                              free_dofs=len(operator.free), max_dirichlet_error=float(boundary_error),
                               split=split,selection_score=score[index].item()))
     return values
 

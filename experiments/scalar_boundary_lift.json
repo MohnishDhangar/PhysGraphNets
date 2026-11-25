@@ -1,0 +1,10 @@
+{
+  "hypothesis": "Constant-shift equivariance and a smooth extension of the prescribed trace reduce cross-instance error under the frozen L0 potential experiment.",
+  "baseline_config": "experiments/scalar_round3.json",
+  "baseline_sha256": "6ad4c36bc22b92873f4c9ea124402281663afab6cc7637e6f36a75e647d42bf6",
+  "pool_size": 100,
+  "adam_updates": 90,
+  "constant_shift": 1.375,
+  "boundary_lifting": true,
+  "result": "See docs/validation/06_boundary_lift.md."
+}

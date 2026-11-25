@@ -63,11 +63,12 @@ def _execute(config, dest, snapshot):
         raise ValueError(f'configuration requires {sorted(required)} and accepts only {sorted(allowed)}')
     schedules = resolution_schedules(config)
     features = config.get('features', {})
-    if set(features)-{'geometry_normalization', 'quadrature_operator'}:
+    if set(features)-{'geometry_normalization', 'quadrature_operator', 'boundary_lifting'}:
         raise ValueError('unknown feature ablation')
     geometry_features = features.get('geometry_normalization', False)
     operator_features = features.get('quadrature_operator', False)
-    if type(geometry_features) is not bool or type(operator_features) is not bool:
+    boundary_lifting = features.get('boundary_lifting', False)
+    if any(type(flag) is not bool for flag in (geometry_features, operator_features, boundary_lifting)):
         raise ValueError('feature ablations must be boolean')
     started = perf_counter()
     (dest/'config.json').write_text(json.dumps(config, indent=2)+'\n')
@@ -95,7 +96,7 @@ def _execute(config, dest, snapshot):
                     sample = prepare_sample(identity, mesh, case.problem, target=target,
                                             energy_limit=1024 if needs_energy else 0,
                                             geometry_features=geometry_features,
-                                            operator_features=operator_features)
+                                            operator_features=operator_features, boundary_lifting=boundary_lifting)
                     sample_sets[split].append(sample); cases[split].append(case)
                     metadata[split].append(dict(specification=parameters, resolution=resolution,
                                                 family=parameters.get('family', 'square'),
