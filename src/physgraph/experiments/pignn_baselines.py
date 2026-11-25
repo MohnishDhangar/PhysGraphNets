@@ -14,7 +14,9 @@ from physgraph.evaluation.pignn import evaluate_prediction
 from physgraph.experiments.pignn_fit_diagnostic import fit, prepare
 from physgraph.fem.elliptic import solve
 from physgraph.io.manifest import environment_manifest, write_manifest
-from physgraph.models.fem_messages import multilevel_pcg_correction, prepare_multilevel_hierarchy
+from physgraph.models.fem_messages import (
+    conjugate_gradient_correction, multilevel_pcg_correction, prepare_multilevel_hierarchy,
+)
 from physgraph.training.pignn import make_pignn_model, predict
 
 
@@ -143,11 +145,27 @@ def compare(diagnosis, expected_sha256, output):
             began = perf_counter()
             prepare_multilevel_hierarchy(operator, example.sample.nodes)
             setup = perf_counter()-began
-            for name, initial, infer in [('pcg_zero', torch.zeros_like(raw),0.),('pcg_learned',raw,inference)]:
-                began = perf_counter()
-                field, stats = multilevel_pcg_correction(initial,operator,example.sample.nodes,rtol=1e-9)
-                solve_seconds = perf_counter()-began
-                record(name,'C',field.numpy(),solve_seconds+infer,setup=setup+input_seconds,solver=stats,inference_seconds=infer)
+            starts = [('zero', torch.zeros_like(raw), 0.), ('learned', raw, inference)]
+            for start_name, initial, infer in starts:
+                for method in ('pcg', 'cg'):
+                    began = perf_counter()
+                    name = method+'_'+start_name
+                    try:
+                        if method == 'pcg':
+                            field, stats = multilevel_pcg_correction(
+                                initial, operator, example.sample.nodes, rtol=1e-9)
+                        else:
+                            field, stats = conjugate_gradient_correction(initial, operator, rtol=1e-9)
+                    except ValueError as exc:
+                        rows.append(example.metadata | dict(method=name, class_='C', seed=0,
+                                    status='FAILED', reason=str(exc), field_seconds=perf_counter()-began+infer,
+                                    setup_seconds=input_seconds+(setup if method == 'pcg' else 0.)))
+                        continue
+                    solve_seconds = perf_counter()-began
+                    record(name, 'C', field.numpy(), solve_seconds+infer,
+                           setup=input_seconds+(setup if method == 'pcg' else 0.), solver=stats,
+                           status='CONVERGED' if stats['converged'] else 'FAILED_TOLERANCE',
+                           inference_seconds=infer)
             field, training, inference = conventional_pinn(example)
             record('strong_residual_pinn','L0',field,inference,training)
         local_train = [prepare(row,n,labels=True,features=False) for row in training_rows for n in (3,5)]
