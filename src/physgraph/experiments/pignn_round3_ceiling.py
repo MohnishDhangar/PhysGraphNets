@@ -52,12 +52,15 @@ def run_ceiling(config_path, archive, output, integrity, arm, *, pool_size=10, t
         training = [prepare(row,n,labels=arm=='L2') for row in pool['train'][:pool_size]
                     for n in config['train_resolutions']]
         dev = [prepare(row,n) for row in pool['dev'] for n in config['dev_resolutions']]
+        reference_size = 10*len(config['train_resolutions'])
+        normal_examples = None if target is None else training[:reference_size]
+        provenance['normalization_case_count'] = len(training) if normal_examples is None else len(normal_examples)
         for seed in config['seeds']:
             settings = {'seed':seed,'class':arm,'budgets':config['adam_budgets'] if target is None else [target],
                         'seconds':config['fit_wall_seconds'],'closures':config['polish_closures_per_milestone'],
                         'match_mixture':True}
             try:
-                result = _summary(fit_ceiling(training,dev,settings,_model,output/f'seed_{seed}'),criteria)
+                result = _summary(fit_ceiling(training,dev,settings,_model,output/f'seed_{seed}', normalization_training=normal_examples),criteria)
             except (FloatingPointError,ValueError,RuntimeError) as error:
                 result = dict(settings=settings,status='FAILED',reason=f'{type(error).__name__}: {error}')
             runs.append(result)

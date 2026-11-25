@@ -157,7 +157,7 @@ def _polish(model, train, dev, kind, closure_cap, deadline):
     return candidate,dict(closures=closures,status='COMPLETE',score_before=before,score_after=score)
 
 
-def fit_ceiling(training, development, settings, make_model, destination):
+def fit_ceiling(training, development, settings, make_model, destination, *, normalization_training=None):
     """Use the original checkpoint score, with terminal diagnostics independent of selection."""
     if {e.sample.identity for e in training} & {e.sample.identity for e in development}:
         raise ValueError('development fit has overlapping physical identities')
@@ -167,7 +167,10 @@ def fit_ceiling(training, development, settings, make_model, destination):
     ):
         raise ValueError('unexpected FEM labels for declared training class')
     torch.manual_seed(settings['seed'])
-    normal = fit_input_normalization([e.sample for e in training],'identity_balanced')
+    normal_examples = training if normalization_training is None else normalization_training
+    if not {e.sample.identity for e in normal_examples} <= {e.sample.identity for e in training}:
+        raise ValueError('normalization reference must be from the training split')
+    normal = fit_input_normalization([e.sample for e in normal_examples],'identity_balanced')
     model = make_model(training[0].sample)
     train = batches(training,normal,case_weights(training,settings.get('match_mixture',False)))
     dev = batches(development,normal,np.full(len(development),1/len(development)))
