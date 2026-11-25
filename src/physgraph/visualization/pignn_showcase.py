@@ -76,7 +76,9 @@ def _dashboard(destination, historical, convergence, diagnostics, hypotheses):
     for panel in axes.flat:
         panel.grid(alpha=.19)
         panel.spines[['top','right']].set_visible(False)
-        panel.set_title(panel.get_title(),loc='left',fontsize=11,weight='bold')
+        title = panel.get_title()
+        panel.set_title('', loc='center')
+        panel.set_title(title, loc='left', fontsize=11, weight='bold')
     _save(fig, destination/'validation_overview.png')
 
 

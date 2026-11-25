@@ -51,3 +51,7 @@ Each run writes plots, `.npz` fields, `metrics.json` and a provenance `manifest.
 ## Docs
 
 Start with `docs/architecture.md`, then `docs/verification.md` and `docs/pinn.md`. Dated `docs/validation_*.md` files record executed evidence for each milestone.
+
+## Scalar PIGNN results
+
+The CPU FEM reference reproduced approximately second-order L² and first-order H¹ convergence. The scalar PIGNN reached Tier 1 failure characterization. Across three development seeds, the best bounded label-free intervention lowered fine-mesh mean H¹ from 1.821 to 1.679 and passed 0/12 seed–resolution cells. The locked holdout remains sealed. [Measured results and reproduction](docs/validation/03_results.md)
