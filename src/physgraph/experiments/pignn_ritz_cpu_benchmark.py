@@ -133,6 +133,17 @@ def _timing_trial(row, n, checkpoint, stages, amplitudes, method):
         seconds_per_rhs=total/len(fields))
 
 
+def _worker_memory():
+    status = Path('/proc/self/status')
+    if status.exists():
+        for line in status.read_text().splitlines():
+            if line.startswith('VmHWM:'):
+                return dict(peak_rss_bytes=int(line.split()[1])*1024,
+                            memory_source='Linux /proc/self/status VmHWM after exec')
+    return dict(peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+                memory_source='getrusage high-water RSS, may include launcher peak')
+
+
 def worker(plan_path, output, method, scenario):
     began = perf_counter()
     plan = _json(Path(plan_path))
@@ -165,8 +176,7 @@ def worker(plan_path, output, method, scenario):
                                 np.save(buffer,value,allow_pickle=False)
                                 fields.writestr(_field_key(i,n,seed,k),buffer.getvalue())
         print(method,scenario,len(timings),'timed groups',flush=True)
-    _write(output/'timing.json',dict(rows=timings,elapsed_seconds=perf_counter()-began,
-         peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024))
+    _write(output/'timing.json',dict(rows=timings,elapsed_seconds=perf_counter()-began,**_worker_memory()))
 
 
 def _score_fields(plan, output, scenario):
@@ -213,6 +223,7 @@ def _score_fields(plan, output, scenario):
                            ('resolution_boundary',f'{row["resolution"]}/{row["boundary_mode"]}')):
             groups[name,group].append(row)
     assessed = [dict(scenario=scenario,level=level,group=group,count=len(group_rows),
+                     comparator_mean_h1=float(np.mean([r['comparator_relative_fem_h1'] for r in group_rows])),
                      **assess_rows(group_rows,config['criteria'])) for (level,group),group_rows in sorted(groups.items())]
     return rows,assessed
 
@@ -233,7 +244,8 @@ def _timing_summary(timings, peaks, cells, levels):
                 stats = dict(scenario=scenario,method=method,n=n,workloads=len(by_case),runs=len(rows),
                     median_seconds_per_rhs=float(np.median(times)),p95_seconds_per_rhs=float(np.quantile(times,.95)),
                     mean_workload_median_seconds_per_rhs=float(np.mean(medians)),
-                    peak_rss_bytes=peaks[scenario][method]['peak_rss_bytes'])
+                    peak_rss_bytes=peaks[scenario][method]['peak_rss_bytes'],
+                    memory_source=peaks[scenario][method]['memory_source'])
                 for key in ('setup_s','mesh_s','prepare_s','checkpoint_load_s','inference_s'):
                     stats[f'mean_{key}_per_rhs'] = float(np.mean([r[key]/r['rhs_count'] for r in rows]))
                 records[method] = stats
@@ -328,6 +340,6 @@ def run(config_path, archive, qualification, parity, output):
         config | dict(config_sha256=_sha(config_path),timing_plan_sha256=plan_hash,
             parity_manifest_sha256=_sha(parity),hardware=_host(),checkpoint_hashes={str(s):h for s,(_,h) in checkpoints.items()},
             timing_scope='per case in resident worker after imports, OS file cache unspecified; figures and scoring outside timing',
-            memory_scope='separate worker process lifetime high-water RSS including runtime, inputs and field archive writes'),
+            memory_scope='isolated worker high-water RSS including runtime, inputs and field archive writes; see per-worker source'),
         dict(status='MEASURED',case_rows=len(rows),timing_rows=len(timings),cells=cells,
              timing_summary=summary,workers=peaks,test_evaluated=False),perf_counter()-began)

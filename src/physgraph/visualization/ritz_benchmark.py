@@ -8,8 +8,9 @@ def accuracy_time(path, summaries, metrics):
         for method,label in [('ritz','Raw Ritz'),('fem','Sparse FEM')]:
             cells = [row for row in summaries if row['method']==method and row['scenario']==scenario and row['n'] is not None]
             xs = [1e3*r['mean_workload_median_seconds_per_rhs'] for r in cells]
-            ys = [next(m['mean_h1'] for m in metrics if m['scenario']==scenario and m['level']=='resolution'
-                       and m['group']==str(c['n'])) if method=='ritz' else 0. for c in cells]
+            key = 'mean_h1' if method=='ritz' else 'comparator_mean_h1'
+            ys = [next(m[key] for m in metrics if m['scenario']==scenario and m['level']=='resolution'
+                       and m['group']==str(c['n'])) for c in cells]
             ax.plot(xs,ys,'o-',label=label)
             for row,x,y in zip(cells,xs,ys):
                 ax.annotate(str(row['n']),(x,y),xytext=(2,4),textcoords='offset points',fontsize=8)
