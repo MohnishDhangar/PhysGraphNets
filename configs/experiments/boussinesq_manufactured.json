@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "case": "translated-vortex-mixed-thermal-boussinesq-v1",
+  "quadrature_order": 7,
+  "runs": [
+    {"id": "space_4", "n": 4, "dt": 0.00125, "steps": 16, "buoyancy": 0.6},
+    {"id": "space_8", "n": 8, "dt": 0.00125, "steps": 16, "buoyancy": 0.6},
+    {"id": "space_16", "n": 16, "dt": 0.00125, "steps": 16, "buoyancy": 0.6},
+    {"id": "time_2", "n": 6, "dt": 0.02, "steps": 2, "buoyancy": 0.6},
+    {"id": "time_4", "n": 6, "dt": 0.01, "steps": 4, "buoyancy": 0.6},
+    {"id": "time_8", "n": 6, "dt": 0.005, "steps": 8, "buoyancy": 0.6},
+    {"id": "time_reference", "n": 6, "dt": 0.000625, "steps": 64, "buoyancy": 0.6},
+    {"id": "zero_buoyancy", "n": 6, "dt": 0.01, "steps": 4, "buoyancy": 0.0}
+  ],
+  "space_ladder": ["space_4", "space_8", "space_16"],
+  "time_ladder": ["time_2", "time_4", "time_8", "time_reference"],
+  "criteria": {
+    "reference_nodal": 1e-8,
+    "boundary": 1e-12,
+    "balance": 1e-8,
+    "pressure_gauge": 1e-10,
+    "continuity": 1e-10,
+    "space_rates": {
+      "velocity_l2": 1.8,
+      "velocity_h1": 1.5,
+      "pressure_l2": 1.4,
+      "temperature_l2": 1.6,
+      "temperature_h1": 0.8
+    },
+    "time_rate": 0.7
+  }
+}
