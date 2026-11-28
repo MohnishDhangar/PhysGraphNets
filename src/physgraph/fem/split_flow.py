@@ -89,7 +89,7 @@ class SplitFlow:
     """
 
     def __init__(self, mesh, *, dt, viscosity, boundary_velocity, outlet='right', forcing=None,
-                 prepare_operators=True, direct=False, oseen=False):
+                 prepare_operators=True, direct=False, oseen=False, lagged_factor=False):
         start = perf_counter()
         require_fenicsx()
         from mpi4py import MPI
@@ -172,7 +172,7 @@ class SplitFlow:
         if not prepare_operators:
             return
         tick = perf_counter()
-        momentum_pc = 'cholesky' if direct else 'hypre'
+        momentum_pc = 'jacobi' if lagged_factor else 'cholesky' if direct else 'hypre'
         pressure_pc = 'cholesky' if direct else 'hypre'
         correction_pc = 'cholesky' if direct else 'jacobi'
         self.momentum_be = _PreparedSolve(self.form(mass+dt*viscous), velocity_bc, fixed, momentum_pc)
@@ -184,7 +184,7 @@ class SplitFlow:
             from physgraph.fem.oseen_projection import OseenMomentum
 
             oseen_form = self.form(mass+self.scale*(viscous+ufl.inner(ufl.dot(ufl.grad(u), w), v)*self.dx))
-            self.oseen = OseenMomentum(oseen_form, fixed)
+            self.oseen = OseenMomentum(oseen_form, fixed, lagged_factor=lagged_factor)
         self.operator_setup_s = perf_counter()-tick
         self.momentum_rhs = self.momentum_be.rhs.duplicate()
         self.advection_rhs = self.momentum_rhs.duplicate()
@@ -214,7 +214,7 @@ class SplitFlow:
         p = self.pressure.x.array[self.pressure_to_canonical]
         return u, p
 
-    def step(self, closure=None, diagnostics=None):
+    def step(self, closure=None, diagnostics=None, refresh_preconditioner=False):
         """Advance with an optional canonical P2 dual advective load correction."""
         tick = perf_counter()
         time = (self.step_number+1)*self.dt
@@ -244,7 +244,7 @@ class SplitFlow:
             momentum = solver.solve_vector(self.momentum_rhs, self.tentative.x.petsc_vec, prescribed)
         else:
             momentum = self.oseen.solve(self.momentum_rhs, self.tentative.x.petsc_vec,
-                                        prescribed, solver, startup)
+                                        prescribed, solver, startup, refresh=refresh_preconditioner)
         pressure = self.poisson.solve(self.pressure_form, self.increment.x.petsc_vec)
         self.pressure.x.array[:] += self.increment.x.array
         correction = self.correction.solve(self.correction_form, self.velocity.x.petsc_vec, prescribed)
