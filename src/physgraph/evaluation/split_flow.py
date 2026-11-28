@@ -5,7 +5,7 @@ from physgraph.evaluation.cylinder_flow import pressure_probe_weights
 
 
 class SplitCylinderDiagnostics:
-    def __init__(self, solver, case):
+    def __init__(self, solver, case, *, monolithic=False):
         import ufl
         from dolfinx import fem
 
@@ -29,7 +29,7 @@ class SplitCylinderDiagnostics:
         extension.x.array.reshape(-1, 2)[mask, :] = 1.
         # Evaluate before shifting the two velocity histories.
         rate = (u-solver.history[0]*solver.previous-solver.history[1]*solver.older)/solver.scale
-        w = solver.advection[0]*solver.previous+solver.advection[1]*solver.older
+        w = u if monolithic else solver.advection[0]*solver.previous+solver.advection[1]*solver.older
         inertia = rate+ufl.dot(ufl.grad(w), w)-solver.force
         self.defect = [
             solver.form(-(inertia[i]*extension[i]+solver.viscosity*ufl.inner(ufl.grad(u[i]),
@@ -39,6 +39,7 @@ class SplitCylinderDiagnostics:
         x, y = case.center
         self.probes = pressure_probe_weights(mesh, np.array([[x-case.radius, y], [x+case.radius, y]]))
         self.integral = fem.assemble_scalar
+        self.monolithic = monolithic
 
     def measure(self, velocity, pressure):
         surface = np.array([self.integral(form) for form in self.surface])/self.case.force_scale
@@ -47,7 +48,9 @@ class SplitCylinderDiagnostics:
         traction = [self.integral(form) for form in self.boundary_traction]
         flux = {tag: float(self.integral(form)) for tag, form in self.fluxes.items()}
         front, rear = (float(weights @ pressure[indices]) for indices, weights in self.probes)
-        return dict(drag=float(surface[0]), lift=float(surface[1]),
+        force = defect if self.monolithic else surface
+        return dict(drag=float(force[0]), lift=float(force[1]),
+                    surface_drag=float(surface[0]), surface_lift=float(surface[1]),
                     defect_drag=float(defect[0]), defect_lift=float(defect[1]),
                     pressure_difference=front-rear, inlet_flux=flux['left'], outlet_flux=flux['right'],
                     net_flux=sum(flux.values()), max_obstacle_speed=float(np.max(np.abs(velocity[self.obstacle]))),

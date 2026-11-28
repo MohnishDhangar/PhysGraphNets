@@ -32,8 +32,13 @@ def _runtime_identity():
                                                      'MKL_NUM_THREADS', 'UCX_TLS')})
 
 
-def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=False):
+def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=False,
+                       monolithic=False):
     start = perf_counter()
+    if monolithic:
+        from physgraph.fem.prepared_bdf2 import SCHEME as bdf2_scheme, PreparedBDF2
+    scheme = bdf2_scheme if monolithic else SCHEME
+    pressure_datum = 'natural zero traction' if monolithic else 'zero outlet trace'
     case = CylinderFlowCase()
     if not np.isfinite([dt, final_time]).all() or not 0 < dt <= final_time <= case.duration:
         raise ValueError('invalid DFG time range')
@@ -47,23 +52,25 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
         if not resume and any(entry.name != 'writer.lock' for entry in output.iterdir()):
             raise ValueError('split output must be empty or explicitly resumed')
         timings = {}
-        config = dict(scheme=SCHEME, level=level, case=asdict(case), dt=dt, final_time=final_time,
+        config = dict(scheme=scheme, level=level, case=asdict(case), dt=dt, final_time=final_time,
                       chunk_steps=chunk_steps, runtime=runtime, resume=resume)
         metrics = dict(status='running', timings_seconds=timings)
-        write_manifest(output/'manifest.json', config, metrics, 0.) if not resume else None
+        if not resume:
+            write_manifest(output/'manifest.json', config, metrics, 0.)
         try:
             mesh = cylinder_flow_mesh(case, level)
             metrics['mesh_quality'] = mesh_quality(mesh)
-            solver = SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity)
+            solver = (PreparedBDF2(mesh, case, dt) if monolithic else
+                      SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity))
             timings['mesh_forms_and_boundary'] = solver.data_setup_s
             timings['operator_assembly_and_ksp_setup'] = solver.operator_setup_s
             metrics['dofs'] = dict(velocity=2*len(solver.space.points), pressure=len(mesh.nodes))
-            diagnostics = SplitCylinderDiagnostics(solver, case)
+            diagnostics = SplitCylinderDiagnostics(solver.layout if monolithic else solver, case, monolithic=monolithic)
             timings['cold_setup'] = perf_counter()-start
-            contract = dict(scheme=SCHEME, case=dict(asdict(case), center=list(case.center)),
+            contract = dict(scheme=scheme, case=dict(asdict(case), center=list(case.center)),
                             dt=dt, mesh=mesh_fingerprint(solver.space), runtime=runtime,
                             source_sha256=source['source_sha256'], code_revision=source['code_revision'],
-                            velocity_degree=2, pressure_degree=1, pressure_datum='zero outlet trace',
+                            velocity_degree=2, pressure_degree=1, pressure_datum=pressure_datum,
                             initial_pressure='unavailable', pressure_timestamp='solved integer step')
             archive = SplitFlowArchive(output, contract, solver.space.points, mesh, resume=resume)
             rows = []
@@ -101,8 +108,11 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
             metrics['runtime_checks'] = dict(
                 exact_velocity_trace=max(row['boundary_error'] for row in rows) == 0.,
                 no_slip=max(row['max_obstacle_speed'] for row in rows) == 0.,
-                zero_pressure_outlet=max(row['outlet_pressure'] for row in rows) == 0.,
                 source_unchanged=environment_manifest()['source_sha256'] == source['source_sha256'])
+            if monolithic:
+                metrics['runtime_checks']['weak_divergence'] = max(row['weak_divergence'] for row in rows) <= 1e-9
+            else:
+                metrics['runtime_checks']['zero_pressure_outlet'] = max(row['outlet_pressure'] for row in rows) == 0.
             metrics['history'] = summarize_cylinder_rows(rows)
             metrics['published'] = published_comparison(metrics['history'], case, final_time)
             metrics['status'] = ('failed_runtime_checks' if not all(metrics['runtime_checks'].values()) else

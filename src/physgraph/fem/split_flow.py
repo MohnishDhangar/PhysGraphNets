@@ -77,7 +77,8 @@ class SplitFlow:
     is internal until the first solved pressure at dt.
     """
 
-    def __init__(self, mesh, *, dt, viscosity, boundary_velocity, outlet='right', forcing=None):
+    def __init__(self, mesh, *, dt, viscosity, boundary_velocity, outlet='right', forcing=None,
+                 prepare_operators=True):
         start = perf_counter()
         require_fenicsx()
         from mpi4py import MPI
@@ -150,7 +151,12 @@ class SplitFlow:
         self.pressure_form = self.form(-ufl.div(self.tentative)*q/self.scale*self.dx)
         self.correction_form = self.form(ufl.inner(self.tentative-self.scale*ufl.grad(self.increment), v)*self.dx)
         self.divergence_form = self.form(ufl.div(self.velocity)*q*self.dx)
+        self.assemble_vector = petsc.assemble_vector
+        self.pressure_weights = petsc.assemble_vector(self.form(q*self.dx))
+        self.divergence_rhs = self.pressure_weights.duplicate()
         self.data_setup_s = perf_counter()-start
+        if not prepare_operators:
+            return
         tick = perf_counter()
         self.momentum_be = _PreparedSolve(self.form(mass+dt*viscous), velocity_bc, fixed, 'hypre')
         self.momentum_bdf2 = _PreparedSolve(self.form(mass+(dt/1.5)*viscous), velocity_bc, fixed, 'hypre')
@@ -160,9 +166,6 @@ class SplitFlow:
         self.operator_setup_s = perf_counter()-tick
         self.momentum_rhs = self.momentum_be.rhs.duplicate()
         self.advection_rhs = self.momentum_rhs.duplicate()
-        self.divergence_rhs = self.poisson.rhs.duplicate()
-        self.assemble_vector = petsc.assemble_vector
-        self.pressure_weights = petsc.assemble_vector(self.form(q*self.dx))
 
     def prescribe(self, time):
         bc = self.velocity_bc.x.array.reshape(-1, 2)
