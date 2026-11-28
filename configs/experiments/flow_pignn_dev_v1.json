@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "historical_screen_sha256": "ef849b7273843c287fd5f84a06f26b6017e42bead2707e000952bee271b43725",
+  "reference_sha256": {
+    "level8_dt0.005": "88a3d027a3c23484fccdb70e6e2b165c6a5f3f648e904a6479b666566bd0d071",
+    "level4_dt0.005": "8684bb192b3503dcbfe48754dd17d90403ffadfc769005617304b52d95ddfc0c"
+  },
+  "fixtures": [
+    {
+      "case": {
+        "name": "dfg_2d3",
+        "viscosity": 0.001,
+        "length": 2.2,
+        "height": 0.41,
+        "radius": 0.046,
+        "center": [
+          0.19,
+          0.19
+        ],
+        "peak_speed": 1.42,
+        "duration": 8.0
+      },
+      "file": "train_data_0.npz",
+      "sha256": "4f3afcee875cb4e76d8e49499057fa5a31af3b065121edda99f80046c1bc2a4d",
+      "frames": 30,
+      "seconds": 19.88252121199912
+    },
+    {
+      "case": {
+        "name": "dfg_2d3",
+        "viscosity": 0.001,
+        "length": 2.2,
+        "height": 0.41,
+        "radius": 0.054,
+        "center": [
+          0.22,
+          0.21
+        ],
+        "peak_speed": 1.55,
+        "duration": 8.0
+      },
+      "file": "train_data_1.npz",
+      "sha256": "fe994383bf51c1488f1fe16ee7ffaf069668665f7b9c4efe0de6eddfb8e36af5",
+      "frames": 30,
+      "seconds": 20.62801891199706
+    }
+  ],
+  "prior_checkpoint_sha256": "a11c68b2bd576daad6bedc083fad0b89f32b34adca1f1dc0aad52df14364131a",
+  "smoke": {
+    "steps_per_window": 8,
+    "training_frames_per_window": 6,
+    "repeats": 2,
+    "max_seconds": 240,
+    "core": {
+      "width": 24,
+      "depth": 3,
+      "epochs": 2,
+      "seed": 12,
+      "learning_rate": 0.002
+    },
+    "arms": {
+      "teacher": {
+        "unroll_steps": 1
+      },
+      "unrolled": {
+        "unroll_steps": 2
+      },
+      "unrolled_divergence": {
+        "unroll_steps": 2,
+        "divergence_weight": 0.1
+      }
+    }
+  },
+  "development_capacity": {
+    "width": 96,
+    "depth": 12
+  },
+  "identity_split": {
+    "training_fixture": 0,
+    "validation_fixture": 1,
+    "test": "published DFG cylinder"
+  }
+}
