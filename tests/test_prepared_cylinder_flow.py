@@ -118,7 +118,7 @@ def test_prepared_resume_exact_history_rejects_incompatible_and_corrupt_prefix(t
 
 def test_fem_load_transfer_and_seeded_graph_conservation():
     torch = pytest.importorskip('torch')
-    from physgraph.experiments.flow_closure import manufactured_transfer_check
+    from physgraph.experiments.flow_closure import BoundedClosure, manufactured_transfer_check
     from physgraph.models.flow_closure import MomentumGraph
     from physgraph.training.flow_closure import fit_momentum_closure
     from physgraph.fem.stokes import taylor_hood_space
@@ -136,6 +136,12 @@ def test_fem_load_transfer_and_seeded_graph_conservation():
         torch.testing.assert_close(answer, second(graph, features), rtol=0., atol=0.)
         torch.testing.assert_close(answer.sum(dim=0), torch.zeros(2, dtype=torch.float64), rtol=0., atol=1e-12)
 
+    from types import SimpleNamespace
+
+    closure = BoundedClosure(graph, first, CylinderFlowCase(), .5, horizon_time=.1)
+    with pytest.raises(ValueError, match='outside'):
+        closure(SimpleNamespace(time=SimpleNamespace(value=.11)))
+
 
 def test_scalar_oseen_reuses_one_operator_and_passes_discrete_vector_parity():
     case = CylinderFlowCase()
@@ -151,3 +157,21 @@ def test_scalar_oseen_reuses_one_operator_and_passes_discrete_vector_parity():
             np.testing.assert_allclose(a, b, rtol=0., atol=1e-8)
         assert len(row['momentum']['components']) == 2
         assert row['momentum']['preconditioner_switch'] == (step <= 2)
+
+
+def test_scalar_factor_restart_preserves_fields_when_last_chunk_is_short(tmp_path):
+    options = dict(level=2, dt=.02, chunk_steps=3, oseen=True, direct=True,
+                   lagged_factor=True, scalar_momentum=True)
+    full, resumed = tmp_path/'full', tmp_path/'resumed'
+    run_split_cylinder(output=full, final_time=.12, **options)
+    run_split_cylinder(output=resumed, final_time=.02, **options)
+    run_split_cylinder(output=resumed, final_time=.12, resume=True, **options)
+
+    def solved(path, field):
+        chunks = [_load(file) for file in sorted(path.glob('chunk_*.npz'))]
+        offset = 1 if field.startswith('velocity') else 0
+        return np.concatenate([chunk[field][offset:] for chunk in chunks])
+
+    for name in ('velocity', 'pressure'):
+        np.testing.assert_allclose(solved(full, name), solved(resumed, name), atol=1e-8, rtol=0.)
+        np.testing.assert_array_equal(solved(full, name+'_times'), solved(resumed, name+'_times'))
