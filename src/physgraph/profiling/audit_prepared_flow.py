@@ -32,19 +32,25 @@ def _prepared(path):
     return archive, space
 
 
-def _statistics(rows, keys):
-    dt = rows[0]['time'] if rows[0]['step'] == 1 else rows[1]['time']-rows[0]['time']
+def _statistics(rows):
     aggregate = {}
     for name, subset in [('all', rows), ('startup', [r for r in rows if r['time'] <= 1.]),
                          ('developed', [r for r in rows if r['time'] >= 6.])]:
         if not subset:
             continue
-        timing = {metric: float(np.mean([r[metric] for r in subset])) for metric in ('integrator_s', 'rhs_s')}
-        for key in keys:
-            timing[key] = {metric: float(np.mean([r[key][metric] for r in subset if metric in r[key]]))
-                           for metric in ('assembly_s', 'solve_s', 'iterations', 'residual_s')}
+        timing = {metric: float(np.mean([r[metric] for r in subset]))
+                  for metric in ('integrator_s', 'rhs_s') if metric in subset[0]}
+        for key in ('momentum', 'pressure', 'correction'):
+            if key in subset[0]:
+                timing[key] = {metric: float(np.mean([r[key][metric] for r in subset]))
+                               for metric in ('assembly_s', 'solve_s', 'iterations', 'residual_s', 'pc_setup_s')
+                               if metric in subset[0][key]}
+        if 'newton' in subset[0]:
+            timing['newton_work'] = {
+                metric: float(np.mean([sum(stage[metric] for stage in r['newton']) for r in subset]))
+                for metric in ('assembly_s', 'solve_s', 'iterations', 'residual_s')}
         aggregate[name] = dict(steps=len(subset), interval=[subset[0]['time'], subset[-1]['time']],
-                               dt=dt, average_seconds_per_step=timing)
+                               average_per_step=timing)
     return aggregate
 
 
@@ -93,15 +99,15 @@ def audit_prepared_flow(*, directory, output, reference=None, stride=160):
         rows.extend(batch)
     manifest = json.loads((directory/'manifest.json').read_text())
     original = manifest['metrics']
-    keys = ('momentum', 'pressure', 'correction')
     peak = {f'max_{name}': float(max(abs(row[name]) for row in rows))
             for name in ('net_flux', 'weak_divergence', 'boundary_error', 'reconstructed_momentum_defect')}
     summaries = summarize_cylinder_rows(rows)
     final_time = rows[-1]['time']
     benchmark = published_comparison(summaries, CylinderFlowCase(), final_time)
     sizes = [directory/item['file'] for item in archive.index['chunks']]
+    resumed = bool(manifest['config']['resume'])
     elapsed = manifest['elapsed_seconds'] or None
-    timing = _statistics(rows, keys)
+    timing = _statistics(rows)
     if len(sizes) > 1:
         seconds = sizes[-1].stat().st_mtime-sizes[0].stat().st_mtime
         count = steps-archive.index['chunks'][0]['last']
@@ -113,7 +119,7 @@ def audit_prepared_flow(*, directory, output, reference=None, stride=160):
         timings = {}
     metrics = dict(status='prefix_audited' if final_time < 8. else 'full_horizon_audited',
                    completed_steps=steps, last_time=final_time, timings=timing, wall_time_observation=timings,
-                   measured_writer_elapsed_s=elapsed, archive_bytes=sum(item.stat().st_size for item in sizes),
+                   measured_writer_elapsed_s=elapsed, resumed_writer_segment=resumed, archive_bytes=sum(item.stat().st_size for item in sizes),
                    writer_peak_host_rss_bytes=original.get('peak_host_rss_bytes'), published=benchmark,
                    mesh_quality=mesh_quality(space.mesh), dofs=dict(velocity=2*len(space.points), pressure=len(space.mesh.nodes)),
                    aggregate=peak, summaries={key: value for key, value in summaries.items() if key != 'rows'})

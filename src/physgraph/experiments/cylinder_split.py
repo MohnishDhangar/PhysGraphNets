@@ -27,7 +27,7 @@ def _runtime_identity():
     model = next((line.split(':', 1)[1].strip() for line in cpu_model.read_text().splitlines()
                   if line.startswith('model name')), None) if cpu_model.is_file() else None
     return dict(dolfinx=dolfinx.__version__, petsc=list(PETSc.Sys.getVersion()), numpy=np.__version__,
-                ranks=1, cpu_model=model, cpu_affinity=sorted(os.sched_getaffinity(0)),
+                ranks=1, cpu_model=model, cpu_affinity=sorted(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else None,
                 thread_env={k: os.getenv(k) for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
                                                      'MKL_NUM_THREADS', 'UCX_TLS')})
 
@@ -137,6 +137,8 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
                 metrics['runtime_checks']['zero_pressure_outlet'] = max(row['outlet_pressure'] for row in rows) == 0.
             metrics['history'] = summarize_cylinder_rows(rows)
             metrics['published'] = published_comparison(metrics['history'], case, final_time)
+            metrics['promotion'] = dict(eligible=False, timing_scope='resume segment' if resume else 'cold solve',
+                                        reason='Independent and refinement assessment required.')
             metrics['status'] = ('failed_runtime_checks' if not all(metrics['runtime_checks'].values()) else
                                  'failed_benchmark_acceptance' if metrics['published']['status'] == 'failed_acceptance'
                                  else 'development_complete')
@@ -160,6 +162,8 @@ def run_prepared_protocol(*, config, variant, trajectory, output, resume):
     if expected != [digest, config.name]:
         raise ValueError('prepared-cylinder protocol checksum mismatch')
     protocol = json.loads(content)
+    if environment_manifest()['git_dirty'] is not False:
+        raise ValueError('prepared protocol requires a clean committed checkout')
     if protocol['schema_version'] != 1 or protocol['scheme'] != OSEEN_SCHEME:
         raise ValueError('unsupported prepared cylinder protocol')
     if variant not in protocol['variants'] or variant not in ('ipcs-oseen', 'ipcs-oseen-cholesky', 'ipcs-oseen-lagged'):

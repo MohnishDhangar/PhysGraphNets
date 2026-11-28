@@ -22,8 +22,11 @@ class SplitFlowArchive:
             if self.index.get('schema') != 1 or self.index.get('contract') != contract:
                 raise ValueError('incompatible split archive (scheme, mesh, parameters or runtime)')
             saved = _load(path/'mesh.npz')
-            if not np.array_equal(points, saved['velocity_points']) or not np.array_equal(mesh.nodes, saved['nodes']):
-                raise ValueError('split archive mesh coordinates disagree')
+            expected = {'velocity_points': points, 'nodes': mesh.nodes, 'triangles': mesh.triangles,
+                        'boundary_edges': mesh.boundary_edges, 'boundary_edge_tags': mesh.boundary_edge_tags}
+            if set(saved) != set(expected) or any(not np.array_equal(value, saved[key])
+                                                  for key, value in expected.items()):
+                raise ValueError('split archive mesh and tags disagree')
         else:
             self.index = dict(schema=1, contract=contract, chunks=[], completed_steps=0)
             _save(path/'mesh.npz', nodes=mesh.nodes, triangles=mesh.triangles, velocity_points=points,
