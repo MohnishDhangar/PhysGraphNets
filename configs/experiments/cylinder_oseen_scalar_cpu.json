@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "physical_identity": "dfg_2d3",
+  "scheme": "ipcs-oseen-bdf2/v2",
+  "purpose": "matched fine CPU performance and full-horizon development accuracy",
+  "trajectories": [
+    {
+      "level": 32,
+      "dt": 0.0025,
+      "final_time": 8.0
+    },
+    {
+      "level": 32,
+      "dt": 0.0025,
+      "final_time": 0.16
+    },
+    {
+      "level": 16,
+      "dt": 0.005,
+      "final_time": 8.0
+    }
+  ],
+  "variants": [
+    "ipcs-oseen",
+    "ipcs-oseen-cholesky",
+    "ipcs-oseen-lagged",
+    "ipcs-oseen-scalar"
+  ],
+  "chunk_steps": 32,
+  "output_cadence_steps": 1,
+  "precision": "float64",
+  "threads": {
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1
+  },
+  "target_seconds": 3600,
+  "pressure_datum": "zero outlet trace",
+  "pressure_timestamp": "solved integer step",
+  "force_definition": "Laplace conormal surface force with momentum-defect forces reported separately",
+  "published_relative_limit": 0.03,
+  "published_peak_time_limit_s": 0.05,
+  "finest_history_limit": 0.05
+}

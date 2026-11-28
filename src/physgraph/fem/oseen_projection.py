@@ -64,3 +64,66 @@ class OseenMomentum:
         return dict(assembly_s=assembled-start, pc_setup_s=prepared-assembled, solve_s=solved-prepared,
                     residual_s=perf_counter()-solved, iterations=self.ksp.getIterationNumber(),
                     reason=reason, residual=residual, rhs_norm=norm, preconditioner_switch=rebuilt)
+
+
+class ScalarOseenMomentum:
+    """One scalar Oseen matrix and lagged LU for both velocity components."""
+
+    def __init__(self, form, dofs, component_map):
+        from petsc4py import PETSc
+
+        self.linear = OseenMomentum(form, dofs, lagged_factor=True)
+        self.component_map = component_map
+        self.vectors = [self.linear.rhs.duplicate() for _ in range(2)]
+        self.result = self.linear.trace.duplicate()
+        self.linear.matrix.setOption(PETSc.Mat.Option.KEEP_NONZERO_PATTERN, True)
+
+    def solve(self, rhs, target, boundary, helmholtz, phase, refresh=False):
+        start = perf_counter()
+        linear = self.linear
+        matrix = linear.matrix
+        matrix.zeroEntries()
+        linear.assemble_matrix(matrix, linear.form)
+        matrix.assemble()
+        rhs_values = rhs.array.reshape(-1, 2)
+        trace_values = boundary.reshape(-1, 2)
+        for i, vector in enumerate(self.vectors):
+            vector.array[:] = rhs_values[self.component_map, i]
+            values = trace_values[self.component_map[linear.dofs], i]
+            linear.trace.array[linear.dofs] = values
+            matrix.mult(linear.trace, linear.check)
+            vector.axpy(-1., linear.check)
+            vector.array[linear.dofs] = values
+        matrix.zeroRowsColumns(linear.dofs, diag=1.)
+        assembled = perf_counter()
+        rebuilt = phase != linear.phase or refresh
+        if rebuilt:
+            linear.preconditioner = matrix.copy()
+            linear.phase = phase
+        linear.ksp.setOperators(matrix, linear.preconditioner)
+        linear.ksp.setUp()
+        prepared = perf_counter()
+        stages = []
+        target_values = target.array.reshape(-1, 2)
+        for i, vector in enumerate(self.vectors):
+            tick = perf_counter()
+            linear.ksp.solve(vector, self.result)
+            solved = perf_counter()
+            matrix.mult(self.result, linear.check)
+            linear.check.axpy(-1., vector)
+            residual, norm = linear.check.norm(), vector.norm()
+            reason = int(linear.ksp.getConvergedReason())
+            if reason <= 0 or not np.isfinite([residual, norm]).all() or residual > 1.1e-14+2e-10*norm:
+                raise RuntimeError(f'Oseen component {i} failed: reason {reason}, residual {residual}, RHS {norm}')
+            target_values[self.component_map, i] = self.result.array
+            stages.append(dict(solve_s=solved-tick, residual_s=perf_counter()-solved,
+                               iterations=linear.ksp.getIterationNumber(), reason=reason,
+                               residual=residual, rhs_norm=norm))
+        return dict(assembly_s=assembled-start, pc_setup_s=prepared-assembled,
+                    solve_s=sum(stage['solve_s'] for stage in stages),
+                    residual_s=sum(stage['residual_s'] for stage in stages),
+                    iterations=sum(stage['iterations'] for stage in stages),
+                    reason=min(stage['reason'] for stage in stages),
+                    residual=float(np.hypot(*(stage['residual'] for stage in stages))),
+                    rhs_norm=float(np.hypot(*(stage['rhs_norm'] for stage in stages))),
+                    preconditioner_switch=rebuilt, components=stages)

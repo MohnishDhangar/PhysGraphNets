@@ -33,13 +33,15 @@ def _runtime_identity():
 
 
 def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=False,
-                       monolithic=False, direct=False, oseen=False, lagged_factor=False, protocol_sha256=None):
+                       monolithic=False, direct=False, oseen=False, lagged_factor=False, scalar_momentum=False, protocol_sha256=None):
     start = perf_counter()
     if monolithic:
         from physgraph.fem.prepared_bdf2 import SCHEME as bdf2_scheme, PreparedBDF2
     scheme = bdf2_scheme if monolithic else (OSEEN_SCHEME if oseen else SCHEME)
     linear_solver = 'newton-fgmres-hypre-schur' if monolithic else ('mumps-cholesky' if direct else 'cg-amg')
-    if lagged_factor:
+    if scalar_momentum:
+        linear_solver = 'component-gmres-oseen/shared-mumps-lu-per-chunk'
+    elif lagged_factor:
         linear_solver = 'gmres-oseen/mumps-lu-per-chunk'
     elif oseen:
         linear_solver = 'gmres-oseen/'+linear_solver
@@ -67,7 +69,8 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
             metrics['mesh_quality'] = mesh_quality(mesh)
             solver = (PreparedBDF2(mesh, case, dt) if monolithic else
                       SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity,
-                                direct=direct, oseen=oseen, lagged_factor=lagged_factor))
+                                direct=direct, oseen=oseen, lagged_factor=lagged_factor,
+                                scalar_momentum=scalar_momentum))
             timings['mesh_forms_and_boundary'] = solver.data_setup_s
             timings['operator_assembly_and_ksp_setup'] = solver.operator_setup_s
             if not monolithic:
@@ -166,7 +169,8 @@ def run_prepared_protocol(*, config, variant, trajectory, output, resume):
         raise ValueError('prepared protocol requires a clean committed checkout')
     if protocol['schema_version'] != 1 or protocol['scheme'] != OSEEN_SCHEME:
         raise ValueError('unsupported prepared cylinder protocol')
-    if variant not in protocol['variants'] or variant not in ('ipcs-oseen', 'ipcs-oseen-cholesky', 'ipcs-oseen-lagged'):
+    variants = ('ipcs-oseen', 'ipcs-oseen-cholesky', 'ipcs-oseen-lagged', 'ipcs-oseen-scalar')
+    if variant not in protocol['variants'] or variant not in variants:
         raise ValueError('prepared scheme is outside the protocol')
     if not 0 <= trajectory < len(protocol['trajectories']):
         raise ValueError('trajectory is outside the frozen protocol')
@@ -174,5 +178,6 @@ def run_prepared_protocol(*, config, variant, trajectory, output, resume):
         raise ValueError('thread settings do not match the protocol')
     return run_split_cylinder(**protocol['trajectories'][trajectory], output=output, resume=resume,
                               chunk_steps=protocol['chunk_steps'], oseen=True,
-                              direct=variant != 'ipcs-oseen', lagged_factor=variant == 'ipcs-oseen-lagged',
+                              direct=variant != 'ipcs-oseen', lagged_factor=variant in ('ipcs-oseen-lagged', 'ipcs-oseen-scalar'),
+                              scalar_momentum=variant == 'ipcs-oseen-scalar',
                               protocol_sha256=digest)

@@ -135,3 +135,19 @@ def test_fem_load_transfer_and_seeded_graph_conservation():
         answer = first(graph, features)
         torch.testing.assert_close(answer, second(graph, features), rtol=0., atol=0.)
         torch.testing.assert_close(answer.sum(dim=0), torch.zeros(2, dtype=torch.float64), rtol=0., atol=1e-12)
+
+
+def test_scalar_oseen_reuses_one_operator_and_passes_discrete_vector_parity():
+    case = CylinderFlowCase()
+    mesh = cylinder_flow_mesh(case, 3)
+    options = dict(dt=.01, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity,
+                   oseen=True, direct=True, lagged_factor=True)
+    vector = SplitFlow(mesh, **options)
+    scalar = SplitFlow(mesh, scalar_momentum=True, **options)
+    for step in range(1, 5):
+        vector.step()
+        row = scalar.step()
+        for a, b in zip(vector.fields(), scalar.fields()):
+            np.testing.assert_allclose(a, b, rtol=0., atol=1e-8)
+        assert len(row['momentum']['components']) == 2
+        assert row['momentum']['preconditioner_switch'] == (step <= 2)

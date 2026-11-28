@@ -89,7 +89,7 @@ class SplitFlow:
     """
 
     def __init__(self, mesh, *, dt, viscosity, boundary_velocity, outlet='right', forcing=None,
-                 prepare_operators=True, direct=False, oseen=False, lagged_factor=False):
+                 prepare_operators=True, direct=False, oseen=False, lagged_factor=False, scalar_momentum=False):
         start = perf_counter()
         require_fenicsx()
         from mpi4py import MPI
@@ -180,7 +180,19 @@ class SplitFlow:
         self.poisson = _PreparedSolve(self.form(ufl.inner(ufl.grad(p), ufl.grad(q))*self.dx),
                                       pressure_bc, self.outlet_dofs, pressure_pc)
         self.correction = _PreparedSolve(self.form(mass), velocity_bc, fixed, correction_pc)
-        if oseen:
+        if scalar_momentum:
+            from physgraph.fem.oseen_projection import ScalarOseenMomentum
+
+            if not lagged_factor or not oseen:
+                raise ValueError('scalar momentum requires the lagged Oseen factorization')
+            S = fem.functionspace(domain, ('Lagrange', 2))
+            a, b = ufl.TrialFunction(S), ufl.TestFunction(S)
+            form = self.form((a*b+self.scale*(viscosity*ufl.inner(ufl.grad(a), ufl.grad(b))
+                               +ufl.dot(ufl.grad(a), w)*b))*self.dx)
+            scalar_fixed = fem.locate_dofs_topological(S, 1, facets[facet_names != outlet])
+            mapping = coordinate_permutation(self.native_points, S.tabulate_dof_coordinates()[:, :2])
+            self.oseen = ScalarOseenMomentum(form, scalar_fixed, mapping)
+        elif oseen:
             from physgraph.fem.oseen_projection import OseenMomentum
 
             oseen_form = self.form(mass+self.scale*(viscous+ufl.inner(ufl.dot(ufl.grad(u), w), v)*self.dx))
