@@ -111,7 +111,7 @@ def _initial_pressure(layout, seed):
 
 @torch.inference_mode()
 def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config, dest, checkpoint,
-             *, coarse_transfer=None):
+             *, coarse_transfer=None, coarse_closure_factory=None):
     start = perf_counter()
     sample, dt = config['sample_dt'], config['reference_dt']
     stride = round(sample/dt)
@@ -145,13 +145,18 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
         map_setup = perf_counter()-tick
     else:
         state = graph.join(fine_seed['previous'], fine_seed['prior'])
+    closure = None
+    if coarse_closure_factory is not None:
+        if mode != 'coarse_native':
+            raise ValueError('momentum closure requires the native coarse Oseen arm')
+        closure = coarse_closure_factory(solver.space)
     projector = None
     if mode == 'fine_oseen_projected':
         projector = PrescribedTraceVelocityProjection(monitor.ops, np.concatenate(list(monitor.fixed.values())))
     setup = perf_counter()-start
     times = fine_seed['times']
     velocity, pressure, diagnostics = [], [], []
-    reconstruction = checks = advance = projection = 0.
+    reconstruction = checks = advance = projection = closure_s = 0.
     for index, time in enumerate(times):
         tick = perf_counter()
         if mode in FINE_MODES:
@@ -163,7 +168,8 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
             u, p = solver.fields()
         elif mode in ('coarse_graph','coarse_native'):
             refresh_steps = max(1, round(config['factor_refresh_seconds']/sample))
-            solver.step(refresh_preconditioner=index % refresh_steps == 0)
+            step = solver.step(closure=closure, refresh_preconditioner=index % refresh_steps == 0)
+            closure_s += step['closure_s'] if closure is not None else 0.
             uc, pc = solver.fields()
             advance += perf_counter()-tick
             tick = perf_counter()
@@ -199,8 +205,10 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
                 solve_checks_seconds=continued-setup, output_seconds=perf_counter()-start-continued,
                 stages=dict(monitor_setup_s=monitor_setup, transfer_setup_s=map_setup,
                             other_setup_s=setup-monitor_setup-map_setup, advance_s=advance,
-                            reconstruct_s=reconstruction, projection_s=projection, checks_s=checks),
+                            reconstruct_s=reconstruction, projection_s=projection, checks_s=checks,
+                            closure_s=closure_s),
                 archive_bytes=dest.stat().st_size, diagnostics=diagnostics,
+                capped_steps=0 if closure is None else closure.capped_steps,
                 peak_process_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024), prediction
 
 

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "purpose": "bounded solver-in-loop fit of conservative momentum flux weights",
+  "m1_config_sha256": "fc9216fbbb05eeda91eb4bed8135bb7fe84f879425e225ee82f72a80ee02e15e",
+  "headroom_config": "flow_coarse_headroom_v1.json",
+  "training_fixture_index": 0,
+  "validation_fixture_index": 1,
+  "frames_per_training_window": 8,
+  "weight_bound": 0.5,
+  "advective_load_cap": 0.35,
+  "max_evaluations": 32,
+  "repeats": 4
+}
