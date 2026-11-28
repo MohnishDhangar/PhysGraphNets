@@ -42,6 +42,15 @@ def write_thermal_archive(path, mesh, thermal, flow, provenance):
             pressure=dict(time='pressure_time', degree=1, units='m²/s²',
                           points='points', connectivity='triangles',
                           datum='outlet traction', quantity='kinematic pressure'))
+    arrays = write_typed_arrays(root, values)
+    manifest = dict(schema=1, artifact='physgraph_thermal_trajectory',
+                    coordinate_units='m', time_units='s', boundary_tags=tags,
+                    provenance=provenance, arrays=arrays, fields=fields)
+    (root/'manifest.json').write_text(json.dumps(manifest, indent=2, allow_nan=False)+'\n')
+    return manifest
+
+
+def write_typed_arrays(root, values):
     arrays = {}
     for key, value in values.items():
         array = np.asarray(value)
@@ -53,11 +62,7 @@ def write_thermal_archive(path, mesh, thermal, flow, provenance):
         (root/name).write_bytes(raw)
         arrays[key] = dict(path=name, dtype=array.dtype.str, shape=list(array.shape),
                            sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
-    manifest = dict(schema=1, artifact='physgraph_thermal_trajectory',
-                    coordinate_units='m', time_units='s', boundary_tags=tags,
-                    provenance=provenance, arrays=arrays, fields=fields)
-    (root/'manifest.json').write_text(json.dumps(manifest, indent=2, allow_nan=False)+'\n')
-    return manifest
+    return arrays
 
 
 def read_thermal_archive(path):
@@ -66,8 +71,18 @@ def read_thermal_archive(path):
     meta = json.loads((root/'manifest.json').read_text())
     if meta.get('schema') != 1 or meta.get('artifact') != 'physgraph_thermal_trajectory':
         raise ValueError('unsupported thermal trajectory archive schema')
+    data = read_typed_arrays(root, meta['arrays'])
+    for name, field in meta['fields'].items():
+        times = data[field['time']]
+        if (times.ndim != 1 or not np.isfinite(times).all() or np.any(np.diff(times) <= 0)
+                or len(times) != len(data[name])):
+            raise ValueError(f'invalid timestamps for {name}')
+    return meta, data
+
+
+def read_typed_arrays(root, descriptors):
     data = {}
-    for key, spec in meta['arrays'].items():
+    for key, spec in descriptors.items():
         name = spec['path']
         if name != key+'.bin' or Path(name).name != name or spec['dtype'] not in ('<i4', '<f8'):
             raise ValueError('invalid thermal archive array descriptor')
@@ -75,12 +90,7 @@ def read_thermal_archive(path):
         if len(raw) != spec['bytes'] or hashlib.sha256(raw).hexdigest() != spec['sha256']:
             raise ValueError(f'thermal archive checksum mismatch for {key}')
         data[key] = np.frombuffer(raw, dtype=spec['dtype']).reshape(spec['shape'])
-    for name, field in meta['fields'].items():
-        times = data[field['time']]
-        if (times.ndim != 1 or not np.isfinite(times).all() or np.any(np.diff(times) <= 0)
-                or len(times) != len(data[name])):
-            raise ValueError(f'invalid timestamps for {name}')
-    return meta, data
+    return data
 
 
 def thermal_archive_probe(meta, arrays, field, frame, points):

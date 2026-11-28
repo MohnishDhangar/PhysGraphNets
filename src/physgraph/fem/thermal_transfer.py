@@ -19,19 +19,26 @@ class TriangleSampler:
         return np.einsum('...id,...d->...i', self.gradients[owners], delta)+[1., 0., 0.]
 
     def locate(self, points):
+        owners, bary = self.locate_masked(points)
+        outside = np.flatnonzero(owners < 0)
+        if len(outside):
+            raise ValueError(f'point is outside the triangular mesh: {np.asarray(points)[outside[0]]}')
+        return owners, bary
+
+    def locate_masked(self, points):
+        """Give exterior points owner -1 and zero barycentric weights."""
         points = np.asarray(points, dtype=float)
         if points.ndim != 2 or points.shape[1] != 2 or not np.isfinite(points).all():
             raise ValueError('probes must be finite (N,2) coordinates')
         candidates = self.tree.query_ball_point(points, self.radius*(1+1e-12), return_sorted=True)
-        owners = np.empty(len(points), dtype=int)
-        bary = np.empty((len(points), 3))
+        owners = np.full(len(points), -1, dtype=int)
+        bary = np.zeros((len(points), 3))
         for i, cells in enumerate(candidates):
             weights = self.barycentric(points[i], cells)
             inside = np.flatnonzero(np.min(weights, axis=1) >= -1e-12)
-            if not len(inside):
-                raise ValueError(f'point is outside the triangular mesh: {points[i]}')
-            selected = inside[0]
-            owners[i], bary[i] = cells[selected], weights[selected]
+            if len(inside):
+                selected = inside[0]
+                owners[i], bary[i] = cells[selected], weights[selected]
         return owners, bary
 
 
@@ -46,6 +53,11 @@ def p1_transfer(coarse, fine, values):
 
 def sample_fields(nodes, cells, field_cells, values, points, degree):
     owners, bary = TriangleSampler(nodes, cells).locate(points)
+    return sample_owned_field(field_cells, values, owners, bary, degree)
+
+
+def sample_owned_field(field_cells, values, owners, bary, degree):
+    """Evaluate a field at queries with already verified triangle owners."""
     if degree not in (1, 2):
         raise ValueError('field degree must be P1 or P2')
     phi = bary if degree == 1 else p2_basis(bary, np.zeros((3, 2)))[0]
