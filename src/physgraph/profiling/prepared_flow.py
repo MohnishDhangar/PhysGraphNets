@@ -32,7 +32,7 @@ def benchmark_prepared_flow(*, seed, output, repeats):
         edges, tags = data['boundary_edges'], data['boundary_edge_tags']
         expected_u, expected_p = data['expected_velocity'], data['expected_pressure']
     mesh = Mesh2D(nodes, triangles, np.isin(np.arange(len(nodes)), edges), edges, tags)
-    case = CylinderFlowCase(**meta['case'])
+    case = CylinderFlowCase(**(meta['case'] | {'center': tuple(meta['case']['center'])}))
     config = dict(seed=str(seed.resolve()), seed_sha256=file_sha256(seed), metadata=meta,
                   repeats=repeats, runtime=_runtime_identity())
     rows = []

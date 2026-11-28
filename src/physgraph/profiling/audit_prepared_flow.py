@@ -10,7 +10,7 @@ from physgraph.evaluation.cylinder_flow import published_comparison, summarize_c
 from physgraph.evaluation.cylinder_study import compare_cylinder_histories, refinement_acceptance
 from physgraph.fem.flow_transfer import fe_error, field_mass
 from physgraph.fem.stokes import taylor_hood_space
-from physgraph.io.flow_archive import _load
+from physgraph.io.flow_archive import FlowArchive, _load
 from physgraph.io.flow_checkpoint import mesh_fingerprint
 from physgraph.io.manifest import write_manifest
 from physgraph.io.split_flow_archive import SplitFlowArchive
@@ -57,22 +57,42 @@ def _statistics(rows):
 def _reference_comparison(path, space, observed, steps, rows, dt):
     target = Path(path)
     velocity_mass, pressure_mass = field_mass(space, 2), field_mass(space, 1)
-    with np.load(target, allow_pickle=False) as data:
-        if not all(np.array_equal(data[key], getattr(space.mesh, key))
-                   for key in ('nodes', 'triangles', 'boundary_edges', 'boundary_edge_tags')):
+    if target.is_dir():
+        source = FlowArchive(target)
+        if mesh_fingerprint(source.space) != mesh_fingerprint(space):
             raise ValueError('reference mesh differs from prepared mesh')
-        times = data['times']
-        if not np.array_equal(times[:len(rows)+1], dt*np.arange(len(rows)+1)):
-            raise ValueError('reference and prepared archive times differ')
-    ref_u = array_frames(target, 'velocity', steps)
-    ref_p = array_frames(target, 'pressure', [i-1 for i in steps])
+        ref_u, ref_p = {}, {}
+        for segment in source.iter_segments():
+            for index, row in enumerate(segment.diagnostics):
+                step = row['step']
+                if step*dt != segment.times[index+1]:
+                    raise ValueError('reference and prepared archive times differ')
+                if step in steps:
+                    ref_u[step] = segment.velocity[index+1]
+                    ref_p[step-1] = segment.pressure[index]
+        identity = target/'index.json'
+    else:
+        with np.load(target, allow_pickle=False) as data:
+            if not all(np.array_equal(data[key], getattr(space.mesh, key))
+                       for key in ('nodes', 'triangles', 'boundary_edges', 'boundary_edge_tags')):
+                raise ValueError('reference mesh differs from prepared mesh')
+            times = data['times']
+            if not np.array_equal(times[:len(rows)+1], dt*np.arange(len(rows)+1)):
+                raise ValueError('reference and prepared archive times differ')
+        ref_u = array_frames(target, 'velocity', steps)
+        ref_p = array_frames(target, 'pressure', [i-1 for i in steps])
+        identity = target
     report = json.loads((target.parent/'manifest.json').read_text())
     reference_rows = report['metrics']['history']['rows'][:len(rows)]
+    if len(reference_rows) != len(rows) or any(a['time'] != b['time'] for a, b in zip(rows, reference_rows)):
+        raise ValueError('reference histories do not cover the requested matched times')
+    if set(ref_u) != set(steps) or set(ref_p) != {i-1 for i in steps}:
+        raise ValueError('required independent field sample is missing')
     observed_history = summarize_cylinder_rows(rows)
     exact_history = summarize_cylinder_rows(reference_rows)
     comparison = compare_cylinder_histories(observed_history, exact_history)
     criteria = dict(summary=.03, peak_times=.05, history_rms=.05)
-    return dict(trajectory_sha256=file_sha256(target), reference_source_sha256=report['source_sha256'],
+    return dict(reference_data_digest=file_sha256(identity), digest_path=str(identity.resolve()), reference_source_sha256=report['source_sha256'],
                 reference_revision=report['code_revision'], observables=comparison,
                 compared_full_horizon=bool(rows[-1]['time'] == 8.),
                 history_checks=refinement_acceptance(comparison, criteria),
