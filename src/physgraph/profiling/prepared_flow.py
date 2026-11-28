@@ -19,10 +19,15 @@ from physgraph.physics.cylinder_flow import CylinderFlowCase
 from physgraph.profiling.flow_linear import file_sha256
 
 
-def benchmark_prepared_flow(*, seed, output, repeats):
+PREPARED_MODES = ('ipcs', 'bdf2-schur', 'ipcs-oseen-lagged', 'ipcs-oseen-scalar')
+
+
+def benchmark_prepared_flow(*, seed, output, repeats, modes=('ipcs', 'bdf2-schur')):
     begin = perf_counter()
     seed, output = Path(seed), Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    if not modes or len(set(modes)) != len(modes) or set(modes)-set(PREPARED_MODES):
+        raise ValueError('require unique supported prepared modes')
     if any(output.iterdir()) or repeats < 1:
         raise ValueError('require an empty output and a positive repeat count')
     with np.load(seed, allow_pickle=False) as data:
@@ -34,11 +39,10 @@ def benchmark_prepared_flow(*, seed, output, repeats):
     mesh = Mesh2D(nodes, triangles, np.isin(np.arange(len(nodes)), edges), edges, tags)
     case = CylinderFlowCase(**(meta['case'] | {'center': tuple(meta['case']['center'])}))
     config = dict(seed=str(seed.resolve()), seed_sha256=file_sha256(seed), metadata=meta,
-                  repeats=repeats, runtime=_runtime_identity())
+                  repeats=repeats, modes=list(modes), runtime=_runtime_identity())
     rows = []
     for repeat in range(repeats):
-        modes = ('ipcs', 'bdf2-schur') if repeat % 2 == 0 else ('bdf2-schur', 'ipcs')
-        for mode in modes:
+        for mode in (modes if repeat % 2 == 0 else reversed(modes)):
             tick = perf_counter()
             attempt = dict(mode=mode, repeat=repeat)
             try:
@@ -47,8 +51,11 @@ def benchmark_prepared_flow(*, seed, output, repeats):
                     solver = PreparedBDF2(mesh, case, meta['dt'])
                     layout = solver.layout
                 else:
+                    oseen = mode.startswith('ipcs-oseen')
                     solver = layout = SplitFlow(mesh, dt=meta['dt'], viscosity=case.viscosity,
-                                                boundary_velocity=case.boundary_velocity)
+                                                boundary_velocity=case.boundary_velocity, oseen=oseen,
+                                                direct=oseen, lagged_factor=oseen,
+                                                scalar_momentum=mode == 'ipcs-oseen-scalar')
                 diagnostics = SplitCylinderDiagnostics(layout, case, monolithic=monolithic)
                 attempt['setup_s'] = perf_counter()-tick
                 attempt['forms_s'] = solver.data_setup_s
