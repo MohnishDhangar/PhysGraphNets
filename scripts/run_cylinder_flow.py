@@ -12,11 +12,21 @@ def main():
     parser.add_argument('--final-time',type=float,default=8.)
     parser.add_argument('--fenicsx',action='store_true')
     parser.add_argument('--linear-backend',choices=('scipy','mumps','rocm_gmres','cpu_cached','rocm_cached'),default='scipy')
+    parser.add_argument('--scheme', choices=('bdf2', 'ipcs'), default='bdf2')
     parser.add_argument('--chunk-steps', type=int)
     parser.add_argument('--resume', action='store_true')
     args=parser.parse_args()
     if args.resume and args.chunk_steps is None:
         parser.error('--resume requires --chunk-steps')
+    if args.scheme == 'ipcs':
+        if args.fenicsx or args.linear_backend != 'scipy':
+            parser.error('ipcs selects PETSc CPU and has its own independent verification protocol')
+        from physgraph.experiments.cylinder_split import run_split_cylinder
+        report = run_split_cylinder(output=args.output, level=args.level, dt=args.dt,
+                                    final_time=args.final_time, chunk_steps=args.chunk_steps or 32,
+                                    resume=args.resume)
+        print(report['metrics']['status'])
+        return int(report['metrics']['status'].startswith('failed'))
     runner = run_cylinder_flow if args.chunk_steps is None else run_streamed_cylinder
     streaming = {} if args.chunk_steps is None else dict(chunk_steps=args.chunk_steps, resume=args.resume)
     report=runner(output=args.output,level=args.level,dt=args.dt,

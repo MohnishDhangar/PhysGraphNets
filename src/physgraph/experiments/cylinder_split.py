@@ -1,0 +1,117 @@
+"""Run and measure a contiguous DFG pressure-split trajectory."""
+from dataclasses import asdict
+import os
+from pathlib import Path
+import resource
+from time import perf_counter
+
+import numpy as np
+
+from physgraph.evaluation.cylinder_flow import published_comparison, summarize_cylinder_rows
+from physgraph.evaluation.split_flow import SplitCylinderDiagnostics
+from physgraph.fem.split_flow import SCHEME, SplitFlow
+from physgraph.io.flow_archive import exclusive_directory_writer
+from physgraph.io.flow_checkpoint import mesh_fingerprint
+from physgraph.io.manifest import environment_manifest, write_manifest
+from physgraph.io.split_flow_archive import SplitFlowArchive, _write_index
+from physgraph.mesh.cylinder_flow import cylinder_flow_mesh
+from physgraph.mesh.quality import mesh_quality
+from physgraph.physics.cylinder_flow import CylinderFlowCase
+
+
+def _runtime_identity():
+    import dolfinx
+    from petsc4py import PETSc
+
+    cpu_model = Path('/proc/cpuinfo')
+    model = next((line.split(':', 1)[1].strip() for line in cpu_model.read_text().splitlines()
+                  if line.startswith('model name')), None) if cpu_model.is_file() else None
+    return dict(dolfinx=dolfinx.__version__, petsc=list(PETSc.Sys.getVersion()), numpy=np.__version__,
+                ranks=1, cpu_model=model, cpu_affinity=sorted(os.sched_getaffinity(0)),
+                thread_env={k: os.getenv(k) for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
+                                                     'MKL_NUM_THREADS', 'UCX_TLS')})
+
+
+def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=False):
+    start = perf_counter()
+    case = CylinderFlowCase()
+    if not np.isfinite([dt, final_time]).all() or not 0 < dt <= final_time <= case.duration:
+        raise ValueError('invalid DFG time range')
+    steps = round(final_time/dt)
+    if not np.isclose(dt*steps, final_time, rtol=0., atol=1e-12) or type(chunk_steps) is not int or chunk_steps < 1:
+        raise ValueError('requires a uniform grid and a positive archive chunk size')
+    source = environment_manifest()
+    output = Path(output)
+    runtime = _runtime_identity()
+    with exclusive_directory_writer(output):
+        if not resume and any(entry.name != 'writer.lock' for entry in output.iterdir()):
+            raise ValueError('split output must be empty or explicitly resumed')
+        timings = {}
+        config = dict(scheme=SCHEME, level=level, case=asdict(case), dt=dt, final_time=final_time,
+                      chunk_steps=chunk_steps, runtime=runtime, resume=resume)
+        metrics = dict(status='running', timings_seconds=timings)
+        write_manifest(output/'manifest.json', config, metrics, 0.) if not resume else None
+        try:
+            mesh = cylinder_flow_mesh(case, level)
+            metrics['mesh_quality'] = mesh_quality(mesh)
+            solver = SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity)
+            timings['mesh_forms_and_boundary'] = solver.data_setup_s
+            timings['operator_assembly_and_ksp_setup'] = solver.operator_setup_s
+            metrics['dofs'] = dict(velocity=2*len(solver.space.points), pressure=len(mesh.nodes))
+            diagnostics = SplitCylinderDiagnostics(solver, case)
+            timings['cold_setup'] = perf_counter()-start
+            contract = dict(scheme=SCHEME, case=dict(asdict(case), center=list(case.center)),
+                            dt=dt, mesh=mesh_fingerprint(solver.space), runtime=runtime,
+                            source_sha256=source['source_sha256'], code_revision=source['code_revision'],
+                            velocity_degree=2, pressure_degree=1, pressure_datum='zero outlet trace',
+                            initial_pressure='unavailable', pressure_timestamp='solved integer step')
+            archive = SplitFlowArchive(output, contract, solver.space.points, mesh, resume=resume)
+            rows = []
+            if resume:
+                tick = perf_counter()
+                if archive.index['completed_steps'] > steps:
+                    raise ValueError('requested end precedes the committed archive')
+                for archived, u, p in archive.committed():
+                    rows.extend(archived)
+                if rows:
+                    solver.load_history(rows[-1]['step'], u[-1], u[-2], p[-1])
+                timings['resume_validation'] = perf_counter()-tick
+            tick = perf_counter()
+            archive_s = 0.
+            while solver.step_number < steps:
+                initial = solver.fields()[0]
+                chunk, velocities, pressures = [], [], []
+                count = min(chunk_steps, steps-solver.step_number)
+                for _ in range(count):
+                    def measure():
+                        velocity, pressure = solver.fields()
+                        velocities.append(velocity)
+                        pressures.append(pressure)
+                        return diagnostics.measure(velocity, pressure)
+
+                    chunk.append(solver.step(diagnostics=measure))
+                archive_tick = perf_counter()
+                archive.append(chunk, initial, velocities, pressures)
+                _write_index(output/'progress.json', dict(completed_steps=solver.step_number, total_steps=steps))
+                archive_s += perf_counter()-archive_tick
+                rows.extend(chunk)
+            timings['advance_diagnostics_and_output'] = perf_counter()-tick
+            timings['serialization_and_progress'] = archive_s
+            metrics['archive_bytes'] = sum(path.stat().st_size for path in output.glob('*.npz'))
+            metrics['runtime_checks'] = dict(
+                exact_velocity_trace=max(row['boundary_error'] for row in rows) == 0.,
+                no_slip=max(row['max_obstacle_speed'] for row in rows) == 0.,
+                zero_pressure_outlet=max(row['outlet_pressure'] for row in rows) == 0.,
+                source_unchanged=environment_manifest()['source_sha256'] == source['source_sha256'])
+            metrics['history'] = summarize_cylinder_rows(rows)
+            metrics['published'] = published_comparison(metrics['history'], case, final_time)
+            metrics['status'] = ('failed_runtime_checks' if not all(metrics['runtime_checks'].values()) else
+                                 'failed_benchmark_acceptance' if metrics['published']['status'] == 'failed_acceptance'
+                                 else 'development_complete')
+        except Exception as exc:
+            if not resume or 'archive' in locals():
+                metrics.update(status='failed', reason=f'{type(exc).__name__}: {exc}')
+                write_manifest(output/'manifest.json', config, metrics, perf_counter()-start)
+            raise
+        metrics['peak_host_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
+        return write_manifest(output/'manifest.json', config, metrics, perf_counter()-start)
