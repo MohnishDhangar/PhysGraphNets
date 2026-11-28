@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "purpose": "startup development at four disjoint fixed-geometry physical identities",
+  "training_peak_speeds": [0.9, 1.2],
+  "development_peak_speeds": [1.0, 1.1],
+  "reserved_peak_speeds": [0.95, 1.15, 1.5],
+  "coarse_level": 4,
+  "fine_level": 8,
+  "dt": 0.01,
+  "steps": 40,
+  "sample_stride": 2,
+  "seed": 0,
+  "epochs": 12,
+  "learning_rate": 0.001,
+  "load_norm_fraction": 0.5,
+  "max_speed_factor": 3.0,
+  "max_net_flux_fraction": 0.02,
+  "max_weak_divergence": 0.01,
+  "min_median_speedup": 2.0,
+  "field_rms_tolerance": 0.05,
+  "observable_history_tolerance": 0.05
+}
