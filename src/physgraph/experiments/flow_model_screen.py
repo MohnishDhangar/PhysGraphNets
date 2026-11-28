@@ -75,9 +75,10 @@ def _paired_training(case, config, output):
     direct, decoder, times, states, controls = [], [], [], [], []
     previous = graph.join(*fine.fields())
     last = round(config['training_intervals'][-1][1]/dt)
+    refresh_steps = max(1, round(config['factor_refresh_seconds']/dt))
     intervals = [(round(a/dt), round(b/dt)) for a,b in config['training_intervals']]
     for step in range(1,last+1):
-        refresh = (step-1) % 32 == 0
+        refresh = (step-1) % refresh_steps == 0
         fine.step(refresh_preconditioner=refresh)
         coarse.step(refresh_preconditioner=refresh)
         if any(a < step <= b for a,b in intervals):
@@ -146,7 +147,8 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
                     solver.step(refresh_preconditioner=index == sub == 0)
             u, p = solver.fields()
         elif mode in ('coarse_graph','coarse_native'):
-            solver.step(refresh_preconditioner=index == 0)
+            refresh_steps = max(1, round(config['factor_refresh_seconds']/sample))
+            solver.step(refresh_preconditioner=index % refresh_steps == 0)
             uc, pc = solver.fields()
             u, p = pu@uc, pp@pc
             if model is not None:
@@ -240,7 +242,13 @@ def run_flow_model_screen(*, protocol, archive_root, output):
         if training.matches_published_case or config['training_cases'].count(settings) != 1:
             raise ValueError('training and held-out geometries must be disjoint')
         tick = perf_counter()
-        direct, reconstruction, evidence = _paired_training(training,config,output/f'train_data_{i}.npz')
+        try:
+            direct, reconstruction, evidence = _paired_training(training,config,output/f'train_data_{i}.npz')
+        except Exception as exc:
+            metrics.update(status='failed_training_fixture', reason=f'{type(exc).__name__}: {exc}',
+                           failed_training_case=asdict(training))
+            record()
+            raise
         examples.extend(direct)
         decoder.extend(reconstruction)
         metrics['training_fixtures'].append(dict(evidence,seconds=perf_counter()-tick))

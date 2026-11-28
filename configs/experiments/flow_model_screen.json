@@ -15,6 +15,7 @@
   "width": 16,
   "epochs": 6,
   "training_stride": 2,
+  "factor_refresh_seconds": 0.08,
   "seed": 12,
   "repeats": 2,
   "field_error_limit": 0.05,
