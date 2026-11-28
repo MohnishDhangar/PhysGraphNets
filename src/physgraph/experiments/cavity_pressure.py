@@ -44,7 +44,7 @@ def _frames(examples, cases):
         coarse = tagged_unit_square_mesh(metadata['coarse'])
         patches[identity] = PressurePatch(coarse, fine.space.mesh.nodes)
         basis, _ = triangle_rule(ops.quadrature_order)
-        tensors[identity] = tuple(torch.from_numpy(a) for a in (
+        tensors[identity] = tuple(torch.tensor(a) for a in (
             fine.space.mesh.triangles, basis, ops.weights, ops.pressure_integrals))
     result = {}
     for split, rows in examples.items():
