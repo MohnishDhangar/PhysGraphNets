@@ -1,4 +1,5 @@
 """Offline accuracy and resource accounting for prepared DFG trajectories."""
+from contextlib import closing
 import json
 from pathlib import Path
 from time import perf_counter
@@ -16,7 +17,7 @@ from physgraph.io.manifest import write_manifest
 from physgraph.io.split_flow_archive import SplitFlowArchive
 from physgraph.mesh.quality import mesh_quality
 from physgraph.physics.cylinder_flow import CylinderFlowCase
-from physgraph.profiling.flow_linear import array_frames, file_sha256
+from physgraph.profiling.flow_linear import file_sha256, iter_array_frames
 
 
 def _prepared(path):
@@ -54,22 +55,42 @@ def _statistics(rows):
     return aggregate
 
 
-def _reference_comparison(path, space, observed, steps, rows, dt):
+def _prepared_frames(archive, required):
+    for rows, u, p in archive.committed():
+        for index, row in enumerate(rows):
+            if row['step'] in required:
+                yield row['step'], u[index+1], p[index]
+
+
+def _streamed_frames(source, required, dt):
+    for segment in source.iter_segments():
+        for index, row in enumerate(segment.diagnostics):
+            step = row['step']
+            if step*dt != segment.times[index+1]:
+                raise ValueError('reference and prepared archive times differ')
+            if step in required:
+                yield step, segment.velocity[index+1], segment.pressure[index]
+
+
+def _single_file_frames(source, required):
+    u_frames = iter_array_frames(source, 'velocity', required)
+    p_frames = iter_array_frames(source, 'pressure', [step-1 for step in required])
+    with closing(u_frames), closing(p_frames):
+        for (step, u), (p_index, p) in zip(u_frames, p_frames, strict=True):
+            if step != p_index+1:
+                raise ValueError('reference velocity and pressure times differ')
+            yield step, u, p
+
+
+def _reference_comparison(path, space, archive, required, rows):
     target = Path(path)
+    dt = archive.contract['dt']
     velocity_mass, pressure_mass = field_mass(space, 2), field_mass(space, 1)
     if target.is_dir():
         source = FlowArchive(target)
         if mesh_fingerprint(source.space) != mesh_fingerprint(space):
             raise ValueError('reference mesh differs from prepared mesh')
-        ref_u, ref_p = {}, {}
-        for segment in source.iter_segments():
-            for index, row in enumerate(segment.diagnostics):
-                step = row['step']
-                if step*dt != segment.times[index+1]:
-                    raise ValueError('reference and prepared archive times differ')
-                if step in steps:
-                    ref_u[step] = segment.velocity[index+1]
-                    ref_p[step-1] = segment.pressure[index]
+        frames = _streamed_frames(source, required, dt)
         identity = target/'index.json'
     else:
         with np.load(target, allow_pickle=False) as data:
@@ -79,25 +100,28 @@ def _reference_comparison(path, space, observed, steps, rows, dt):
             times = data['times']
             if not np.array_equal(times[:len(rows)+1], dt*np.arange(len(rows)+1)):
                 raise ValueError('reference and prepared archive times differ')
-        ref_u = array_frames(target, 'velocity', steps)
-        ref_p = array_frames(target, 'pressure', [i-1 for i in steps])
+        frames = _single_file_frames(target, required)
         identity = target
     report = json.loads((target.parent/'manifest.json').read_text())
     reference_rows = report['metrics']['history']['rows'][:len(rows)]
     if len(reference_rows) != len(rows) or any(a['time'] != b['time'] for a, b in zip(rows, reference_rows)):
         raise ValueError('reference histories do not cover the requested matched times')
-    if set(ref_u) != set(steps) or set(ref_p) != {i-1 for i in steps}:
-        raise ValueError('required independent field sample is missing')
-    observed_history = summarize_cylinder_rows(rows)
-    exact_history = summarize_cylinder_rows(reference_rows)
-    comparison = compare_cylinder_histories(observed_history, exact_history)
+    comparison = compare_cylinder_histories(summarize_cylinder_rows(rows), summarize_cylinder_rows(reference_rows))
     criteria = dict(summary=.03, peak_times=.05, history_rms=.05)
-    return dict(reference_data_digest=file_sha256(identity), digest_path=str(identity.resolve()), reference_source_sha256=report['source_sha256'],
-                reference_revision=report['code_revision'], observables=comparison,
-                compared_full_horizon=bool(rows[-1]['time'] == 8.),
-                history_checks=refinement_acceptance(comparison, criteria),
-                samples=[dict(step=i, time=dt*i, velocity=fe_error(velocity_mass, observed[i][0], ref_u[i]),
-                              pressure=fe_error(pressure_mass, observed[i][1], ref_p[i])) for i in steps])
+    samples = []
+    with closing(frames):
+        for (i, u, p), (j, ref_u, ref_p) in zip(_prepared_frames(archive, required), frames, strict=True):
+            if i != j:
+                raise ValueError('reference and prepared archive physical times differ')
+            samples.append(dict(step=i, time=dt*i, velocity=fe_error(velocity_mass, u, ref_u),
+                                pressure=fe_error(pressure_mass, p, ref_p)))
+    if {sample['step'] for sample in samples} != required:
+        raise ValueError('required independent field sample is missing')
+    return dict(reference_data_digest=file_sha256(identity), digest_path=str(identity.resolve()),
+                reference_source_sha256=report['source_sha256'], reference_revision=report['code_revision'],
+                reference_independent_check=report['metrics'].get('fenicsx'),
+                observables=comparison, compared_full_horizon=bool(rows[-1]['time'] == 8.),
+                history_checks=refinement_acceptance(comparison, criteria), samples=samples)
 
 
 def audit_prepared_flow(*, directory, output, reference=None, stride=160):
@@ -111,12 +135,7 @@ def audit_prepared_flow(*, directory, output, reference=None, stride=160):
     if steps < 2:
         raise ValueError('prepared audit needs at least two committed solved frames')
     selected = set(range(stride, steps, stride)) | {1, steps}
-    rows, observed = [], {}
-    for batch, u, p in archive.committed():
-        for i, row in enumerate(batch):
-            if row['step'] in selected:
-                observed[row['step']] = (u[i+1].copy(), p[i].copy())
-        rows.extend(batch)
+    rows = [row for batch, _, _ in archive.committed() for row in batch]
     manifest = json.loads((directory/'manifest.json').read_text())
     original = manifest['metrics']
     peak = {f'max_{name}': float(max(abs(row[name]) for row in rows))
@@ -144,8 +163,7 @@ def audit_prepared_flow(*, directory, output, reference=None, stride=160):
                    mesh_quality=mesh_quality(space.mesh), dofs=dict(velocity=2*len(space.points), pressure=len(space.mesh.nodes)),
                    aggregate=peak, summaries={key: value for key, value in summaries.items() if key != 'rows'})
     if reference is not None:
-        metrics['reference'] = _reference_comparison(reference, space, observed, sorted(selected), rows,
-                                                      archive.contract['dt'])
+        metrics['reference'] = _reference_comparison(reference, space, archive, selected, rows)
     return write_manifest(output, dict(archive=str(directory.resolve()), contract=archive.contract,
                                        archived_index_sha256=file_sha256(directory/'index.json'),
                                        reference=None if reference is None else str(Path(reference).resolve()),
