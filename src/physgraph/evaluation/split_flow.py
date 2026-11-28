@@ -29,8 +29,9 @@ class SplitCylinderDiagnostics:
         extension.x.array.reshape(-1, 2)[mask, :] = 1.
         # Evaluate before shifting the two velocity histories.
         rate = (u-solver.history[0]*solver.previous-solver.history[1]*solver.older)/solver.scale
-        w = u if monolithic else solver.advection[0]*solver.previous+solver.advection[1]*solver.older
-        inertia = rate+ufl.dot(ufl.grad(w), w)-solver.force
+        w = u if monolithic else solver.convecting_velocity
+        advected = u if monolithic or solver.use_oseen else w
+        inertia = rate+ufl.dot(ufl.grad(advected), w)-solver.force
         self.defect = [
             solver.form(-(inertia[i]*extension[i]+solver.viscosity*ufl.inner(ufl.grad(u[i]),
                          ufl.grad(extension[i]))-p*extension[i].dx(i))*dx) for i in range(2)]

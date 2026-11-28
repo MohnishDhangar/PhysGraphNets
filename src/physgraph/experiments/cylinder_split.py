@@ -9,7 +9,7 @@ import numpy as np
 
 from physgraph.evaluation.cylinder_flow import published_comparison, summarize_cylinder_rows
 from physgraph.evaluation.split_flow import SplitCylinderDiagnostics
-from physgraph.fem.split_flow import SCHEME, SplitFlow
+from physgraph.fem.split_flow import OSEEN_SCHEME, SCHEME, SplitFlow
 from physgraph.io.flow_archive import exclusive_directory_writer
 from physgraph.io.flow_checkpoint import mesh_fingerprint
 from physgraph.io.manifest import environment_manifest, write_manifest
@@ -33,12 +33,14 @@ def _runtime_identity():
 
 
 def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=False,
-                       monolithic=False, direct=False):
+                       monolithic=False, direct=False, oseen=False, protocol_sha256=None):
     start = perf_counter()
     if monolithic:
         from physgraph.fem.prepared_bdf2 import SCHEME as bdf2_scheme, PreparedBDF2
-    scheme = bdf2_scheme if monolithic else SCHEME
+    scheme = bdf2_scheme if monolithic else (OSEEN_SCHEME if oseen else SCHEME)
     linear_solver = 'newton-fgmres-hypre-schur' if monolithic else ('mumps-cholesky' if direct else 'cg-amg')
+    if oseen:
+        linear_solver = 'gmres-oseen/'+linear_solver
     pressure_datum = 'natural zero traction' if monolithic else 'zero outlet trace'
     case = CylinderFlowCase()
     if not np.isfinite([dt, final_time]).all() or not 0 < dt <= final_time <= case.duration:
@@ -54,7 +56,7 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
             raise ValueError('split output must be empty or explicitly resumed')
         timings = {}
         config = dict(scheme=scheme, linear_solver=linear_solver, level=level, case=asdict(case), dt=dt, final_time=final_time,
-                      chunk_steps=chunk_steps, runtime=runtime, resume=resume)
+                      chunk_steps=chunk_steps, runtime=runtime, resume=resume, protocol_sha256=protocol_sha256)
         metrics = dict(status='running', timings_seconds=timings)
         if not resume:
             write_manifest(output/'manifest.json', config, metrics, 0.)
@@ -62,7 +64,8 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
             mesh = cylinder_flow_mesh(case, level)
             metrics['mesh_quality'] = mesh_quality(mesh)
             solver = (PreparedBDF2(mesh, case, dt) if monolithic else
-                      SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity, direct=direct))
+                      SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity,
+                                direct=direct, oseen=oseen))
             timings['mesh_forms_and_boundary'] = solver.data_setup_s
             timings['operator_assembly_and_ksp_setup'] = solver.operator_setup_s
             if not monolithic:
@@ -75,6 +78,7 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
             timings['cold_setup'] = perf_counter()-start
             contract = dict(scheme=scheme, linear_solver=linear_solver, case=dict(asdict(case), center=list(case.center)),
                             dt=dt, mesh=mesh_fingerprint(solver.space), runtime=runtime,
+                            protocol_sha256=protocol_sha256,
                             source_sha256=source['source_sha256'], code_revision=source['code_revision'],
                             velocity_degree=2, pressure_degree=1, pressure_datum=pressure_datum,
                             initial_pressure='unavailable', pressure_timestamp='solved integer step')
@@ -102,7 +106,12 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
                         pressures.append(pressure)
                         return diagnostics.measure(velocity, pressure)
 
-                    chunk.append(solver.step(diagnostics=measure))
+                    try:
+                        chunk.append(solver.step(diagnostics=measure))
+                    except Exception as exc:
+                        metrics['failure_step'] = solver.step_number+1
+                        metrics['last_uncommitted_step'] = chunk[-1] if chunk else None
+                        raise RuntimeError(f'failed update at step {solver.step_number+1}: {exc}') from exc
                 archive_tick = perf_counter()
                 archive.append(chunk, initial, velocities, pressures)
                 _write_index(output/'progress.json', dict(completed_steps=solver.step_number, total_steps=steps))
@@ -131,3 +140,27 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
             raise
         metrics['peak_host_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
         return write_manifest(output/'manifest.json', config, metrics, perf_counter()-start)
+
+
+def run_prepared_protocol(*, config, variant, trajectory, output, resume):
+    """Validate protocol identity and thread settings before starting a run."""
+    import hashlib
+    import json
+
+    content = config.read_bytes()
+    digest = hashlib.sha256(content).hexdigest()
+    expected = config.with_suffix('.sha256').read_text().split()
+    if expected != [digest, config.name]:
+        raise ValueError('prepared-cylinder protocol checksum mismatch')
+    protocol = json.loads(content)
+    if protocol['schema_version'] != 1 or protocol['scheme'] != OSEEN_SCHEME:
+        raise ValueError('unsupported prepared cylinder protocol')
+    if variant not in protocol['variants'] or variant not in ('ipcs-oseen', 'ipcs-oseen-cholesky'):
+        raise ValueError('prepared scheme is outside the protocol')
+    if not 0 <= trajectory < len(protocol['trajectories']):
+        raise ValueError('trajectory is outside the frozen protocol')
+    if any(os.getenv(key) != str(value) for key, value in protocol['threads'].items()):
+        raise ValueError('thread settings do not match the protocol')
+    return run_split_cylinder(**protocol['trajectories'][trajectory], output=output, resume=resume,
+                              chunk_steps=protocol['chunk_steps'], oseen=True,
+                              direct=variant == 'ipcs-oseen-cholesky', protocol_sha256=digest)

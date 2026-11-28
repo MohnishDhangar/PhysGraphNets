@@ -7,6 +7,7 @@ from physgraph.fem.stokes import taylor_hood_space
 from physgraph.verification.fenicsx import coordinate_permutation, require_fenicsx
 
 SCHEME = 'ipcs-imex-bdf2/v1'
+OSEEN_SCHEME = 'ipcs-oseen-bdf2/v2'
 _JIT = {'cache_dir': '/tmp/physgraph-split-fenicsx-cache'}
 
 
@@ -72,7 +73,7 @@ class _PreparedSolve:
         self.matrix.mult(target, self.scratch)
         self.scratch.axpy(-1., self.rhs)
         residual, norm = self.scratch.norm(), self.rhs.norm()
-        if reason <= 0 or not np.isfinite(residual) or residual > 1.1e-14+2e-10*norm:
+        if reason <= 0 or not np.isfinite(norm) or not np.isfinite(residual) or residual > 1.1e-14+2e-10*norm:
             raise RuntimeError(f'split solve failed: reason {reason}, true residual {residual}, RHS {norm}')
         return dict(assembly_s=assembled-tick, solve_s=solved-assembled,
                     residual_s=perf_counter()-solved, iterations=self.ksp.getIterationNumber(),
@@ -88,7 +89,7 @@ class SplitFlow:
     """
 
     def __init__(self, mesh, *, dt, viscosity, boundary_velocity, outlet='right', forcing=None,
-                 prepare_operators=True, direct=False):
+                 prepare_operators=True, direct=False, oseen=False):
         start = perf_counter()
         require_fenicsx()
         from mpi4py import MPI
@@ -104,6 +105,8 @@ class SplitFlow:
             raise ValueError('dt and viscosity must be positive and finite')
         if mesh.boundary_edges is None or set(mesh.boundary_edge_tags) != set(boundary_velocity) | {outlet} or outlet in boundary_velocity:
             raise ValueError('split flow requires a single open outlet and exhaustive tagged velocity data')
+        self.oseen = None
+        self.use_oseen = oseen
         self.dt, self.viscosity = float(dt), float(viscosity)
         self.space = taylor_hood_space(mesh)
         self.step_number = 0
@@ -155,6 +158,7 @@ class SplitFlow:
         self.form = lambda expr: fem.form(expr, jit_options=_JIT)
         history = self.history[0]*self.previous+self.history[1]*self.older
         w = self.advection[0]*self.previous+self.advection[1]*self.older
+        self.convecting_velocity = w
         self.advective_load = self.form(ufl.inner(ufl.dot(ufl.grad(w), w), v)*self.dx)
         self.momentum_form = self.form((ufl.inner(history+self.scale*self.force, v)
                                         +self.scale*self.pressure*ufl.div(v))*self.dx)
@@ -176,6 +180,11 @@ class SplitFlow:
         self.poisson = _PreparedSolve(self.form(ufl.inner(ufl.grad(p), ufl.grad(q))*self.dx),
                                       pressure_bc, self.outlet_dofs, pressure_pc)
         self.correction = _PreparedSolve(self.form(mass), velocity_bc, fixed, correction_pc)
+        if oseen:
+            from physgraph.fem.oseen_projection import OseenMomentum
+
+            oseen_form = self.form(mass+self.scale*(viscous+ufl.inner(ufl.dot(ufl.grad(u), w), v)*self.dx))
+            self.oseen = OseenMomentum(oseen_form, fixed)
         self.operator_setup_s = perf_counter()-tick
         self.momentum_rhs = self.momentum_be.rhs.duplicate()
         self.advection_rhs = self.momentum_rhs.duplicate()
@@ -219,8 +228,10 @@ class SplitFlow:
         self.momentum_rhs.set(0)
         self.advection_rhs.set(0)
         self.assemble_vector(self.momentum_rhs, self.momentum_form)
-        self.assemble_vector(self.advection_rhs, self.advective_load)
-        self.momentum_rhs.axpy(-float(self.scale.value), self.advection_rhs)
+        if self.oseen is None or closure is not None:
+            self.assemble_vector(self.advection_rhs, self.advective_load)
+        if self.oseen is None:
+            self.momentum_rhs.axpy(-float(self.scale.value), self.advection_rhs)
         before_closure = perf_counter()
         if closure is not None:
             values = np.asarray(closure(self))
@@ -229,7 +240,11 @@ class SplitFlow:
             self.momentum_rhs.array[:] -= float(self.scale.value)*values[self.velocity_to_native].ravel()
         before_momentum = perf_counter()
         prescribed = self.velocity_bc.x.array
-        momentum = solver.solve_vector(self.momentum_rhs, self.tentative.x.petsc_vec, prescribed)
+        if self.oseen is None:
+            momentum = solver.solve_vector(self.momentum_rhs, self.tentative.x.petsc_vec, prescribed)
+        else:
+            momentum = self.oseen.solve(self.momentum_rhs, self.tentative.x.petsc_vec,
+                                        prescribed, solver, startup)
         pressure = self.poisson.solve(self.pressure_form, self.increment.x.petsc_vec)
         self.pressure.x.array[:] += self.increment.x.array
         correction = self.correction.solve(self.correction_form, self.velocity.x.petsc_vec, prescribed)
