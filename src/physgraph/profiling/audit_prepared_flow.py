@@ -1,5 +1,6 @@
 """Offline accuracy and resource accounting for prepared DFG trajectories."""
 from contextlib import closing
+import hashlib
 import json
 from pathlib import Path
 from time import perf_counter
@@ -11,7 +12,7 @@ from physgraph.evaluation.cylinder_flow import published_comparison, summarize_c
 from physgraph.evaluation.cylinder_study import compare_cylinder_histories, refinement_acceptance
 from physgraph.fem.flow_transfer import fe_error, field_mass
 from physgraph.fem.stokes import taylor_hood_space
-from physgraph.io.flow_archive import FlowArchive, _load
+from physgraph.io.flow_archive import FlowArchive, _json, _load
 from physgraph.io.flow_checkpoint import mesh_fingerprint
 from physgraph.io.manifest import write_manifest
 from physgraph.io.split_flow_archive import SplitFlowArchive
@@ -145,7 +146,8 @@ def audit_prepared_flow(*, directory, output, reference=None, stride=160):
     benchmark = published_comparison(summaries, CylinderFlowCase(), final_time)
     sizes = [directory/item['file'] for item in archive.index['chunks']]
     resumed = bool(manifest['config']['resume'])
-    elapsed = manifest['elapsed_seconds'] or None
+    completed_writer = final_time == manifest['config']['final_time'] and original['status'] != 'running'
+    elapsed = manifest['elapsed_seconds'] if completed_writer else None
     timing = _statistics(rows)
     if len(sizes) > 1:
         seconds = sizes[-1].stat().st_mtime-sizes[0].stat().st_mtime
@@ -165,6 +167,6 @@ def audit_prepared_flow(*, directory, output, reference=None, stride=160):
     if reference is not None:
         metrics['reference'] = _reference_comparison(reference, space, archive, selected, rows)
     return write_manifest(output, dict(archive=str(directory.resolve()), contract=archive.contract,
-                                       archived_index_sha256=file_sha256(directory/'index.json'),
+                                       archived_index_sha256=hashlib.sha256((_json(archive.index)+'\n').encode()).hexdigest(),
                                        reference=None if reference is None else str(Path(reference).resolve()),
                                        stride=stride), metrics, perf_counter()-start)
