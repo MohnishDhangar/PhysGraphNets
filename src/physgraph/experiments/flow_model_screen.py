@@ -16,6 +16,7 @@ from physgraph.fem.flow_transfer import field_interpolator
 from physgraph.fem.prepared_bdf2 import PreparedBDF2
 from physgraph.fem.split_flow import SplitFlow
 from physgraph.fem.stokes import taylor_hood_space
+from physgraph.fem.velocity_projection import PrescribedTraceVelocityProjection
 from physgraph.io.flow_archive import _save
 from physgraph.io.manifest import environment_manifest, write_manifest
 from physgraph.mesh.cylinder_flow import cylinder_flow_mesh
@@ -25,6 +26,7 @@ from physgraph.physics.cylinder_flow import CylinderFlowCase
 from physgraph.profiling.flow_linear import array_frames, file_sha256
 from physgraph.training.flow_model_screen import train_screen_model
 
+FINE_MODES = ('fine_bdf2', 'fine_oseen', 'fine_oseen_projected')
 SCHEMES = {'meshgraph': 'direct', 'physics_graph': 'laplace_rk2', 'coarse_graph': 'reconstruct'}
 
 
@@ -123,7 +125,7 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
     if mode == 'fine_bdf2':
         solver = PreparedBDF2(fine_mesh, case, dt)
         solver.load_history(fine_seed['start'], fine_seed['previous'], fine_seed['older'], fine_seed['prior'])
-    elif mode == 'fine_oseen':
+    elif mode in ('fine_oseen', 'fine_oseen_projected'):
         solver = _solver(fine_mesh, case, dt)
         solver.load_history(fine_seed['start'], fine_seed['previous'], fine_seed['older'],
                             _initial_pressure(solver, fine_seed))
@@ -135,11 +137,14 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
         pp = field_interpolator(solver.space, fine_mesh.nodes, 1)
     else:
         state = graph.join(fine_seed['previous'], fine_seed['prior'])
+    projector = None
+    if mode == 'fine_oseen_projected':
+        projector = PrescribedTraceVelocityProjection(monitor.ops, np.concatenate(list(monitor.fixed.values())))
     setup = perf_counter()-start
     times = fine_seed['times']
     velocity, pressure, diagnostics = [], [], []
     for index, time in enumerate(times):
-        if mode in ('fine_bdf2','fine_oseen'):
+        if mode in FINE_MODES:
             for sub in range(stride):
                 if mode == 'fine_bdf2':
                     solver.step()
@@ -161,6 +166,8 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
             state = (graph.impose(state,float(time)) if model is None
                      else model(graph,state,float(time),sample))
             u, p = state[:,:2].numpy(), state[:graph.np,2].numpy()
+        if projector is not None:
+            u = projector.project(u)
         if not np.isfinite(u).all() or not np.isfinite(p).all():
             raise RuntimeError(f'nonfinite field at t={time:g}')
         velocity.append(u)
@@ -203,7 +210,7 @@ def _summarize(attempts, config):
                 advanced=[mode for mode,r in ranking.items() if r.get('advances',False)])
 
 
-def run_flow_model_screen(*, protocol, archive_root, output):
+def run_flow_model_screen(*, protocol, archive_root, output, numerical_followup=False):
     start = perf_counter()
     protocol, source, output = Path(protocol), Path(archive_root), Path(output)
     digest = file_sha256(protocol)
@@ -218,7 +225,7 @@ def run_flow_model_screen(*, protocol, archive_root, output):
         raise ValueError('model screen requires a fresh output directory')
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    config.update(config_sha256=digest,runtime=_runtime_identity())
+    config.update(config_sha256=digest,runtime=_runtime_identity(), numerical_followup=numerical_followup)
     fine_path, coarse_path = [source/f'level{config[key]}_dt{config["reference_dt"]:g}'/'trajectory.npz'
                              for key in ('fine_level','coarse_level')]
     fine_mesh, fine_seeds = _read_seeds(fine_path,config,False)
@@ -236,34 +243,37 @@ def run_flow_model_screen(*, protocol, archive_root, output):
         return write_manifest(output/'manifest.json',config,metrics,perf_counter()-start)
 
     record()
-    examples, decoder = [], []
-    for i, settings in enumerate(config['training_cases']):
-        training = _case(settings)
-        if training.matches_published_case or config['training_cases'].count(settings) != 1:
-            raise ValueError('training and held-out geometries must be disjoint')
-        tick = perf_counter()
-        try:
-            direct, reconstruction, evidence = _paired_training(training,config,output/f'train_data_{i}.npz')
-        except Exception as exc:
-            metrics.update(status='failed_training_fixture', reason=f'{type(exc).__name__}: {exc}',
-                           failed_training_case=asdict(training))
+    if numerical_followup:
+        modes = FINE_MODES
+    else:
+        examples, decoder = [], []
+        for i, settings in enumerate(config['training_cases']):
+            training = _case(settings)
+            if training.matches_published_case or config['training_cases'].count(settings) != 1:
+                raise ValueError('training and held-out geometries must be disjoint')
+            tick = perf_counter()
+            try:
+                direct, reconstruction, evidence = _paired_training(training,config,output/f'train_data_{i}.npz')
+            except Exception as exc:
+                metrics.update(status='failed_training_fixture', reason=f'{type(exc).__name__}: {exc}',
+                               failed_training_case=asdict(training))
+                record()
+                raise
+            examples.extend(direct)
+            decoder.extend(reconstruction)
+            metrics['training_fixtures'].append(dict(evidence,seconds=perf_counter()-tick))
             record()
-            raise
-        examples.extend(direct)
-        decoder.extend(reconstruction)
-        metrics['training_fixtures'].append(dict(evidence,seconds=perf_counter()-tick))
-        record()
-    for mode, scheme in SCHEMES.items():
-        tick = perf_counter()
-        model, losses = train_screen_model(decoder if mode=='coarse_graph' else examples,
-            scheme=scheme,width=config['width'],seed=config['seed'],epochs=config['epochs'],dt=config['sample_dt'])
-        path = output/f'{mode}.pt'
-        torch.save(model.state_dict(),path)
-        metrics['training'][mode] = dict(checkpoint=path.name,sha256=file_sha256(path),losses=losses,
-                                         seconds=perf_counter()-tick,
-                                         parameters=sum(p.numel() for p in model.parameters()))
-        record()
-    modes = ('fine_bdf2','fine_oseen','coarse_native','persistence',*SCHEMES)
+        for mode, scheme in SCHEMES.items():
+            tick = perf_counter()
+            model, losses = train_screen_model(decoder if mode=='coarse_graph' else examples,
+                scheme=scheme,width=config['width'],seed=config['seed'],epochs=config['epochs'],dt=config['sample_dt'])
+            path = output/f'{mode}.pt'
+            torch.save(model.state_dict(),path)
+            metrics['training'][mode] = dict(checkpoint=path.name,sha256=file_sha256(path),losses=losses,
+                                             seconds=perf_counter()-tick,
+                                             parameters=sum(p.numel() for p in model.parameters()))
+            record()
+        modes = ('fine_bdf2','fine_oseen','coarse_native','persistence',*SCHEMES)
     for i, (fine,coarse) in enumerate(zip(fine_seeds,coarse_seeds,strict=True)):
         assert np.array_equal(fine['times'],coarse['times'])
         truth = fine['truth']

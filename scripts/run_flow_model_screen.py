@@ -9,8 +9,10 @@ def main():
     parser.add_argument('--config', required=True)
     parser.add_argument('--archive-root', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--numerical-followup', action='store_true')
     args = parser.parse_args()
-    report = run_flow_model_screen(protocol=args.config,archive_root=args.archive_root,output=args.output)
+    report = run_flow_model_screen(protocol=args.config,archive_root=args.archive_root,output=args.output,
+                                   numerical_followup=args.numerical_followup)
     for mode, row in report['metrics']['ranking'].items():
         print(mode, row.get('median_seconds'), row['accuracy_passed'])
     print('Fastest accurate:', report['metrics']['fastest_accurate'])

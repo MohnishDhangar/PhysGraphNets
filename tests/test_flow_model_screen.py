@@ -54,3 +54,22 @@ def test_rank_selects_usable_modes_and_checks_both_windows():
     assert result['fastest_accurate_classical'] == 'fine_oseen'
     assert result['advanced'] == ['coarse_graph']
     assert not result['ranking']['meshgraph']['accuracy_passed']
+
+
+def test_open_projection_preserves_exact_nonzero_trace_and_eliminates_divergence():
+    from physgraph.fem.velocity_projection import PrescribedTraceVelocityProjection
+
+    case = CylinderFlowCase()
+    space = taylor_hood_space(cylinder_flow_mesh(case,2))
+    monitor = ScreenChecks(space,case)
+    u = np.random.default_rng(3).normal(size=space.points.shape)
+    for tag, indices in monitor.fixed.items():
+        u[indices] = case.boundary_velocity[tag](space.points[indices],.3)
+    fixed = np.concatenate(list(monitor.fixed.values()))
+    projection = PrescribedTraceVelocityProjection(monitor.ops,fixed)
+    corrected = projection.project(u)
+    np.testing.assert_array_equal(corrected[fixed],u[fixed])
+    score = monitor.check(corrected,np.zeros(len(space.mesh.nodes)),.3)
+    assert score['boundary_error'] == 0.
+    assert abs(score['net_flux']) < 1e-12
+    assert score['weak_divergence'] < 1e-11
