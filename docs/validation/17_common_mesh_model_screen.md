@@ -6,6 +6,27 @@ Training uses two different cylinder geometries and peak velocities. Each traini
 
 The controls are monolithic BDF2, scalar Oseen on the fine mesh, native FE interpolation of the coarse solution, and persistence with current prescribed boundaries. Every arm validates boundary values, net flux, and weak divergence and writes a native full-field archive. Independent scoring uses consistent FE L² norms and common conormal forces. The drag, lift and signed pressure-difference history checks use the fixed DFG scales. Speed ranking requires all accuracy checks in both windows. A learned arm advances only if it passes those gates and reaches 2× median online speedup in each window against the fastest accuracy-qualified numerical arm. The timer includes setup, checkpoint loading, rollout, diagnostics, reconstruction and output. Reference comparison and offline model fitting are measured separately. [Checksummed protocol](../../configs/experiments/flow_model_screen.json)
 
+## Measured CPU results
+
+The graph screen completed 28 attempts at `e149bbb`. The numerical follow-up completed 12 attempts at `0d628c5`. Both used one requested CPU thread. The entries below are medians of two attempts per window. The repeated BDF2 and Oseen times come from the numerical follow-up. The other entries come from the original screen. Each preserves every raw row.
+
+| Arm | Startup | Wake | Both windows pass |
+| --- | ---: | ---: | --- |
+| Fine Oseen with velocity projection | 1.93 s | 2.44 s | Yes |
+| Fine monolithic BDF2 | 10.65 s | 24.13 s | Yes |
+| Fine Oseen | 1.59 s | 2.09 s | No |
+| Coarse Oseen plus native interpolation | 0.93 s | 0.95 s | No |
+| Persistence | 0.51 s | 0.55 s | No |
+| MeshGraphNets-style direct graph | 0.99 s | 1.03 s | No |
+| PhyMPGN-style graph with two-stage integration | 1.61 s | 1.62 s | No |
+| CFD-GCN-style coarse solve plus reconstruction | 1.45 s | 1.45 s | No |
+
+The direct graph was the quickest learned arm. It reached 48.0% relative FE velocity error and 96.9% pressure error in startup and 91.1% fixed-scale lift-history error in the wake. The two-stage graph had similar errors and a higher runtime. The coarse graph reduced wake lift error from 52.6% to 51.2% and increased wake weak-divergence error. It also made startup velocity worse than native coarse interpolation. All learned arms failed the accuracy gate. The training budgets were 31.4, 76.0 and 42.7 s after 40.5 s of offline trajectory generation. Two repeats and one held-out geometry establish a bounded screen. [Graph benchmark](../../../../outputs/flow_acceleration_cpu_20261128/model_screen.j0xyWa/benchmark/manifest.json)
+
+A separate wake diagnosis identified error present before reconstruction. At 6 s, the lifted independently evolved coarse velocity differed from the reference by 36.7% in FE L². Restricting the exact fine velocity to coarse and lifting it back gave 1.0%. After reinitializing a diagnostic with the two restricted fine velocity states, the native coarse replay had 2.82% velocity and 3.11% pressure FE error, but the signed pressure-difference history still missed by 25.7% of the fixed scale. Applying the learned decoder to this diagnostic worsened the velocity error to 39.4%. This calculation uses fine reference history at initialization and has no speed ranking. It isolates the need to improve coarse evolution and maintain pressure observables. [Seed diagnosis](../../../../outputs/flow_acceleration_cpu_20261128/model_screen_seed_diagnostic.pihk9wn5/manifest.json)
+
+The numerical follow-up reused the fine Oseen method and added a mass-orthogonal projection to each requested velocity output. Write `Bv = -∫q div(v)`. On free velocity DOFs the correction solves `M_ff δv + B_fᵀ λ = 0` and `B_f δv = -Bv`, with zero correction on the prescribed trace. The open outlet supplies free boundary DOFs. The saddle factorization is prepared once, and setup, per-frame projection and the true divergence check count toward runtime. Native P1 pressure and internal Oseen histories are used unchanged by the output projection. The unprojected wake exceeded the screen's weak-divergence limit of 0.02 at 0.0239. The projected version reduced the maximum to `5.45e-15` and kept worst field RMS errors at 0.082% velocity and 0.159% pressure. It was **5.51× faster at startup and 9.89× faster in the wake** than the matched monolithic BDF2 control. [Numerical follow-up](../../../../outputs/flow_acceleration_cpu_20261128/model_screen_projection.wGUlQr/benchmark/manifest.json)
+
 ## Applicability of the published implementations
 
 | Implementation | Common-case evidence or dependency |
@@ -32,4 +53,9 @@ run=$(mktemp -d "$root/outputs/flow_model_screen.XXXXXX")
   --config configs/experiments/flow_model_screen.json \
   --archive-root "$root/outputs/cylinder_full_qualification_20261112" \
   --output "$run/benchmark"
+
+"$py" scripts/run_flow_model_screen.py --numerical-followup \
+  --config configs/experiments/flow_model_screen.json \
+  --archive-root "$root/outputs/cylinder_full_qualification_20261112" \
+  --output "$run/numerical_followup"
 ```
