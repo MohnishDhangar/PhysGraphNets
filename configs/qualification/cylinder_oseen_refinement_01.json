@@ -55,7 +55,8 @@
     "final_time": 8.0,
     "initial_state": "own constrained projection",
     "compare_all_solved_times": true,
-    "force_kind": "Laplacian conormal"
+    "force_kind": "Laplacian conormal",
+    "field_relative_rms_limit": 0.05
   },
   "refinement_comparison": {
     "space_trajectories": [

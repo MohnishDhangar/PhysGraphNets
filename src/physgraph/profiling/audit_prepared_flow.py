@@ -170,3 +170,88 @@ def audit_prepared_flow(*, directory, output, reference=None, stride=160):
                                        archived_index_sha256=hashlib.sha256((_json(archive.index)+'\n').encode()).hexdigest(),
                                        reference=None if reference is None else str(Path(reference).resolve()),
                                        stride=stride), metrics, perf_counter()-start)
+
+
+def score_prepared_study(*, protocol_path, directory, independent_audit, output):
+    """Score the frozen five trajectories and the all-time independent audit."""
+    start = perf_counter()
+    protocol_path, directory, output = map(Path, (protocol_path, directory, output))
+    if output.exists():
+        raise ValueError('require a fresh study report')
+    digest = file_sha256(protocol_path)
+    if protocol_path.with_suffix('.sha256').read_text().split() != [digest, protocol_path.name]:
+        raise ValueError('prepared study protocol checksum mismatch')
+    protocol = json.loads(protocol_path.read_text())
+    comparison = protocol['refinement_comparison']
+    criteria = dict(summary=comparison['summary_limit'], peak_times=comparison['peak_time_limit_s'],
+                    history_rms=comparison['normalized_history_rms_limit'])
+    runs, manifests = {}, {}
+    evidence = []
+    for index, settings in enumerate(protocol['trajectories']):
+        path = directory/f'level{settings["level"]}_dt{settings["dt"]:g}'/'manifest.json'
+        item = dict(index=index, settings=settings, path=str(path.resolve()), status='missing')
+        if path.is_file():
+            candidate = json.loads(path.read_text())
+            cfg, metrics = candidate['config'], candidate['metrics']
+            item['sha256'] = file_sha256(path)
+            if cfg.get('protocol_sha256') != digest or any(cfg[k] != value for k, value in settings.items()):
+                item['status'] = 'incompatible'
+            elif 'history' not in metrics:
+                item['status'] = metrics['status']
+            else:
+                runs[index] = metrics['history']
+                manifests[index] = candidate
+                item['status'] = metrics['status']
+        evidence.append(item)
+    pairs = {}
+    for name in ('space', 'time'):
+        ordered = comparison[name+'_trajectories']
+        pairs[name] = []
+        for lo, hi in zip(ordered, ordered[1:]):
+            entry = dict(coarse=lo, fine=hi, status='missing')
+            if lo in runs and hi in runs:
+                match = compare_cylinder_histories(runs[lo], runs[hi])
+                entry.update(match, checks=refinement_acceptance(match, criteria), status='scored')
+            pairs[name].append(entry)
+    finest = comparison['space_trajectories'][-1]
+    expected = protocol['trajectories'][finest]
+    all_runtime_valid = (len(runs) == len(evidence) and all(
+        all(r['metrics']['runtime_checks'].values()) for r in manifests.values()))
+    checks = dict(complete=len(runs) == len(evidence), runtime_valid=all_runtime_valid,
+                  published=False, one_hour_measured=False, independent=False,
+                  **{key+'_refinement': bool(pairs[key][-1].get('checks')) and
+                     all(pairs[key][-1]['checks'].values()) for key in ('space', 'time')})
+    if finest in runs:
+        report = manifests[finest]
+        checks['published'] = report['metrics']['published']['status'] == 'passed'
+        checks['one_hour_measured'] = (not report['config']['resume'] and
+                                        0. < report['elapsed_seconds'] <= protocol['target_seconds'])
+    independent = None
+    if independent_audit:
+        independent_path = Path(independent_audit)
+        audit = json.loads(independent_path.read_text())
+        reference = audit['metrics'].get('reference', {})
+        fields = reference.get('samples', [])
+        count = int(round(expected['final_time']/expected['dt']))
+        error_rms = {}
+        if fields:
+            for name in ('velocity', 'pressure'):
+                error = sum(item[name]['l2']**2 for item in fields)
+                scale = sum(item[name]['reference_l2']**2 for item in fields)
+                error_rms[name] = float(np.sqrt(error/scale)) if scale else None
+        independent = dict(path=str(independent_path.resolve()), sha256=file_sha256(independent_path),
+                           samples=len(fields), error_rms=error_rms)
+        expected_archive = directory/f'level{expected["level"]}_dt{expected["dt"]:g}'
+        limit = protocol['independent_reference']['field_relative_rms_limit']
+        checks['independent'] = (
+            Path(audit['config']['archive']) == expected_archive.resolve()
+            and audit['config']['contract'].get('protocol_sha256') == digest
+            and reference.get('compared_full_horizon', False)
+            and [item['step'] for item in fields] == list(range(1,count+1))
+            and all(reference.get('history_checks', {}).values())
+            and bool((reference.get('reference_independent_check') or {}).get('passed', False))
+            and all(value is not None and value <= limit for value in error_rms.values()))
+    status = 'qualified' if all(checks.values()) else 'qualification_pending_or_failed'
+    return write_manifest(output, dict(protocol=str(protocol_path.resolve()), protocol_sha256=digest),
+                          dict(status=status, checks=checks, runs=evidence, comparisons=pairs,
+                               independent=independent), perf_counter()-start)
