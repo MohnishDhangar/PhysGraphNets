@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "purpose": "bounded head-to-head architecture screen, stable flow and developed wake",
+  "physical_identity": "published DFG cylinder, excluded from fitting",
+  "training_cases": [
+    {"center": [0.19, 0.19], "radius": 0.046, "peak_speed": 1.42},
+    {"center": [0.22, 0.21], "radius": 0.054, "peak_speed": 1.55}
+  ],
+  "fine_level": 8,
+  "coarse_level": 4,
+  "reference_dt": 0.005,
+  "sample_dt": 0.02,
+  "horizons": [[0.0, 0.16], [6.0, 6.16]],
+  "training_intervals": [[0.0, 0.4], [5.6, 6.4]],
+  "width": 16,
+  "epochs": 6,
+  "training_stride": 2,
+  "seed": 12,
+  "repeats": 2,
+  "field_error_limit": 0.05,
+  "observable_error_limit": 0.05,
+  "max_boundary_error": 1e-12,
+  "max_flux": 0.00205,
+  "max_weak_divergence": 0.02,
+  "minimum_speedup": 2.0
+}
