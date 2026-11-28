@@ -33,11 +33,12 @@ def _runtime_identity():
 
 
 def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=False,
-                       monolithic=False):
+                       monolithic=False, direct=False):
     start = perf_counter()
     if monolithic:
         from physgraph.fem.prepared_bdf2 import SCHEME as bdf2_scheme, PreparedBDF2
     scheme = bdf2_scheme if monolithic else SCHEME
+    linear_solver = 'newton-fgmres-hypre-schur' if monolithic else ('mumps-cholesky' if direct else 'cg-amg')
     pressure_datum = 'natural zero traction' if monolithic else 'zero outlet trace'
     case = CylinderFlowCase()
     if not np.isfinite([dt, final_time]).all() or not 0 < dt <= final_time <= case.duration:
@@ -52,7 +53,7 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
         if not resume and any(entry.name != 'writer.lock' for entry in output.iterdir()):
             raise ValueError('split output must be empty or explicitly resumed')
         timings = {}
-        config = dict(scheme=scheme, level=level, case=asdict(case), dt=dt, final_time=final_time,
+        config = dict(scheme=scheme, linear_solver=linear_solver, level=level, case=asdict(case), dt=dt, final_time=final_time,
                       chunk_steps=chunk_steps, runtime=runtime, resume=resume)
         metrics = dict(status='running', timings_seconds=timings)
         if not resume:
@@ -61,13 +62,18 @@ def run_split_cylinder(*, output, level, dt, chunk_steps, final_time=8., resume=
             mesh = cylinder_flow_mesh(case, level)
             metrics['mesh_quality'] = mesh_quality(mesh)
             solver = (PreparedBDF2(mesh, case, dt) if monolithic else
-                      SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity))
+                      SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity, direct=direct))
             timings['mesh_forms_and_boundary'] = solver.data_setup_s
             timings['operator_assembly_and_ksp_setup'] = solver.operator_setup_s
+            if not monolithic:
+                metrics['operator_timings_seconds'] = {
+                    name: dict(assembly_s=getattr(solver, name).operator_assembly_s,
+                               ksp_setup_s=getattr(solver, name).ksp_setup_s)
+                    for name in ('momentum_be', 'momentum_bdf2', 'poisson', 'correction')}
             metrics['dofs'] = dict(velocity=2*len(solver.space.points), pressure=len(mesh.nodes))
             diagnostics = SplitCylinderDiagnostics(solver.layout if monolithic else solver, case, monolithic=monolithic)
             timings['cold_setup'] = perf_counter()-start
-            contract = dict(scheme=scheme, case=dict(asdict(case), center=list(case.center)),
+            contract = dict(scheme=scheme, linear_solver=linear_solver, case=dict(asdict(case), center=list(case.center)),
                             dt=dt, mesh=mesh_fingerprint(solver.space), runtime=runtime,
                             source_sha256=source['source_sha256'], code_revision=source['code_revision'],
                             velocity_degree=2, pressure_degree=1, pressure_datum=pressure_datum,

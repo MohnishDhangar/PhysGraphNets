@@ -12,7 +12,7 @@ def main():
     parser.add_argument('--final-time',type=float,default=8.)
     parser.add_argument('--fenicsx',action='store_true')
     parser.add_argument('--linear-backend',choices=('scipy','mumps','rocm_gmres','cpu_cached','rocm_cached'),default='scipy')
-    parser.add_argument('--scheme', choices=('bdf2', 'ipcs', 'bdf2-schur'), default='bdf2')
+    parser.add_argument('--scheme', choices=('bdf2', 'ipcs', 'ipcs-cholesky', 'bdf2-schur'), default='bdf2')
     parser.add_argument('--chunk-steps', type=int)
     parser.add_argument('--resume', action='store_true')
     args=parser.parse_args()
@@ -24,7 +24,8 @@ def main():
         from physgraph.experiments.cylinder_split import run_split_cylinder
         report = run_split_cylinder(output=args.output, level=args.level, dt=args.dt,
                                     final_time=args.final_time, chunk_steps=args.chunk_steps or 32,
-                                    resume=args.resume, monolithic=args.scheme == 'bdf2-schur')
+                                    resume=args.resume, monolithic=args.scheme == 'bdf2-schur',
+                                    direct=args.scheme == 'ipcs-cholesky')
         print(report['metrics']['status'])
         return int(report['metrics']['status'].startswith('failed'))
     runner = run_cylinder_flow if args.chunk_steps is None else run_streamed_cylinder

@@ -17,18 +17,28 @@ class _PreparedSolve:
         from dolfinx.fem import petsc
         from petsc4py import PETSc
 
+        tick = perf_counter()
         self.dofs = dofs
         self.lifting = petsc.assemble_matrix(forms)
         self.lifting.assemble()
         self.matrix = petsc.assemble_matrix(forms, bcs=bcs)
         self.matrix.assemble()
+        self.operator_assembly_s = perf_counter()-tick
+        tick = perf_counter()
         self.ksp = PETSc.KSP().create(self.matrix.comm)
         self.ksp.setOperators(self.matrix)
-        self.ksp.setType('cg')
-        self.ksp.setNormType(PETSc.KSP.NormType.UNPRECONDITIONED)
-        self.ksp.getPC().setType(pc)
+        if pc == 'cholesky':
+            self.matrix.setOption(PETSc.Mat.Option.SPD, True)
+            self.ksp.setType('preonly')
+            self.ksp.getPC().setType('cholesky')
+            self.ksp.getPC().setFactorSolverType('mumps')
+        else:
+            self.ksp.setType('cg')
+            self.ksp.setNormType(PETSc.KSP.NormType.UNPRECONDITIONED)
+            self.ksp.getPC().setType(pc)
         self.ksp.setTolerances(rtol=1e-10, atol=1e-14, max_it=250)
         self.ksp.setUp()
+        self.ksp_setup_s = perf_counter()-tick
         self.rhs = self.matrix.createVecLeft()
         self.scratch = self.rhs.duplicate()
         self.trace = self.matrix.createVecRight()
@@ -78,7 +88,7 @@ class SplitFlow:
     """
 
     def __init__(self, mesh, *, dt, viscosity, boundary_velocity, outlet='right', forcing=None,
-                 prepare_operators=True):
+                 prepare_operators=True, direct=False):
         start = perf_counter()
         require_fenicsx()
         from mpi4py import MPI
@@ -158,11 +168,14 @@ class SplitFlow:
         if not prepare_operators:
             return
         tick = perf_counter()
-        self.momentum_be = _PreparedSolve(self.form(mass+dt*viscous), velocity_bc, fixed, 'hypre')
-        self.momentum_bdf2 = _PreparedSolve(self.form(mass+(dt/1.5)*viscous), velocity_bc, fixed, 'hypre')
+        momentum_pc = 'cholesky' if direct else 'hypre'
+        pressure_pc = 'cholesky' if direct else 'hypre'
+        correction_pc = 'cholesky' if direct else 'jacobi'
+        self.momentum_be = _PreparedSolve(self.form(mass+dt*viscous), velocity_bc, fixed, momentum_pc)
+        self.momentum_bdf2 = _PreparedSolve(self.form(mass+(dt/1.5)*viscous), velocity_bc, fixed, momentum_pc)
         self.poisson = _PreparedSolve(self.form(ufl.inner(ufl.grad(p), ufl.grad(q))*self.dx),
-                                      pressure_bc, self.outlet_dofs, 'hypre')
-        self.correction = _PreparedSolve(self.form(mass), velocity_bc, fixed, 'jacobi')
+                                      pressure_bc, self.outlet_dofs, pressure_pc)
+        self.correction = _PreparedSolve(self.form(mass), velocity_bc, fixed, correction_pc)
         self.operator_setup_s = perf_counter()-tick
         self.momentum_rhs = self.momentum_be.rhs.duplicate()
         self.advection_rhs = self.momentum_rhs.duplicate()
