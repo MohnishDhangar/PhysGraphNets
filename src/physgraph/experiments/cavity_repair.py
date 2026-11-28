@@ -6,7 +6,7 @@ from time import perf_counter
 import numpy as np
 
 from physgraph.datasets.cavity_pairs import digest
-from physgraph.experiments.cavity_learning import _cavity_metrics, _prepare, _summarize
+from physgraph.experiments.cavity_learning import _cavity_metrics, _kind_passes, _prepare, _summarize
 from physgraph.fem.velocity_projection import NoSlipVelocityProjection
 from physgraph.io.manifest import environment_manifest, write_manifest
 
@@ -57,7 +57,8 @@ def run_cavity_repair(config_path, prior_path, output):
                 if projected:
                     prediction[:, :2] = projection[identity].project(prediction[:, :2])
                 latency = perf_counter()-start
-                result.append(dict(identity=identity, time=float(fine.times[step+1]), inference_seconds=latency,
+                result.append(dict(identity=identity, coarse=metadata['coarse'], fine=metadata['fine'],
+                                   time=float(fine.times[step+1]), inference_seconds=latency,
                                    **_cavity_metrics(prediction, target.numpy(), ops, wall)))
         return result
 
@@ -75,9 +76,11 @@ def run_cavity_repair(config_path, prior_path, output):
         for scaled, name in [(False, 'projection'), (True, 'scaled_projection')]:
             runs.append(dict(kind=record['kind']+'_'+name, seed=record['seed'],
                              checkpoint_sha256=record['sha256'], rows=evaluate(model, scaled, True)))
-    summary = _summarize(runs, baseline, cases, **historical['config']['criteria'])
-    names = {record['kind'] for record in runs}
-    passed = any(all(all(row['checks'].values()) for row in summary if row['kind'] == name) for name in names)
+    names = tuple(f'{kind}_{suffix}' for kind in ('single_level', 'two_level')
+                  for suffix in ('projection', 'scaled_projection'))
+    summary = _summarize(runs, baseline, cases, kinds=names, seeds=historical['config']['seeds'],
+                         **historical['config']['criteria'])
+    passed = any(_kind_passes(summary, name) for name in names)
     after = environment_manifest()
     if any(before[key] != after[key] for key in ('source_sha256', 'code_revision', 'git_dirty')):
         raise RuntimeError('source changed during cavity correction run')

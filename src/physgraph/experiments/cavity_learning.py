@@ -76,12 +76,13 @@ def _evaluate(model, development, cases):
     history = []
     with torch.no_grad():
         for identity, i, args, target in development:
-            _, fine, ops, wall = cases[identity]
+            metadata, fine, ops, wall = cases[identity]
             start = perf_counter()
             prediction = args[-2] if model is None else model(*args)
             prediction = prediction.numpy()
             elapsed = perf_counter()-start
-            history.append(dict(identity=identity, time=float(fine.times[i+1]),
+            history.append(dict(identity=identity, coarse=metadata['coarse'], fine=metadata['fine'],
+                                time=float(fine.times[i+1]),
                                 inference_seconds=elapsed,
                                 **_cavity_metrics(prediction, target.numpy(), ops, wall)))
     return history
@@ -127,27 +128,77 @@ def _train(kind, seed, examples, cases, config, directory):
                 sha256=digest(path), rows=_evaluate(model, development, cases))
 
 
-def _summarize(records, baseline, cases, max_divergence, max_boundary, min_improvement):
+_ERRORS = ('velocity_l2', 'pressure_l2', 'temperature_l2')
+_MEANS = (*_ERRORS, 'weak_divergence', 'absolute_hot_wall_nusselt_error')
+_REQUIRED = (*_MEANS, 'max_wall_velocity', 'max_wall_temperature_error', 'pressure_mean')
+
+
+def _checked_frames(rows, expected_times, pair):
+    if any((row.get('coarse'), row.get('fine')) != pair for row in rows):
+        return 'unexpected mesh pair'
+    times = [row.get('time') for row in rows]
+    if len(times) != len(expected_times) or set(times) != set(expected_times):
+        return 'missing, duplicate, or unexpected solved time'
+    for key in _REQUIRED:
+        values = [row.get(key) for row in rows]
+        if any(not isinstance(value, (int, float)) or not np.isfinite(value) for value in values):
+            return f'missing or nonfinite metric {key}'
+        if key != 'pressure_mean' and any(value < 0 for value in values):
+            return f'negative norm {key}'
+    return None
+
+
+def _summarize(records, baseline, cases, *, kinds, seeds, max_divergence, max_boundary, min_improvement):
+    expected = {identity for identity, data in cases.items() if data[0]['split'] == 'development'}
+    expected_runs = {(kind, seed) for kind in kinds for seed in seeds}
+    if not expected or not expected_runs:
+        raise ValueError('cavity development requires declared cases, variants and seeds')
+    if any((r['kind'], r['seed']) not in expected_runs for r in records):
+        raise ValueError('unexpected cavity variant or seed')
+    if any(r.get('identity') not in expected for r in baseline):
+        raise ValueError('unexpected cavity interpolation identity')
     summary = []
-    for record in records:
-        for identity in sorted({r['identity'] for r in baseline}):
-            metadata = cases[identity][0]
-            rows = [r for r in record['rows'] if r['identity'] == identity]
-            control = [r for r in baseline if r['identity'] == identity]
-            means = {key: float(np.mean([r[key] for r in rows])) for key in
-                     ('velocity_l2', 'pressure_l2', 'temperature_l2', 'weak_divergence', 'absolute_hot_wall_nusselt_error')}
-            base = {key: float(np.mean([r[key] for r in control])) for key in means}
-            errors = ('velocity_l2', 'pressure_l2', 'temperature_l2')
-            count_ok = bool(rows) and len(rows) == len(control)
-            checks = dict(complete=count_ok,
-                accuracy=all(means[k] <= (1-min_improvement)*base[k] for k in errors),
-                continuity=max(r['weak_divergence'] for r in rows) <= max_divergence,
-                boundary=max(max(r['max_wall_velocity'], r['max_wall_temperature_error'])
-                             for r in rows) <= max_boundary)
-            summary.append(dict(kind=record['kind'], seed=record['seed'], identity=identity, fine=metadata['fine'],
-                rayleigh=metadata['rayleigh'], prandtl=metadata['prandtl'],
-                fine_error_means=means, interpolation_error_means=base, checks=checks))
+    for kind, seed in sorted(expected_runs):
+        runs = [r for r in records if (r['kind'], r['seed']) == (kind, seed)]
+        rows = runs[0]['rows'] if len(runs) == 1 else []
+        unexpected = any(r.get('identity') not in expected for r in rows)
+        for identity in sorted(expected):
+            metadata, fine, *_ = cases[identity]
+            pair = metadata['coarse'], metadata['fine']
+            expected_times = fine.times[1:]
+            field_rows = [r for r in rows if r.get('identity') == identity]
+            control = [r for r in baseline if r.get('identity') == identity]
+            errors = []
+            if len(runs) != 1 or unexpected:
+                errors.append('missing or duplicate variant/seed run' if len(runs) != 1
+                              else 'unexpected prediction identity')
+            else:
+                reason = _checked_frames(field_rows, expected_times, pair)
+                if reason:
+                    errors.append(f'prediction: {reason}')
+            reason = _checked_frames(control, expected_times, pair)
+            if reason:
+                errors.append(f'interpolation: {reason}')
+            checks = dict(complete=not errors, accuracy=False, continuity=False, boundary=False)
+            means, base, ratios = {}, {}, {}
+            if checks['complete']:
+                means = {key: float(np.mean([r[key] for r in field_rows])) for key in _MEANS}
+                base = {key: float(np.mean([r[key] for r in control])) for key in _MEANS}
+                ratios = {key: means[key]/base[key] if base[key] else None for key in _ERRORS}
+                checks['accuracy'] = all(means[k] <= (1-min_improvement)*base[k] for k in _ERRORS)
+                checks['continuity'] = max(r['weak_divergence'] for r in field_rows) <= max_divergence
+                checks['boundary'] = max(max(r['max_wall_velocity'], r['max_wall_temperature_error'])
+                                         for r in field_rows) <= max_boundary
+                errors.extend(key for key, passed in checks.items() if not passed)
+            summary.append(dict(kind=kind, seed=seed, identity=identity, coarse=pair[0], fine=pair[1],
+                rayleigh=metadata['rayleigh'], prandtl=metadata['prandtl'], error_ratios=ratios,
+                fine_error_means=means, interpolation_error_means=base, checks=checks, issues=errors))
     return summary
+
+
+def _kind_passes(summary, kind):
+    cells = [row for row in summary if row['kind'] == kind]
+    return bool(cells) and all(all(row['checks'].values()) for row in cells)
 
 
 def run_cavity_learning(config_path, output):
@@ -175,17 +226,17 @@ def run_cavity_learning(config_path, output):
     preparation_seconds = perf_counter()-setup
     baseline = _evaluate(None, examples['development'], cases)
     records = []
-    for kind in ('single_level', 'two_level'):
+    kinds = ('single_level', 'two_level')
+    for kind in kinds:
         for seed in config['seeds']:
             record = _train(kind, seed, examples, cases, config, output)
             records.append(record)
             print(f"{kind} seed {seed}: epoch {record['selected_epoch']}; {record['train_seconds']:.2f} s", flush=True)
-    result = _summarize(records, baseline, cases, **config['criteria'])
+    result = _summarize(records, baseline, cases, kinds=kinds, seeds=seeds, **config['criteria'])
     after = environment_manifest()
     if after['source_sha256'] != source['source_sha256'] or after['git_dirty'] is not False:
         raise RuntimeError('source changed during the cavity learning run')
-    status = 'development_pass' if any(all(all(s['checks'].values()) for s in result if s['kind'] == kind)
-                                      for kind in ('single_level', 'two_level')) else 'development_failed'
+    status = 'development_pass' if any(_kind_passes(result, kind) for kind in kinds) else 'development_failed'
     manifest = write_manifest(output/'manifest.json', dict(config, sha256=digest_value), dict(
         status=status, baseline=baseline, runs=records, summary=result,
         dataset_sha256=digest(dataset/'dataset.json'), dataset_seconds=data_seconds,
