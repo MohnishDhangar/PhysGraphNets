@@ -110,12 +110,15 @@ def _initial_pressure(layout, seed):
 
 
 @torch.inference_mode()
-def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config, dest, checkpoint):
+def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config, dest, checkpoint,
+             *, coarse_transfer=None):
     start = perf_counter()
     sample, dt = config['sample_dt'], config['reference_dt']
     stride = round(sample/dt)
     space = taylor_hood_space(fine_mesh)
     monitor = ScreenChecks(space, case)
+    monitor_setup = perf_counter()-start
+    map_setup = 0.
     graph = FlowGraph(space, case) if checkpoint is not None or mode == 'persistence' else None
     model = None
     if checkpoint is not None:
@@ -133,8 +136,13 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
         solver = _solver(coarse_mesh, case, sample)
         solver.load_history(coarse_seed['start']//stride, coarse_seed['previous'], coarse_seed['older'],
                             _initial_pressure(solver, coarse_seed))
-        pu = field_interpolator(solver.space, space.points, 2)
-        pp = field_interpolator(solver.space, fine_mesh.nodes, 1)
+        tick = perf_counter()
+        if coarse_transfer is None:
+            pu = field_interpolator(solver.space, space.points, 2)
+            pp = field_interpolator(solver.space, fine_mesh.nodes, 1)
+        else:
+            pu, pp = coarse_transfer(solver.space, space)
+        map_setup = perf_counter()-tick
     else:
         state = graph.join(fine_seed['previous'], fine_seed['prior'])
     projector = None
@@ -143,7 +151,9 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
     setup = perf_counter()-start
     times = fine_seed['times']
     velocity, pressure, diagnostics = [], [], []
+    reconstruction = checks = advance = projection = 0.
     for index, time in enumerate(times):
+        tick = perf_counter()
         if mode in FINE_MODES:
             for sub in range(stride):
                 if mode == 'fine_bdf2':
@@ -155,6 +165,8 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
             refresh_steps = max(1, round(config['factor_refresh_seconds']/sample))
             solver.step(refresh_preconditioner=index % refresh_steps == 0)
             uc, pc = solver.fields()
+            advance += perf_counter()-tick
+            tick = perf_counter()
             u, p = pu@uc, pp@pc
             if model is not None:
                 state = model(graph, graph.join(u,p), float(time), sample)
@@ -162,22 +174,32 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
             else:
                 for tag, ids in monitor.fixed.items():
                     u[ids] = case.boundary_velocity[tag](space.points[ids], float(time))
+            reconstruction += perf_counter()-tick
         else:
             state = (graph.impose(state,float(time)) if model is None
                      else model(graph,state,float(time),sample))
             u, p = state[:,:2].numpy(), state[:graph.np,2].numpy()
+        if mode not in ('coarse_graph', 'coarse_native'):
+            advance += perf_counter()-tick
         if projector is not None:
+            tick = perf_counter()
             u = projector.project(u)
+            projection += perf_counter()-tick
+        tick = perf_counter()
         if not np.isfinite(u).all() or not np.isfinite(p).all():
             raise RuntimeError(f'nonfinite field at t={time:g}')
         velocity.append(u)
         pressure.append(p)
         diagnostics.append(monitor.check(u,p,time))
+        checks += perf_counter()-tick
     continued = perf_counter()-start
     prediction = dict(velocity=np.asarray(velocity), pressure=np.asarray(pressure))
     _save(dest, **prediction, velocity_times=times, pressure_times=times)
     return dict(mode=mode, status='completed', online_seconds=perf_counter()-start, setup_seconds=setup,
                 solve_checks_seconds=continued-setup, output_seconds=perf_counter()-start-continued,
+                stages=dict(monitor_setup_s=monitor_setup, transfer_setup_s=map_setup,
+                            other_setup_s=setup-monitor_setup-map_setup, advance_s=advance,
+                            reconstruct_s=reconstruction, projection_s=projection, checks_s=checks),
                 archive_bytes=dest.stat().st_size, diagnostics=diagnostics,
                 peak_process_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024), prediction
 

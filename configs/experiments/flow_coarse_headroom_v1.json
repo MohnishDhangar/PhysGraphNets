@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "purpose": "paired level-8 closure latency preflight with native P2/P1 output",
+  "screen_sha256": "ef849b7273843c287fd5f84a06f26b6017e42bead2707e000952bee271b43725",
+  "reference_sha256": {
+    "level8_dt0.005": "88a3d027a3c23484fccdb70e6e2b165c6a5f3f648e904a6479b666566bd0d071",
+    "level4_dt0.005": "8684bb192b3503dcbfe48754dd17d90403ffadfc769005617304b52d95ddfc0c"
+  },
+  "repeats": 4,
+  "minimum_closure_reserve_s": 0.04
+}

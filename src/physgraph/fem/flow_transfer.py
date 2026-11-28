@@ -21,12 +21,27 @@ def field_interpolator(space, points, degree, *, zero_extensions=None):
     allowed = np.zeros(len(points), dtype=bool) if zero_extensions is None else zero_extensions
     if allowed.shape != inside.shape or np.any(~inside & ~allowed):
         raise ValueError('flow transfer query is outside the source fluid domain')
+    return _interpolation_matrix(space, owners, bary, degree)
+
+
+def _interpolation_matrix(space, owners, bary, degree):
+    mesh = space.mesh
+    inside = owners >= 0
     connectivity = mesh.triangles if degree == 1 else space.cells
     weights = bary[inside] if degree == 1 else p2_basis(bary[inside], np.zeros((3, 2)))[0]
     columns = connectivity[owners[inside]]
     rows = np.broadcast_to(np.flatnonzero(inside)[:, None], columns.shape)
     ndofs = len(mesh.nodes) if degree == 1 else len(space.points)
-    return csr_matrix((weights.ravel(), (rows.ravel(), columns.ravel())), shape=(len(points), ndofs))
+    return csr_matrix((weights.ravel(), (rows.ravel(), columns.ravel())), shape=(len(owners), ndofs))
+
+
+def velocity_pressure_interpolators(source, target):
+    """Reuse native P2 point locations for the P1 vertex subset."""
+    sampler = TriangleSampler(source.mesh.nodes, source.mesh.triangles)
+    owners, bary = sampler.locate(target.points)
+    n_vertices = len(target.mesh.nodes)
+    return (_interpolation_matrix(source, owners, bary, 2),
+            _interpolation_matrix(source, owners[:n_vertices], bary[:n_vertices], 1))
 
 
 def obstacle_mask(space):
