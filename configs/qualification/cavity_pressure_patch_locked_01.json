@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "status": "frozen_pending_locked_evaluation_decision",
+  "scope": "C + supervised reconstruction conditioned on each current coarse FEM state",
+  "development": {
+    "revision": "112c55a5da9980d3dae60746b4b259019b84be92",
+    "source_sha256": "42c2a5735832b2e017c9d9d12f053840b8f0f4fe4e4fec3a89427834e3685397",
+    "manifest_sha256": "58dabcee387c3ab20fe3517317d10b19aa20c072f7f606d867ffe5c8785cb18e",
+    "config_sha256": "ebcd45e45d9c6f1d38fa00171fd26d2aee06712b7b824822ee4fc117d474dc99",
+    "dataset_sha256": "e26e1b26e0ba8198ca2ba4e11c856cc1379d4102a081f4079f14d429697c9b0d",
+    "artifact_directory": "cavity_pressure_increment_20261128.XgkMTE/patch_development_final"
+  },
+  "archived_velocity_temperature_manifest_sha256": "963f9b94f0eb715d1b3f3148f3e206d3f575b1022c2d41696a866b01bc9ff412",
+  "candidate": "pressure_patch",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "checkpoints": [
+    {
+      "seed": 0,
+      "selected_epoch": 40,
+      "pressure_checkpoint": "pressure_patch_0.pt",
+      "pressure_sha256": "9cd5a14e54b8463e4fb8896439228c0c9a1f23fdf3a94de5ef35f113186af539",
+      "frozen_velocity_temperature_sha256": "aff05f85a82367085f1bee5b5a013d5beb214aa737662ba9002f15ff081e649d"
+    },
+    {
+      "seed": 1,
+      "selected_epoch": 40,
+      "pressure_checkpoint": "pressure_patch_1.pt",
+      "pressure_sha256": "6bef164fd536bb152bbaef480b9bb10de301cdb49e6677a96f4df046fd949743",
+      "frozen_velocity_temperature_sha256": "85fd6a203e1b4f5e681acd04c44d118418fbd5cdda61bbc87a1d463a7f0b8c11"
+    },
+    {
+      "seed": 2,
+      "selected_epoch": 40,
+      "pressure_checkpoint": "pressure_patch_2.pt",
+      "pressure_sha256": "52ff0a0830160ef8884069168862157ab8543abf5864f876db4df8338a4dabd0",
+      "frozen_velocity_temperature_sha256": "c64aeace26223b3b9888f6727a59473eb4d2a43101586a6e401a95f3d72f6520"
+    }
+  ],
+  "cases": [
+    {
+      "rayleigh": 670,
+      "prandtl": 0.68,
+      "coarse": 4,
+      "fine": 8,
+      "physical_identity": "4293a30d75ee7166146d4eb230af59e98db22a23078ad5e02e9ac58d77ee8675"
+    },
+    {
+      "rayleigh": 795,
+      "prandtl": 0.74,
+      "coarse": 4,
+      "fine": 8,
+      "physical_identity": "6f076101989d64794866084436ef9bf24c1bb4a2aa890321cc4896c1e4b5760d"
+    },
+    {
+      "rayleigh": 1015,
+      "prandtl": 0.7,
+      "coarse": 4,
+      "fine": 8,
+      "physical_identity": "1858acfd33564d2227f7902054a00b07fafb21b4d4f9a5664121bd68a778230a"
+    },
+    {
+      "rayleigh": 1230,
+      "prandtl": 0.72,
+      "coarse": 4,
+      "fine": 8,
+      "physical_identity": "af7701afe81c50269ff5abf15a85c43ffb09ae53526cce471d3a4bf68b466d4e"
+    },
+    {
+      "rayleigh": 690,
+      "prandtl": 0.75,
+      "coarse": 8,
+      "fine": 16,
+      "physical_identity": "bb267ad6428e9961b6e7245f16407a227ba769230ee6ad88bfcf0800593e08a4"
+    },
+    {
+      "rayleigh": 875,
+      "prandtl": 0.71,
+      "coarse": 8,
+      "fine": 16,
+      "physical_identity": "0de064991dbf8607c0a3f4475bc49cde6db33471c64008f6ea40e59c62695233"
+    },
+    {
+      "rayleigh": 1035,
+      "prandtl": 0.67,
+      "coarse": 8,
+      "fine": 16,
+      "physical_identity": "354dab44088723f81ef31523c2b2755aafca7742c7a80996fa1730e34869c1b7"
+    },
+    {
+      "rayleigh": 1240,
+      "prandtl": 0.73,
+      "coarse": 8,
+      "fine": 16,
+      "physical_identity": "816e1317c64d820745831fca2cec05be04520ca1603e1e9ff8276ad75484cb6c"
+    }
+  ],
+  "dt": 0.025,
+  "steps": 6,
+  "time_policy": "score all six solved times in physical order; pressure begins on the first solved step",
+  "comparator": "native coarse FEM interpolation with the identical no-slip weak-divergence projection",
+  "reference": "separately evolved fine Taylor-Hood velocity/pressure and P1 temperature FEM",
+  "criteria": {
+    "max_divergence": 0.001,
+    "max_boundary": 1e-12,
+    "min_improvement": 0.05
+  },
+  "gate": "complete finite rows and every seed/physical-identity/mesh-pair cell passes; time-mean absolute FE L2 errors for each field at most 0.95 times matched interpolation, plus maximum boundary and divergence limits",
+  "diagnostics": [
+    "mass-weighted pressure mean",
+    "hot-wall Nusselt error",
+    "heat balance and free heat residual",
+    "timing and peak RSS"
+  ],
+  "evaluation_policy": "One evaluation with these checkpoints and identities after the project locked-evaluation decision. Preserve all rows and archive their checksums."
+}
