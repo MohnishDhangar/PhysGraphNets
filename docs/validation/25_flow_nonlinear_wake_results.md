@@ -19,6 +19,13 @@ separate evidence.
 [Formulation audit](24_flow_formulation_consistency.md) ·
 [FEATFLOW DFG 2D-3](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark3_re100.html)
 
+The prior same-history probe found a local consistency defect from
+extrapolated convection. This experiment tests whether correcting that
+defect also reduces accumulated from-rest wake error at lower cost
+than converged Newton. The single-step, autonomous-segment and
+from-rest comparisons address those questions in sequence.
+[Prior phase audit](24_flow_pressure_lift_phase_audit.md)
+
 On free velocity rows and all pressure rows, the implicit residual is
 
 $$
@@ -59,12 +66,11 @@ restart and every 16 steps, and there is one refresh/retry on linear
 failure. The current operator, current residual and accepted or
 rejected attempts are recorded.
 
-The experiment tests a local consistency defect relative to fully
-implicit BDF2 together with its accumulated phase impact. Semi-implicit
-BDF2 is a legitimate scheme under its assumptions. Results for
-Picard–Newton on stationary systems inform the control design.
-PETSc documents adaptive inner tolerances as a separate possible
-optimization. [García-Archilla and Novo](https://arxiv.org/abs/2112.12446) ·
+García-Archilla and Novo analyze a semi-implicit BDF2 scheme with
+inf-sup stable elements and grad-div stabilization. Pollock and
+colleagues study Picard–Newton for stationary equations. PETSc documents
+adaptive inner tolerances as a separate possible optimization.
+[García-Archilla and Novo](https://arxiv.org/abs/2112.12446) ·
 [Pollock et al.](https://arxiv.org/abs/2402.12304) ·
 [PETSc inner tolerances](https://petsc.org/release/manualpages/SNES/SNESKSPSetUseEW/)
 
@@ -231,6 +237,15 @@ timing and validate mesh and timestep scope before promoting N1 beyond
 this bounded request. A timing replication on the existing case is the
 next bounded experiment. Graph training remained paused.
 
+For future learned approaches, use the qualified N1 request as the
+measured numerical comparator on this mesh and timestep. A direct model
+would need to enforce trace and weak continuity on the velocity fed
+into its next step, with pressure and lift assessed independently.
+A coarse closure would need to demonstrate viable wake history from
+its own rollout. Training with solver feedback motivates evaluating
+such self-generated states. [Prior closure audit](flow_m1_closure_failure_audit.md) ·
+[Solver-in-the-Loop](https://proceedings.neurips.cc/paper/2020/hash/43e4e6a6f341e00671e123714de019a8-Abstract.html)
+
 ## 8. Tests, plots and provenance
 
 The focused flow suite exited 0 with 38 passing tests. The first full
@@ -255,8 +270,22 @@ timestep index. Figure generation used the saved trajectories.
 [Figure manifest](../../outputs/nonlinear_wake_closeout.5wQ91C/plots_manifest.json) ·
 [Cylinder pressure](../../outputs/nonlinear_wake_closeout.5wQ91C/from_rest_plots/cylinder_pressure.png) ·
 [From-rest lift](../../outputs/nonlinear_wake_closeout.5wQ91C/from_rest_plots/lift_history.png) ·
+[Pressure lift](../../outputs/nonlinear_wake_closeout.5wQ91C/from_rest_plots/pressure_lift_history.png) ·
+[Viscous lift](../../outputs/nonlinear_wake_closeout.5wQ91C/from_rest_plots/viscous_lift_history.png) ·
+[Transverse pressure mode](../../outputs/nonlinear_wake_closeout.5wQ91C/from_rest_plots/transverse_mode_history.png) ·
+[Lift amplitude](../../outputs/nonlinear_wake_closeout.5wQ91C/from_rest_plots/amplitude_errors.png) ·
 [4 s segment phase](../../outputs/nonlinear_wake_closeout.5wQ91C/segment_800_plots/phase_offsets.png) ·
 [5 s segment phase](../../outputs/nonlinear_wake_closeout.5wQ91C/segment_1000_plots/phase_offsets.png)
+
+A fresh preflight-only replay exited 0 at `f57888e`, reproducing four
+archive-seeded probes and seven force checks. In a separate offline
+check, the original locked screen recomputed the startup and wake
+scores from the saved P2/P1 fields and fresh force and flux evaluations.
+All four windows passed, with aggregate scores and maxima within
+`3.74e-17` of the recorded values. The saved pressure timestamps
+matched the physical step times for all 1,232 steps of each arm.
+[Preflight manifest](../../outputs/nonlinear_wake_preflight.qlwyDL/science/manifest.json) ·
+[Locked rescore manifest](../../outputs/nonlinear_wake_preflight.qlwyDL/locked_rescore_manifest.json)
 
 ### Reproduction
 
