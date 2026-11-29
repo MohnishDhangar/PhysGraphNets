@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def save_wake_plots(output, runs, phase, angular):
+def save_wake_plots(output, runs, phase, angular, *, include_total_and_viscous=False):
     import matplotlib.pyplot as plt
 
     styles = {
@@ -10,9 +10,14 @@ def save_wake_plots(output, runs, phase, angular):
         "split_2p5ms": ("Split Oseen 2.5 ms", "#237bb4"), "coupled_natural": ("Coupled Oseen, natural outlet", "#168153"),
         "coupled_zero": ("Coupled Oseen, zero outlet pressure", "#7949a0")
     }
+    styles.update(O0=("O0 coupled Oseen","#d45b27"),P1=("P1 single Picard","#237bb4"),
+                  N1=("N1 single Newton","#168153"),Nstar=("Converged Newton","#7949a0"))
     saved = []
-    for quantity,label in (("pressure_lift","Pressure lift coefficient"),
-                            ("transverse_mode","Transverse pressure mode (m²/s²)")):
+    quantities = [("pressure_lift","Pressure lift coefficient"),
+                  ("transverse_mode","Transverse pressure mode (m²/s²)")]
+    if include_total_and_viscous:
+        quantities.extend([("lift","Lift coefficient"),("viscous_lift","Viscous lift coefficient")])
+    for quantity,label in quantities:
         fig,ax = plt.subplots(figsize=(8,3.6),layout="constrained")
         for mode,rows in runs.items():
             label_mode,color = styles[mode]
