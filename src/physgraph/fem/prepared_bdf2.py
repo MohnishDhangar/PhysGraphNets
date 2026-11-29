@@ -80,13 +80,17 @@ class PreparedBDF2:
     coefficient and viscosity. Only the zero-traction cylinder is supported.
     """
 
-    def __init__(self, mesh, case, dt):
+    def __init__(self, mesh, case, dt, *, lagged_factor_steps=None):
         from dolfinx import fem
         from dolfinx.fem import petsc
         from mpi4py import MPI
         from petsc4py import PETSc
         import ufl
 
+        if lagged_factor_steps is not None and (type(lagged_factor_steps) is not int or lagged_factor_steps<1):
+            raise ValueError("lagged factor cadence must be a positive step count")
+        self.lagged_factor_steps = lagged_factor_steps
+        self.factor = None
         # Reuse tag mapping, field history layout and diagnostic coefficients.
         start = perf_counter()
         layout = SplitFlow(mesh, dt=dt, viscosity=case.viscosity, boundary_velocity=case.boundary_velocity,
@@ -117,12 +121,17 @@ class PreparedBDF2:
         self.ksp = PETSc.KSP().create(domain.comm)
         self.ksp.setType('fgmres')
         self.ksp.setTolerances(rtol=1e-9, atol=5e-14, max_it=200)
-        self.ksp.getPC().setType('python')
+        pc = self.ksp.getPC()
+        pc.setType('python' if lagged_factor_steps is None else 'lu')
+        if lagged_factor_steps is not None:
+            pc.setFactorSolverType('mumps')
+            self.ksp.setPCSide(PETSc.PC.Side.RIGHT)
+            self.ksp.setNormType(PETSc.KSP.NormType.UNPRECONDITIONED)
         self.phase = None
         self.data_setup_s = perf_counter()-start
         tick = perf_counter()
         self.preconditioners = []
-        for alpha in (1., 1.5):
+        for alpha in ((1., 1.5) if lagged_factor_steps is None else ()):
             approximate = layout.form((alpha/dt*ufl.inner(u, v)
                        +case.viscosity*ufl.inner(ufl.grad(u), ufl.grad(v))-p*ufl.div(v)-q*ufl.div(u))*dx)
             matrix = petsc.assemble_matrix(approximate, bcs=[self.bc])
@@ -157,11 +166,14 @@ class PreparedBDF2:
         phase = int(not startup)
         rebuild = self.phase != phase
         if rebuild:
-            self.ksp.getPC().setPythonContext(self.preconditioners[phase])
+            if self.lagged_factor_steps is None:
+                self.ksp.getPC().setPythonContext(self.preconditioners[phase])
             self.phase = phase
         records = []
         first_norm = None
-        for _ in range(15):
+        if self.lagged_factor_steps is not None:
+            rebuild = rebuild or self.step_number%self.lagged_factor_steps==0
+        for iteration in range(15):
             tick = perf_counter()
             self.residual.set(0.)
             self.residual_assembly(self.residual, self.residual_form)
@@ -176,8 +188,16 @@ class PreparedBDF2:
             self.jacobian.zeroEntries()
             self.jacobian_assembly(self.jacobian, self.jacobian_form, bcs=[self.bc])
             self.jacobian.assemble()
-            self.ksp.setOperators(self.jacobian)
             assembled = perf_counter()
+            if self.lagged_factor_steps is None:
+                self.ksp.setOperators(self.jacobian)
+                prepared = assembled
+            else:
+                if self.factor is None or (rebuild and iteration==0):
+                    self.factor = self.jacobian.copy()
+                self.ksp.setOperators(self.jacobian,self.factor)
+                self.ksp.setUp()
+                prepared = perf_counter()
             self.ksp.solve(self.residual, self.newton)
             solved = perf_counter()
             self.jacobian.mult(self.newton, self.check)
@@ -188,7 +208,7 @@ class PreparedBDF2:
                 raise RuntimeError(f'Newton linear solve failed: reason {reason}, residual {residual}, RHS {norm}')
             vec[:] -= self.newton.array
             vec[self.fixed] = layout.velocity_bc.x.array[self.native_fixed]
-            records.append(dict(assembly_s=assembled-tick, solve_s=solved-assembled,
+            records.append(dict(assembly_s=assembled-tick, pc_setup_s=prepared-assembled, solve_s=solved-prepared,
                                 residual_s=perf_counter()-solved, rhs_norm=norm,
                                 residual=residual, reason=reason, iterations=self.ksp.getIterationNumber()))
         else:

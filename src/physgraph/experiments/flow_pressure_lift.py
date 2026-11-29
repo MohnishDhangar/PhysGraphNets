@@ -92,8 +92,9 @@ def _solver_for(reference,mode,dt):
     if mode in ("coupled_zero","coupled_natural"):
         return PreparedCoupledOseen(reference.mesh,reference.case,dt,
                     pressure_space="natural" if mode=="coupled_natural" else "zero_outlet")
-    if mode=="newton":
-        return PreparedBDF2(reference.mesh,reference.case,dt)
+    if mode in ("newton","newton_lagged"):
+        cadence = round(.08/dt) if mode=="newton_lagged" else None
+        return PreparedBDF2(reference.mesh,reference.case,dt,lagged_factor_steps=cadence)
     raise ValueError("unknown pressure-lift solver mode")
 
 
@@ -104,7 +105,7 @@ def _seed(reference,solver,mode,start):
     if solver.dt != reference.dt:
         raise ValueError("restart needs archive velocity at the solver's exact predecessor time")
     raw = reference.p[start]
-    if mode=="newton":
+    if mode in ("newton","newton_lagged"):
         solver.load_history(start,reference.u[start],reference.u[start-1],raw)
         pressure = raw
         policy = "natural"
@@ -158,7 +159,7 @@ def trajectory(reference,mode,dt,start,ids,locked,protocol,path,*,dense):
             older = layout.older.x.array.reshape(-1,2)[layout.velocity_to_canonical]
             stage["offline_discrete_residual_diagnostic_s"] += perf_counter()-measured
         measured = perf_counter()
-        row = (solver.step() if mode=="newton" else
+        row = (solver.step() if mode in ("newton","newton_lagged") else
                solver.step(refresh_preconditioner=mode=="split_refresh" or (k-1)%refresh==0 or k==start*ratio+1))
         stage["advance_s"] += perf_counter()-measured
         a,b = _step_times(row)
@@ -172,7 +173,7 @@ def trajectory(reference,mode,dt,start,ids,locked,protocol,path,*,dense):
         u,p = solver.fields()
         if k in selected:
             measured = perf_counter()
-            _,reaction = observer.weak_reaction(u,p,prev,older,dt,startup=k==1,oseen=mode!="newton")
+            _,reaction = observer.weak_reaction(u,p,prev,older,dt,startup=k==1,oseen=mode not in ("newton","newton_lagged"))
             raw_audit.append(dict(time=k*dt,outlet=observer.outlet_residual(u,p),**reaction))
             stage["offline_discrete_residual_diagnostic_s"] += perf_counter()-measured
         if k not in table:
@@ -247,7 +248,7 @@ def _plot(output,reference,runs,cfg,phase):
     return save_wake_plots(output,wake,phase,dict(times=times,theta=reference.lift.theta,sampled=traces))
 
 
-def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=None):
+def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=None,autonomous_dir=None):
     begun = perf_counter()
     config_path,archive,previous_path,output = map(Path,(config_path,archive,previous_path,output))
     digest = file_sha256(config_path)
@@ -289,6 +290,13 @@ def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=N
         reference = Reference(archive,cfg,protocol)
         metrics["mesh"] = dict(sha256=mesh_fingerprint(reference.mesh),quality=mesh_quality(reference.mesh),
                                velocity_dofs=2*len(reference.space.points),pressure_dofs=len(reference.mesh.nodes))
+        if autonomous_dir is None:
+            ref_path = output/"reference_wake_trace.npz"
+            items = [reference.rows[i] for i in reference.wake_ids]
+            _save(ref_path, **{k:np.asarray([r[k] for r in items]) for k in items[0]},
+                  theta=reference.lift.theta,cylinder_pressure=np.asarray(
+                      [reference.traces[i] for i in reference.wake_ids]))
+            metrics["reference_wake_trace"] = dict(path=ref_path.name,sha256=file_sha256(ref_path))
         sample = round(protocol["sample_dt"]/reference.dt)
         fixed = list(range(sample,reference.short_steps+1,sample))
         locked = fixed+[reference.restarts[-1]+i for i in fixed]
@@ -325,7 +333,7 @@ def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=N
             complete = {k:v for k,v in metrics["runs"].items() if v["status"]=="completed"}
             metrics["plots"] = _plot(output,reference,complete,cfg,{k:v["phase"] for k,v in complete.items()})
             metrics["status"] = "diagnostics_complete" if not metrics["failures"] else "diagnostics_incomplete"
-        else:
+        elif autonomous_dir is None:
             prior = Path(diagnostics_dir)
             previous = json.loads((prior/"manifest.json").read_text())
             if previous["config"]["config_sha256"]!=digest or previous["metrics"]["status"]!="diagnostics_complete":
@@ -339,14 +347,61 @@ def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=N
             if row["status"]=="completed":
                 row["phase"] = _phase(reference,row["rows"][-len(reference.wake_ids):],reference.wake_ids)
                 metrics["from_rest_accuracy_passed"] = all(s["accuracy_passed"] for s in row["scores"])
+                record()
+                local = previous["metrics"]["oracle_restarts"]
+                zero = [r for r in local if r["mode"]=="coupled_zero"]
+                split = [r for r in local if r["mode"]=="split_lagged"]
+                worst_lift = lambda cases:max(r["scores"][0]["observables"]["lift"]
+                                             for r in cases if r["seed_time"]>0)
+                attribution_allowed = (metrics["from_rest_accuracy_passed"]
+                    and len(zero)==len(reference.restarts)
+                    and all(r["status"]=="completed" and r["scores"][0]["accuracy_passed"] for r in zero)
+                    and worst_lift(zero)<worst_lift(split))
+                metrics["attribution_control_launched"] = bool(attribution_allowed)
+                if attribution_allowed:
+                    held = attempt("coupled_zero",reference.dt,0,dense_ids,locked,"coupled_zero",True)
+                    if held["status"]=="completed":
+                        held["phase"] = _phase(reference,held["rows"][-len(reference.wake_ids):],reference.wake_ids)
+                    metrics["runs"]["coupled_zero"] = held
+                    record()
                 original = previous["metrics"]["runs"]
-                runs = dict(original,coupled_natural=row)
+                runs = dict(original,**{name:r for name,r in metrics["runs"].items()
+                                                   if r["status"]=="completed"})
                 for name,item in original.items():
                     source = _verified(prior/item["archive"],item["sha256"])
                     # Plot from pinned previous archives in place.
                     runs[name] = dict(item,archive=str(source.resolve()))
                 metrics["plots"] = _plot(output,reference,runs,cfg,{k:v["phase"] for k,v in runs.items()})
             metrics["status"] = "autonomous_complete" if row["status"]=="completed" else "autonomous_failed"
+        else:
+            if diagnostics_dir is None:
+                raise ValueError("paired control requires both earlier experiment manifests")
+            autonomous_path = Path(autonomous_dir)/"manifest.json"
+            autonomous = json.loads(autonomous_path.read_text())
+            if (autonomous["config"]["config_sha256"]!=digest
+                    or autonomous["metrics"]["status"]!="autonomous_complete"
+                    or not autonomous["metrics"]["from_rest_accuracy_passed"]):
+                raise ValueError("paired control requires a passing autonomous natural candidate")
+            settings["autonomous_manifest_sha256"] = file_sha256(autonomous_path)
+            for start in (0,reference.restarts[-1]):
+                ids = list(range(start+1,start+reference.short_steps+1))
+                row = attempt("newton_lagged",reference.dt,start,ids,[start+i for i in fixed],
+                              f"paired_preflight_{start:04d}",False)
+                metrics.setdefault("paired_preflight",[]).append(row)
+                record()
+            if not all(r["status"]=="completed" and r["scores"][0]["accuracy_passed"]
+                       for r in metrics["paired_preflight"]):
+                metrics["status"] = "paired_preflight_failed"
+                return record()
+            row = attempt("newton_lagged",reference.dt,0,dense_ids,locked,"newton_lagged",True)
+            metrics["runs"]["newton_lagged"] = row
+            if row["status"]=="completed":
+                metrics["control_accuracy_passed"] = all(s["accuracy_passed"] for s in row["scores"])
+                if metrics["control_accuracy_passed"]:
+                    current = autonomous["metrics"]["runs"]["coupled_natural"]
+                    metrics["paired_candidate_time_s"] = current["complete_request_s"]
+                    metrics["paired_wall_ratio"] = row["complete_request_s"]/current["complete_request_s"]
+            metrics["status"] = "paired_complete" if row["status"]=="completed" else "paired_failed"
         return record()
     except Exception as exc:
         metrics.update(status="failed",reason=f"{type(exc).__name__}: {exc}")

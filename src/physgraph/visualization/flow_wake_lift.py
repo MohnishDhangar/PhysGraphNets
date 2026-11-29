@@ -7,7 +7,8 @@ def save_wake_plots(output, runs, phase, angular):
 
     styles = {
         "reference": ("Archived BDF2", "black"), "split_5ms": ("Split Oseen 5 ms", "#d45b27"),
-        "split_2p5ms": ("Split Oseen 2.5 ms", "#237bb4"), "coupled_natural": ("Coupled Oseen", "#168153")
+        "split_2p5ms": ("Split Oseen 2.5 ms", "#237bb4"), "coupled_natural": ("Coupled Oseen, natural outlet", "#168153"),
+        "coupled_zero": ("Coupled Oseen, zero outlet pressure", "#7949a0")
     }
     saved = []
     for quantity,label in (("pressure_lift","Pressure lift coefficient"),

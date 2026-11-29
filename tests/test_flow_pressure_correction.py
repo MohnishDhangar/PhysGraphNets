@@ -30,3 +30,19 @@ def test_zero_pressure_space_keeps_exact_outlet_values():
     solver.step()
     assert np.array_equal(solver.layout.pressure.x.array[solver.layout.outlet_dofs],
                           np.zeros(len(solver.layout.outlet_dofs)))
+
+
+def test_lagged_newton_keeps_the_nonlinear_solution():
+    pytest.importorskip("dolfinx")
+    from physgraph.fem.prepared_bdf2 import PreparedBDF2
+
+    case=CylinderFlowCase()
+    mesh=cylinder_flow_mesh(case,2)
+    plain=PreparedBDF2(mesh,case,.01)
+    lagged=PreparedBDF2(mesh,case,.01,lagged_factor_steps=8)
+    for _ in range(4):
+        a,b=plain.step(),lagged.step()
+        assert a["time"]==b["time"]
+        assert b["newton_residual"]<1e-10
+        for u,v in zip(plain.fields(),lagged.fields(),strict=True):
+            np.testing.assert_allclose(u,v,atol=1e-8,rtol=0.)
