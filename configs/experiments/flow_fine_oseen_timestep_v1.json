@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "purpose": "same-mesh autonomous fine Oseen timestep refinement through 6.16 s",
+  "screen_sha256": "ef849b7273843c287fd5f84a06f26b6017e42bead2707e000952bee271b43725",
+  "reference_sha256": "88a3d027a3c23484fccdb70e6e2b165c6a5f3f648e904a6479b666566bd0d071",
+  "baseline_mode": "fine_native_dt5ms",
+  "baseline_artifacts": {
+    "manifest.json": "922b5c24f0f5ff9d6c4d23b228c6fc7f65b6c132729d3930d801c7784283f022",
+    "fine_native_dt5ms_contiguous.npz": "6f418f6832ab9be4a7ee2d272a00200cba766cd61aeb37290c941a684cfa1780",
+    "fine_native_dt5ms_native_history.npz": "470f0cfb7dff6b82758cd698617cd09bbeab17362798e48bc95e185db4a5e677"
+  },
+  "fine_level": 8,
+  "baseline_dt": 0.005,
+  "candidate_dt": 0.0025,
+  "final_time": 6.16,
+  "wake_snapshot_time": 6.0,
+  "repeat_wake": true
+}
