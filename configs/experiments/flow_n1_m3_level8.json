@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "level": 8,
+  "archive_sha256": "88a3d027a3c23484fccdb70e6e2b165c6a5f3f648e904a6479b666566bd0d071",
+  "frozen_screen_sha256": "ef849b7273843c287fd5f84a06f26b6017e42bead2707e000952bee271b43725",
+  "frozen_solver_protocol_sha256": "458609b9ca60f3e039b424fe6d39ee510b59bf727fee18a59b1b445eb01d35d0",
+  "pair_order": [["Nstar", "N1"], ["N1", "Nstar"], ["Nstar", "N1"]],
+  "aggregate_s": 1800,
+  "request_s": {"N1": 300, "Nstar": 420},
+  "cache_policy": "shared pre-warmed DOLFINx JIT disk cache",
+  "timing_spread_limit": 0.15,
+  "smoke_steps": 32
+}
