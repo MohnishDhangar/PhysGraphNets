@@ -3,6 +3,8 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 import resource
+from shutil import copyfile
+import subprocess
 from statistics import mean, median
 from time import perf_counter
 
@@ -310,7 +312,43 @@ def _advance(metrics,config,protocol):
     return results
 
 
-def run_nonlinear_wake(config_path,archive,prior_path,output,*,preflight_only=False):
+def _continue_metrics(path,output,meta,initial,root):
+    previous = json.loads(path.read_text())
+    if (previous["config"]["config_sha256"]!=meta["config_sha256"]
+            or previous["config"]["runtime"]!=meta["runtime"]
+            or previous["metrics"].get("preflight",{}).get("passed") is not True
+            or previous["git_dirty"] is not False
+            or previous["metrics"]["status"] not in ("running","paused_after_request_budget")):
+        raise ValueError("continuation requires committed, compatible partial evidence")
+    allowed = {"src/physgraph/experiments/flow_nonlinear_wake.py","scripts/run_flow_nonlinear_wake.py"}
+    diff = subprocess.run(["git","diff","--name-only",previous["code_revision"],initial["code_revision"]],
+                          check=True,cwd=root,capture_output=True,text=True).stdout.splitlines()
+    if not set(diff)<=allowed:
+        raise ValueError("scientific implementation changed since the saved experiment")
+    complete = previous["metrics"]
+    inherited = [r for rows in complete["profiles"].values() for r in rows]
+    inherited.extend(r for rows in complete["segments"].values() for r in rows.values())
+    inherited.extend(complete["from_rest"].values())
+    origin = {k:previous[k] for k in ("code_revision","source_sha256")}
+    for row in inherited:
+        row.setdefault("execution_source",origin)
+        for name in ("archive","checkpoint"):
+            filename = Path(row[name])
+            if filename.name!=str(filename):
+                raise ValueError("invalid continuation artifact path")
+            field_hash = row["sha256" if name=="archive" else "checkpoint_sha256"]
+            copyfile(_verified(path.parent/filename,field_hash),output/filename)
+    meta["continuation"] = {"path":str(path.resolve()),"sha256":file_sha256(path),**origin}
+    complete.update(status="running",plots=[])
+    return complete
+
+
+def run_nonlinear_wake(config_path,archive,prior_path,output,*,preflight_only=False,
+                       continue_from=None,max_requests=None):
+    if max_requests is not None and max_requests<1:
+        raise ValueError("request budget must be positive")
+    if preflight_only and continue_from is not None:
+        raise ValueError("preflight replay does not import earlier attempts")
     begin = perf_counter()
     digest = file_sha256(config_path)
     if config_path.with_suffix(".sha256").read_text().split()!=[digest,config_path.name]:
@@ -328,12 +366,22 @@ def run_nonlinear_wake(config_path,archive,prior_path,output,*,preflight_only=Fa
                 prior_probe_path=str(prior_path.resolve()))
     metrics = dict(status="running",profiles={},segments={},from_rest={},plots=[])
     manifest_path = output/"manifest.json"
+    request_count = 0
+    execution_source = {k:initial[k] for k in ("code_revision","source_sha256")}
 
     def record():
-        result = write_manifest(manifest_path,meta,metrics,perf_counter()-begin)
+        temporary = manifest_path.with_suffix(".tmp")
+        result = write_manifest(temporary,meta,metrics,perf_counter()-begin)
         if result["source_sha256"]!=initial["source_sha256"]:
             raise RuntimeError("source changed during the experiment")
+        temporary.replace(manifest_path)
         return result
+
+    def budget_used():
+        if max_requests is None or request_count<max_requests:
+            return False
+        metrics["status"] = "paused_after_request_budget"
+        return True
 
     try:
         if (cfg["schema"],cfg["fine_level"],cfg["dt"],cfg["final_time"])!=(1,8,.005,6.16):
@@ -351,7 +399,10 @@ def run_nonlinear_wake(config_path,archive,prior_path,output,*,preflight_only=Fa
         meta["case_parameters"] = asdict(reference.case)
         meta["mesh"] = dict(sha256=mesh_fingerprint(reference.mesh),quality=mesh_quality(reference.mesh),
                             velocity_dofs=2*len(reference.space.points),pressure_dofs=len(reference.mesh.nodes))
-        metrics["preflight"] = _preflight(reference,archive,cfg,prior,protocol)
+        if continue_from is None:
+            metrics["preflight"] = _preflight(reference,archive,cfg,prior,protocol)
+        else:
+            metrics = _continue_metrics(continue_from,output,meta,initial,root)
         if not metrics["preflight"]["passed"] or preflight_only:
             metrics["status"] = "preflight_complete" if metrics["preflight"]["passed"] else "preflight_failed"
             return record()
@@ -364,29 +415,42 @@ def run_nonlinear_wake(config_path,archive,prior_path,output,*,preflight_only=Fa
         wake_start = round(protocol["horizons"][-1][0]/dt)
         locked = fixed+[wake_start+i for i in fixed]
         cold_ids = fixed+reference.wake_ids
-        metrics["profiles"] = {arm:[] for arm in ARMS}
+        for arm in ARMS:
+            metrics["profiles"].setdefault(arm,[])
         start = round(cfg["profile_start"]/dt)
         for repeat in range(cfg["profile_repeats"]):
             for arm in (ARMS if repeat%2==0 else ARMS[::-1]):
+                if len(metrics["profiles"][arm])>repeat:
+                    continue
+                if budget_used():
+                    return record()
                 ids = list(range(start+1,start+cfg["profile_steps"]+1))
                 row = _request(reference,arm,start,ids[-1],ids,[],protocol,
                                output/f"profile_{repeat}_{arm}.npz",max_seconds=cfg["segment_request_budget_s"])
                 if row["status"]=="completed":
                     row["projection"] = _cost_projection(row,final,len(cold_ids))
+                row["execution_source"] = execution_source
                 metrics["profiles"][arm].append(row)
+                request_count += 1
                 print(f"profile {repeat} {arm} {row['status']} {row['request_s']:.2f}s",flush=True)
                 record()
 
         for begin_time in cfg["segment_starts"]:
             start = round(begin_time/dt)
             ids = list(range(start+1,final+1))
-            segment = metrics["segments"][str(begin_time)] = {}
+            segment = metrics["segments"].setdefault(str(begin_time),{})
             for arm in ("O0","P1","N1"):
+                if arm in segment:
+                    continue
+                if budget_used():
+                    return record()
                 row = _request(reference,arm,start,final,ids,[],protocol,output/f"segment_{start}_{arm}.npz",
                                max_seconds=cfg["segment_request_budget_s"])
                 row["first_sustained_exceedance_at_s"] = _sustained_errors(
                     row["rows"],row["errors"],protocol,cfg["sustained_samples"])
+                row["execution_source"] = execution_source
                 segment[arm] = row
+                request_count += 1
                 print(f"segment {begin_time} {arm} {row['status']} {row['request_s']:.2f}s",flush=True)
                 record()
             metrics["plots"] += _plot_runs(output,reference,cfg,segment,f"segment_{start}_plots")
@@ -400,12 +464,19 @@ def run_nonlinear_wake(config_path,archive,prior_path,output,*,preflight_only=Fa
         metrics["selected_arm"] = selected
         record()
         for arm,budget in ((selected,cfg["from_rest_request_budget_s"]),("Nstar",cfg["matched_request_budget_s"])):
-            row = _request(reference,arm,0,final,cold_ids,locked,protocol,output/f"cold_{arm}.npz",
-                           max_seconds=budget)
-            metrics["from_rest"][arm] = row
-            row["accuracy_passed"] = len(row["scores"])==2 and all(s["accuracy_passed"] for s in row["scores"])
-            print(f"from rest {arm} {row['status']} {row['request_s']:.2f}s accuracy={row['accuracy_passed']}",flush=True)
-            record()
+            if arm in metrics["from_rest"]:
+                row = metrics["from_rest"][arm]
+            else:
+                if budget_used():
+                    return record()
+                row = _request(reference,arm,0,final,cold_ids,locked,protocol,output/f"cold_{arm}.npz",
+                               max_seconds=budget)
+                metrics["from_rest"][arm] = row
+                row["execution_source"] = execution_source
+                request_count += 1
+                row["accuracy_passed"] = len(row["scores"])==2 and all(s["accuracy_passed"] for s in row["scores"])
+                print(f"from rest {arm} {row['status']} {row['request_s']:.2f}s accuracy={row['accuracy_passed']}",flush=True)
+                record()
             if not row["accuracy_passed"]:
                 break
         cold = metrics["from_rest"]
