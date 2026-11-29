@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "purpose": "native-history projected coarse replay and pressure-feature ablation",
+  "audit_config_sha256": "bf019cc16928ae96e90e046fe023655ae7af4137958faeb94e27edebbde73b35",
+  "minimum_headroom_s": 0.03,
+  "frames": 8,
+  "repeats": 4,
+  "max_evaluations": 24,
+  "weight_bound": 0.5,
+  "load_cap": 0.35
+}

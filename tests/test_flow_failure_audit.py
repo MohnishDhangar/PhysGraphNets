@@ -105,3 +105,42 @@ def test_timed_native_history_and_zero_closure_identity():
             recorded[-1].extend(solver.fields())
     for native,candidate in zip(*recorded,strict=True):
         np.testing.assert_array_equal(native,candidate)
+
+
+def test_fe_field_losses_match_scipy_and_directional_gradients():
+    torch = pytest.importorskip("torch")
+    from physgraph.fem.flow_transfer import field_mass
+    from physgraph.models.flow_pignn import FlowGraphBatch
+    from physgraph.training.flow_pignn import FlowLoss
+
+    mesh = sample()
+    loss = FlowLoss(FlowGraphBatch(mesh), True)
+    rng = np.random.default_rng(10)
+    u, p = rng.normal(size=(mesh.nu,2)), rng.normal(size=mesh.np)
+    du, dp = rng.normal(size=u.shape), rng.normal(size=p.shape)
+    tu, tp = torch.tensor(u,requires_grad=True), torch.tensor(p,requires_grad=True)
+    value = loss(tu,tp,torch.zeros_like(tu),torch.zeros_like(tp))
+    value[:2].sum().backward()
+    mass_u, mass_p = (field_mass(mesh.space,d) for d in (2,1))
+
+    def scipy_fields(velocity, pressure):
+        return np.array([np.sum(velocity*(mass_u @ velocity))/mesh.speed**2,
+                         pressure @ (mass_p @ pressure)/mesh.speed**4])/mesh.quality["area"]
+
+    np.testing.assert_allclose(value[:2].detach().numpy(), scipy_fields(u,p),rtol=1e-13)
+    eps = 1e-6
+    expected = (scipy_fields(u+eps*du,p+eps*dp)-scipy_fields(u-eps*du,p-eps*dp))/(2*eps)
+    np.testing.assert_allclose([np.sum(tu.grad.numpy()*du),tp.grad.numpy() @ dp],expected,
+                               rtol=1e-6,atol=1e-9)
+
+
+def test_pressure_sensor_uses_p1_gauge_invariant_edges():
+    space = sample().space
+    graph = MomentumFluxGraph(space)
+    u = np.column_stack((space.points[:,0],space.points[:,1]**2))
+    p = space.mesh.nodes[:,0]**2
+    a,b = (graph.basis(u,1.,pressure=value) for value in (p,p+2.))
+    np.testing.assert_allclose(a,b,atol=1e-13,rtol=0)
+    np.testing.assert_allclose(a.sum(axis=1),0.,atol=1e-13)
+    with pytest.raises(ValueError,match="P1"):
+        graph.basis(u,1.,pressure=np.zeros(len(space.points)))

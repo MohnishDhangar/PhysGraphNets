@@ -134,8 +134,13 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
                             _initial_pressure(solver, fine_seed))
     elif mode in ('coarse_graph','coarse_native'):
         solver = _solver(coarse_mesh, case, sample)
-        solver.load_history(coarse_seed['start']//stride, coarse_seed['previous'], coarse_seed['older'],
-                            _initial_pressure(solver, coarse_seed))
+        if 'pressure_datum' in coarse_seed:
+            time = coarse_seed['start']*dt
+            solver.load_timed_history(time, coarse_seed['previous'], max(0., time-sample), coarse_seed['older'],
+                coarse_seed['prior'] if time else None, pressure_datum=coarse_seed['pressure_datum'])
+        else:
+            solver.load_history(coarse_seed['start']//stride, coarse_seed['previous'], coarse_seed['older'],
+                                _initial_pressure(solver, coarse_seed))
         tick = perf_counter()
         if coarse_transfer is None:
             pu = field_interpolator(solver.space, space.points, 2)
