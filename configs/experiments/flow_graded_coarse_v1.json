@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "purpose": "fixed-budget DFG near-cylinder and wake grading with a paired timestep control",
+  "screen_sha256": "ef849b7273843c287fd5f84a06f26b6017e42bead2707e000952bee271b43725",
+  "fine_reference_sha256": "88a3d027a3c23484fccdb70e6e2b165c6a5f3f648e904a6479b666566bd0d071",
+  "grading": {
+    "ring_offsets": [0.0065, 0.015, 0.03],
+    "wake_x_offsets": [0.10, 0.70],
+    "wake_half_width": 0.104,
+    "wake_counts": [21, 9]
+  },
+  "cold_repeats": 4,
+  "max_autonomous_time": 6.16,
+  "wake_seed_time": 6.0,
+  "projection_metric_coarse": "positive diagonal of consistent P2 mass",
+  "projection_metric_fine": "consistent P2 mass"
+}
