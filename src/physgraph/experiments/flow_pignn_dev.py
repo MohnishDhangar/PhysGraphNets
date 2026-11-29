@@ -55,7 +55,7 @@ def _reference(path, digest, protocol, coarse):
     return mesh, seeds
 
 
-def _training_windows(path, info, protocol, frames):
+def _training_windows(path, info, protocol, frames, *, include_exact_startup=False):
     _verified(path, info["sha256"])
     case = _case(info["case"])
     mesh = _mesh(cylinder_flow_mesh(case, protocol["fine_level"]), case)
@@ -81,10 +81,17 @@ def _training_windows(path, info, protocol, frames):
     result = []
     for left, right in protocol["training_intervals"]:
         first = next(step for step in sorted(native) if left < step*dt <= right)
+        if include_exact_startup and left == 0:
+            if first != 1 or np.any(mesh.trace(0.)):
+                raise ValueError("archive does not support the exact cylinder zero initial state")
+            # The cylinder starts at rest. No solved P1 pressure exists at t=0.
+            first = 0
         steps = range(first, first+frames)
         if max(steps)*dt > right:
             raise ValueError("training budget crosses archived interval")
-        states = tuple(FlowState(k*dt, native[k][:, :2], native[k][:mesh.np, 2], "zero_outlet") for k in steps)
+        states = tuple(FlowState(k*dt, native[k][:, :2], native[k][:mesh.np, 2], "zero_outlet")
+                       if k else FlowState(0., np.zeros((mesh.nu, 2)), None, "zero_outlet")
+                       for k in steps)
         result.append(FlowTrajectory(mesh, states, info["sha256"]))
     return result
 

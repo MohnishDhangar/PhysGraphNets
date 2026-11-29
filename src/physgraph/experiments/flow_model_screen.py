@@ -111,7 +111,7 @@ def _initial_pressure(layout, seed):
 
 @torch.inference_mode()
 def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config, dest, checkpoint,
-             *, coarse_transfer=None, coarse_closure_factory=None):
+             *, coarse_transfer=None, coarse_closure_factory=None, coarse_output_projection=False):
     start = perf_counter()
     sample, dt = config['sample_dt'], config['reference_dt']
     stride = round(sample/dt)
@@ -151,8 +151,12 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
             raise ValueError('momentum closure requires the native coarse Oseen arm')
         closure = coarse_closure_factory(solver.space)
     projector = None
-    if mode == 'fine_oseen_projected':
+    project_setup = perf_counter()
+    if coarse_output_projection and mode != 'coarse_native':
+        raise ValueError('coarse output projection requires the native coarse arm')
+    if mode == 'fine_oseen_projected' or coarse_output_projection:
         projector = PrescribedTraceVelocityProjection(monitor.ops, np.concatenate(list(monitor.fixed.values())))
+    project_setup = perf_counter()-project_setup if projector is not None else 0.
     setup = perf_counter()-start
     times = fine_seed['times']
     velocity, pressure, diagnostics = [], [], []
@@ -204,7 +208,8 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
     return dict(mode=mode, status='completed', online_seconds=perf_counter()-start, setup_seconds=setup,
                 solve_checks_seconds=continued-setup, output_seconds=perf_counter()-start-continued,
                 stages=dict(monitor_setup_s=monitor_setup, transfer_setup_s=map_setup,
-                            other_setup_s=setup-monitor_setup-map_setup, advance_s=advance,
+                            other_setup_s=setup-monitor_setup-map_setup-project_setup,
+                            projection_setup_s=project_setup, advance_s=advance,
                             reconstruct_s=reconstruction, projection_s=projection, checks_s=checks,
                             closure_s=closure_s),
                 archive_bytes=dest.stat().st_size, diagnostics=diagnostics,
