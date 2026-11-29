@@ -151,3 +151,47 @@ def test_level16_requires_verified_advancement_manifest(tmp_path,monkeypatch):
     with pytest.raises(ValueError,match="advancement"):
         m3.run_controller(level=16,config=CONFIG/"flow_n1_m3_level16.json",archive=tmp_path/"unknown",
                           output=tmp_path/"out",level8=old)
+
+
+def test_plot_replay_resolves_relative_inputs_and_keeps_interrupted_output(tmp_path,monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    root=Path("relative")
+    folder=root/"attempt"
+    folder.mkdir(parents=True)
+    field=folder/"fields.npz"
+    field.write_bytes(b"fixture")
+    request=folder/"request.json"
+    request.write_text(json.dumps(dict(status="completed",archive=field.name,sha256=file_sha256(field))))
+    prefix=root/"pair_1_plots"
+    prefix.mkdir()
+    (prefix/"partial.log").write_text("previous attempt")
+    state=dict(attempts=[dict(kind="cold",pair=1,arm="N1",dir=folder.name,
+                              result_sha256=file_sha256(request))])
+    monkeypatch.setattr(m3,"reference_for",lambda *args:(None,None,{}))
+
+    def figures(out,reference,protocol,runs,name):
+        assert Path(runs["N1"]["archive"]).is_absolute()
+        (out/name).mkdir()
+        file=out/name/"lift.png"
+        file.write_bytes(b"figure")
+        return [f"{name}/{file.name}"]
+
+    monkeypatch.setattr(m3,"_plot_runs",figures)
+    m3._plot(state,root,None,{"pair_order":[["N1","Nstar"]]})
+    assert (prefix/"lift.png").read_bytes() == b"figure"
+    assert list(root.glob(".pair_1_plots.*/previous_attempt/partial.log"))
+    m3._plot(state,root,None,{"pair_order":[["N1","Nstar"]]})
+
+
+def test_live_worker_memory_limit_retains_measured_peak(tmp_path,monkeypatch):
+    fake=tmp_path/"worker.py"
+    fake.write_text("import time\ntime.sleep(5)\n")
+    monkeypatch.setattr(m3,"CLI",fake)
+    monkeypatch.setattr(m3,"_rss",lambda pid:128)
+    monkeypatch.setattr(m3,"_system_sample",lambda:{})
+    state=dict(attempts=[],cpu_affinity=None,source_sha256="fixed")
+    entry=dict(key="profile",kind="profile",cap_s=1,attempt=1)
+    assert not m3._worker(state,entry,tmp_path/"attempt",{},lambda:None,ceiling=64)
+    assert entry["status"]=="memory_cap"
+    assert entry["memory_ceiling_bytes"]==64
+    assert entry["peak_sampled_worker_rss_bytes"]==128

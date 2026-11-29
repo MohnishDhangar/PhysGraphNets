@@ -10,6 +10,7 @@ import resource
 from statistics import mean, median
 import subprocess
 import sys
+from tempfile import mkdtemp
 from time import perf_counter, sleep
 
 import numpy as np
@@ -218,7 +219,7 @@ def _collect_attempt(state, entry, folder, process_rc, elapsed, stop=None):
 
 def _worker(state, entry, folder, job, save, ceiling=None, lease_fd=None):
     entry.update(dir=folder.name,pid=None,status="running",system_before=_system_sample(),
-                 started_utc=_utc())
+                 started_utc=_utc(),memory_ceiling_bytes=ceiling)
     state["attempts"].append(entry)
     save()
     job.update(started_utc=entry["started_utc"],cpu_affinity=state["cpu_affinity"],
@@ -237,16 +238,19 @@ def _worker(state, entry, folder, job, save, ceiling=None, lease_fd=None):
         entry["worker_started_monotonic_s"] = start
         save()
         timer = folder/"timing.json"
+        peak_sampled_rss = 0
         try:
             while process.poll() is None:
                 stamp = _json(timer) if timer.is_file() else {}
                 now = perf_counter()
                 phase = stamp.get("phase")
-                if ceiling is not None and _rss(process.pid) > ceiling:
-                    stop = "memory_cap"
-                elif phase == "measured" and now-stamp["monotonic_s"] >= entry["cap_s"]:
+                if ceiling is not None:
+                    peak_sampled_rss = max(peak_sampled_rss,_rss(process.pid))
+                    if peak_sampled_rss > ceiling:
+                        stop = "memory_cap"
+                if stop is None and phase == "measured" and now-stamp["monotonic_s"] >= entry["cap_s"]:
                     stop = "timeout"
-                elif phase != "measured" and now-stamp.get("monotonic_s",start) >= 180:
+                elif stop is None and phase != "measured" and now-stamp.get("monotonic_s",start) >= 180:
                     stop = "infrastructure_interruption"
                 if stop is not None:
                     break
@@ -259,6 +263,7 @@ def _worker(state, entry, folder, job, save, ceiling=None, lease_fd=None):
                 process.kill()
             process.wait()
             _collect_attempt(state,entry,folder,process.returncode,perf_counter()-start,stop)
+            entry["peak_sampled_worker_rss_bytes"] = peak_sampled_rss if ceiling is not None else None
             entry["system_after"] = _system_sample()
             save()
     print(f"{entry['key']} {entry['status']} {entry['charged_s']:.3f}s",flush=True)
@@ -397,10 +402,22 @@ def _plot(state, out, archive, cfg):
                 path = _verified(out/a["dir"]/"request.json",a["result_sha256"])
                 row = _json(path)
                 if row["status"]=="completed":
-                    runs[a["arm"]] = dict(row,archive=str(_verified(path.parent/row["archive"],row["sha256"])))
+                    field = _verified(path.parent/row["archive"],row["sha256"]).resolve()
+                    runs[a["arm"]] = dict(row,archive=str(field))
         prefix = f"pair_{pair}_plots"
-        if runs and not (out/prefix).exists():
-            files.update({f:file_sha256(out/f) for f in _plot_runs(out,reference,original,runs,prefix)})
+        published = {p:d for p,d in state.get("plots_sha256",{}).items() if Path(p).parent==Path(prefix)}
+        if published:
+            for path,digest in published.items():
+                _verified(out/path,digest)
+        elif runs:
+            staging = Path(mkdtemp(prefix=f".{prefix}.", dir=out))
+            generated = _plot_runs(staging,reference,original,runs,prefix)
+            if (out/prefix).exists():
+                (out/prefix).rename(staging/"previous_attempt")
+            (staging/prefix).rename(out/prefix)
+            if not (staging/"previous_attempt").exists():
+                staging.rmdir()
+            files.update({f:file_sha256(out/f) for f in generated})
     state.setdefault("plots_sha256",{}).update(files)
 
 
@@ -420,7 +437,9 @@ def run_controller(*, level, config, archive, output, historical=None, level8=No
         state = _json(path) if path.exists() else dict(
             **identity,source=source,attempts=[],status="initialized",created_utc=_utc(),
             config=cfg,replay=dict(config=str(config.resolve()),output=str(output.resolve())))
-        if any(state[k]!=v for k,v in identity.items()):
+        pinned = identity if phase!="plots" else {k:v for k,v in identity.items()
+                                                   if k not in ("source_sha256","cpu_affinity")}
+        if any(state[k]!=v for k,v in pinned.items()):
             raise ValueError("resume requires unchanged source, affinity, reference and protocol")
 
         def save():
@@ -431,7 +450,7 @@ def run_controller(*, level, config, archive, output, historical=None, level8=No
         if level == 16:
             previous = _json(level8)
             if (previous["level"]!=8 or not previous.get("gate",{}).get("passed")
-                    or previous["source_sha256"] != identity["source_sha256"]):
+                    or (phase!="plots" and previous["source_sha256"] != identity["source_sha256"])):
                 raise ValueError("verified M3 level-8 advancement evidence is required")
             calibration = previous["historical_profile_calibration"]
             state["level8_manifest_sha256"] = file_sha256(level8)
@@ -439,6 +458,7 @@ def run_controller(*, level, config, archive, output, historical=None, level8=No
             raise ValueError("level 8 requires the original science manifest")
         if phase == "plots":
             _plot(state,output,archive,cfg)
+            state["plot_source"] = {k:source[k] for k in ("code_revision","source_sha256")}
             save()
             return state
 
