@@ -53,3 +53,33 @@ class PrescribedTraceVelocityProjection:
         if not np.isfinite(correction).all() or np.linalg.norm(self.ops.divergence@velocity) > 1e-10:
             raise RuntimeError('velocity projection failed the weak divergence check')
         return velocity.reshape(2,n).T
+
+
+class DiagonalMassVelocityProjection:
+    """Trace-preserving projection using the positive P2 mass diagonal as metric."""
+
+    def __init__(self, operators, prescribed):
+        self.ops = operators
+        n = operators.nv
+        free = np.setdiff1d(np.arange(n), prescribed)
+        if not np.any(operators.space.boundary[free]):
+            raise ValueError("diagonal-mass projection requires an open boundary")
+        self.free = np.r_[free, free+n]
+        diagonal = operators.mass.diagonal()[self.free]
+        if not np.all(np.isfinite(diagonal) & (diagonal > 0.)):
+            raise ValueError("velocity mass diagonal must be positive")
+        free_divergence = operators.divergence[:, self.free]
+        self.gradient = free_divergence.T.multiply((1./diagonal)[:,None]).tocsr()
+        self.factor = splu((free_divergence @ self.gradient).tocsc())
+
+    def project(self, field):
+        n = self.ops.nv
+        u = np.asarray(field, dtype=np.float64)
+        if u.shape != (n,2) or not np.isfinite(u).all():
+            raise ValueError("projection requires finite native P2 coefficients")
+        velocity = u.T.ravel().copy()
+        divergence = self.ops.divergence @ velocity
+        velocity[self.free] -= self.gradient @ self.factor.solve(divergence)
+        if not np.isfinite(velocity).all() or np.linalg.norm(self.ops.divergence @ velocity) > 1e-10:
+            raise RuntimeError("diagonal-mass projection failed the weak divergence check")
+        return velocity.reshape(2,n).T

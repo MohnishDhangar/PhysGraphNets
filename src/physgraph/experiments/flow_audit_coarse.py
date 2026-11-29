@@ -9,7 +9,7 @@ from physgraph.experiments.flow_model_screen import _solver
 from physgraph.fem.flow_audit_transfer import TransferCeiling
 from physgraph.fem.flow_transfer import field_interpolator, obstacle_mask, velocity_pressure_interpolators
 from physgraph.fem.stokes import taylor_hood_space
-from physgraph.fem.velocity_projection import PrescribedTraceVelocityProjection
+from physgraph.fem.velocity_projection import DiagonalMassVelocityProjection, PrescribedTraceVelocityProjection
 from physgraph.models.coarse_momentum import BoundedMomentumFlux, MomentumFluxGraph
 
 
@@ -70,6 +70,9 @@ def coarse_audit(case, fine, coarse, fine_seeds, coarse_seeds, protocol, weights
     setup = perf_counter()
     projector = PrescribedTraceVelocityProjection(af.monitor.ops, fixed_f)
     projection_setup_s = perf_counter()-setup
+    setup = perf_counter()
+    diagonal = DiagonalMassVelocityProjection(af.monitor.ops, fixed_f)
+    diagonal_setup_s = perf_counter()-setup
 
     def restrict(state):
         t, u, p = state
@@ -141,6 +144,14 @@ def coarse_audit(case, fine, coarse, fine_seeds, coarse_seeds, protocol, weights
                 frames=[af.frame(*row,*target[1:]) for row,target in zip(final,truth,strict=True)],
                 projection_apply_eight_s=durations)
 
+        # Explicit compatible-outlet oracle: still supplied from fine truth.
+        zero_outlet = [restricted[0], *((t,u,conversion(p,"outlet_zero")) for t,u,p in restricted[1:])]
+        for label, rows in (("nodal", restricted), ("nodal_zero_outlet", zero_outlet)):
+            lifted = [lift(row) for row in rows]
+            projected = [lifted[0], *((t,diagonal.project(u),p) for t,u,p in lifted[1:])]
+            window["oracle"][label+"_diagonal"] = dict(aggregate=_observables(af, projected, truth, protocol),
+                    frames=[af.frame(*row,*target[1:]) for row,target in zip(projected,truth,strict=True)])
+
         older_fine = _trace(ru @ fine_seed["older"], ac.monitor, max(0.,t0-dt))
         cases = {"archived_bdf2": (coarse_seed["previous"], coarse_seed["older"], coarse_truth[0][2]),
                  "restricted_fine": (restricted[0][1], older_fine, restricted[0][2])}
@@ -157,9 +168,11 @@ def coarse_audit(case, fine, coarse, fine_seeds, coarse_seeds, protocol, weights
             for arm in ("native", "zero", "fitted"):
                 sample = weights["weights"] if arm == "fitted" else [0.]*3
                 model = BoundedMomentumFlux(graph, sample, case.peak_speed, weights["advective_load_cap"])
+                # The lifted BDF2 branches explicitly use the historical
+                # outlet-node diagnostic. Native Oseen does not convert pressure.
                 history_pressure = conversion(p,"outlet_zero") if label != "native_oseen" else p
-                solver.load_history(round(t0/dt), u, old, np.zeros(len(coarse.nodes))
-                                    if history_pressure is None else history_pressure)
+                solver.load_timed_history(t0, u, max(0.,t0-dt), old,
+                    None if t0 == 0 else history_pressure, pressure_datum="zero_outlet")
                 series = [(t0,u,None if t0 == 0 else history_pressure)]
                 load_rows, timers = [], []
 
@@ -199,6 +212,6 @@ def coarse_audit(case, fine, coarse, fine_seeds, coarse_seeds, protocol, weights
                     window["rows"][name]["identity_error"] = max(float(np.max(np.abs(a[j]-b[j])))
                         for a,b in zip(series[1:],native_series[1:],strict=True) for j in (1,2))
     return dict(windows=windows, stages=dict(monitor_setup_s=monitor_s, transfer_setup_s=transfer_s,
-        best_in_span_setup_s=ceiling_s, fine_projection_setup_s=projection_setup_s,
+        best_in_span_setup_s=ceiling_s, fine_projection_setup_s=projection_setup_s, diagonal_setup_s=diagonal_setup_s,
         coarse_solver_setup_s=solver_setup_s, contiguous_native_wake_s=contiguous_s),
         native_wake_steps=wake_step, elapsed_s=perf_counter()-start)

@@ -115,7 +115,9 @@ def _graph_request(path, digest, mesh, case, seed, output, *, worker=None):
     else:
         loaded = start
     model, graph, monitor = worker
-    u, p = graph.tensors(seed)
+    # Preserve the historical cross-scheme replay explicitly. This is a
+    # diagnostic of the old model, not an admissible same-scheme input.
+    u, p = graph.tensors(seed, diagnostic_cross_datum=True)
     setup = perf_counter()
     u_rows, p_rows, diagnostics = [], [], []
     solve = checks = 0.

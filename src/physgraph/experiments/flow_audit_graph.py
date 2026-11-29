@@ -34,12 +34,12 @@ def load_graph(path, digest, mesh):
 
 @torch.no_grad()
 def graph_window(model, graph, frames, audit, protocol, mode):
-    u, p = graph.tensors(frames[0])
+    u, p = graph.tensors(frames[0], diagnostic_cross_datum=True)
     result, us, ps, forward = [], [], [], []
     start = perf_counter()
     for a, target in zip(frames, frames[1:]):
         if mode in ("teacher_forced", "exact_reference"):
-            u, p = graph.tensors(a)
+            u, p = graph.tensors(a, diagnostic_cross_datum=True)
         prev_u = u.numpy()
         dt = target.time-a.time
         trace = torch.tensor(graph.mesh.trace(target.time))
@@ -47,7 +47,7 @@ def graph_window(model, graph, frames, audit, protocol, mode):
         if mode in ("teacher_forced", "autonomous"):
             u, p = model(graph, u, p, target.time, dt)
         elif mode == "exact_reference":
-            u, p = graph.tensors(target)
+            u, p = graph.tensors(target, diagnostic_cross_datum=True)
         elif mode == "persistence":
             u = torch.where(graph.fixed[:, None], trace, u)
             if p is None:
@@ -77,7 +77,7 @@ def graph_window(model, graph, frames, audit, protocol, mode):
 
 def input_interventions(model, graph, audit, frames, *, profile=False):
     first, target = frames[:2]
-    u, raw = graph.tensors(first)
+    u, raw = graph.tensors(first, diagnostic_cross_datum=True)
     dt = target.time-first.time
     if raw is None:
         options = {"absent": None, "zero_available_placebo": torch.zeros(graph.mesh.np, dtype=u.dtype)}
@@ -134,10 +134,10 @@ def input_interventions(model, graph, audit, frames, *, profile=False):
 
 def gradient_probe(model, graph, audit, frames):
     first, target = frames[:2]
-    u, p = graph.tensors(first)
+    u, p = graph.tensors(first, diagnostic_cross_datum=True)
     next_u, next_p = model(graph, u, p, target.time, target.time-first.time)
     loss = FlowLoss(graph, True)
-    outputs = loss(next_u, next_p, *graph.tensors(target))
+    outputs = loss(next_u, next_p, *graph.tensors(target, diagnostic_cross_datum=True))
     parameters = list(model.parameters())
     rows = {}
     for name, term, weight in zip(("velocity", "pressure", "divergence"), outputs, (1., 1., .1), strict=True):

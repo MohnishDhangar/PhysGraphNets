@@ -221,6 +221,24 @@ class SplitFlow:
         self.pressure.x.array[:] = native_pressure
         self.step_number = step
 
+    def load_timed_history(self, time, previous, older_time, older, pressure, *, pressure_datum):
+        """Load same-scheme history with explicit physical times and availability."""
+        if not np.isfinite([time, older_time]).all() or min(time, older_time) < 0.:
+            raise ValueError("history times must be finite and nonnegative")
+        step = round(time/self.dt)
+        if (not np.isclose(time, step*self.dt, rtol=0., atol=1e-13)
+                or not np.isclose(older_time, max(0, step-1)*self.dt, rtol=0., atol=1e-13)):
+            raise ValueError("history intervals must match the prepared integrator timestep")
+        if pressure_datum != "zero_outlet":
+            raise ValueError("split-flow history requires its native zero-outlet pressure convention")
+        if step == 0:
+            if pressure is not None or not np.array_equal(previous, older):
+                raise ValueError("BE startup requires one velocity state and unavailable initial pressure")
+            pressure = np.zeros(len(self.pressure_to_native))
+        elif pressure is None:
+            raise ValueError("BDF2 continuation requires solved pressure")
+        self.load_history(step, previous, older, pressure)
+
     def fields(self):
         u = self.velocity.x.array.reshape(-1, 2)[self.velocity_to_canonical]
         p = self.pressure.x.array[self.pressure_to_canonical]

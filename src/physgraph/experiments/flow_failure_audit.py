@@ -1,5 +1,6 @@
 """Replay pinned graph and coarse experiments, then trace causal failures."""
 from pathlib import Path
+from statistics import median
 from time import perf_counter
 import json
 import traceback
@@ -17,7 +18,7 @@ from physgraph.evaluation.flow_failure_audit import FrameAudit
 from physgraph.evaluation.flow_pignn import evaluate_flow
 from physgraph.fem.flow_transfer import velocity_pressure_interpolators
 from physgraph.fem.stokes import taylor_hood_space
-from physgraph.fem.velocity_projection import PrescribedTraceVelocityProjection
+from physgraph.fem.velocity_projection import DiagonalMassVelocityProjection, PrescribedTraceVelocityProjection
 from physgraph.io.flow_archive import _save
 from physgraph.io.manifest import environment_manifest, write_manifest
 from physgraph.physics.cylinder_flow import CylinderFlowCase
@@ -49,15 +50,18 @@ def restoration_benchmark(fine, coarse, fine_seeds, coarse_seeds, protocol, outp
         times, truth = fine_seed["times"], fine_seed["truth"]
         refs = [monitor.check(u,p,t) for t,u,p in zip(times,truth["velocity"],truth["pressure"],strict=True)]
         for repeat in range(repeats):
-            for projected in (False, True) if repeat % 2 == 0 else (True, False):
+            modes = ("none", "consistent", "diagonal", "fine_projected")
+            for projection in modes if repeat % 2 == 0 else reversed(modes):
                 tick = perf_counter()
                 try:
                     fs,cs = read_seed_packet(packet)
                     input_s = perf_counter()-tick
-                    dest = output/f"window{window}_coarse_projection_{projected}_{repeat}.npz"
-                    row, fields = _run_arm("coarse_native", case, fine, coarse, fs, cs, protocol, dest, None,
+                    dest = output/f"window{window}_{projection}_{repeat}.npz"
+                    mode = "fine_oseen_projected" if projection == "fine_projected" else "coarse_native"
+                    choice = projection if projection in ("consistent","diagonal") else False
+                    row, fields = _run_arm(mode, case, fine, coarse, fs, cs, protocol, dest, None,
                                            coarse_transfer=velocity_pressure_interpolators,
-                                           coarse_output_projection=projected)
+                                           coarse_output_projection=choice)
                     row.update(online_seconds=row["online_seconds"]+input_s, input_read_s=input_s,
                                fallback_s=0.)
                     score = perf_counter()
@@ -66,7 +70,7 @@ def restoration_benchmark(fine, coarse, fine_seeds, coarse_seeds, protocol, outp
                 except (RuntimeError, ValueError, FloatingPointError) as exc:
                     row = dict(status="failed", accuracy_passed=False, reason=f"{type(exc).__name__}: {exc}",
                                elapsed_s=perf_counter()-tick)
-                rows.append(dict(row, window=window, repeat=repeat, projected=projected))
+                rows.append(dict(row, window=window, repeat=repeat, projection=projection))
     return rows
 
 
@@ -84,14 +88,19 @@ def persistent_projection(fine, coarse, protocol, output, repeats):
     pu, pp = velocity_pressure_interpolators(solver.space, space)
     transfer_setup_s = perf_counter()-tick
     tick = perf_counter()
-    project = PrescribedTraceVelocityProjection(monitor.ops,np.concatenate(list(monitor.fixed.values())))
+    ids = np.concatenate(list(monitor.fixed.values()))
+    projects = {"consistent":PrescribedTraceVelocityProjection(monitor.ops,ids)}
     setup_s = perf_counter()-tick
+    tick = perf_counter()
+    projects["diagonal"] = DiagonalMassVelocityProjection(monitor.ops,ids)
+    diagonal_s = perf_counter()-tick
     rows = []
     stride = round(protocol["sample_dt"]/protocol["reference_dt"])
     refresh = round(protocol["factor_refresh_seconds"]/protocol["sample_dt"])
     for window in (0,1):
         for repeat in range(repeats):
-            for projected in (False,True) if repeat % 2 == 0 else (True,False):
+            modes = ("none","consistent","diagonal")
+            for projection in modes if repeat % 2 == 0 else reversed(modes):
                 start = perf_counter()
                 _, seed = read_seed_packet(output/f"window{window}_audit_seed.npz")
                 solver.load_history(seed["start"]//stride,seed["previous"],seed["older"],
@@ -109,9 +118,9 @@ def persistent_projection(fine, coarse, protocol, output, repeats):
                     for tag, ids in monitor.fixed.items():
                         u[ids] = case.boundary_velocity[tag](space.points[ids],t)
                     reconstruct += perf_counter()-tick
-                    if projected:
+                    if projection != "none":
                         tick = perf_counter()
-                        u = project.project(u)
+                        u = projects[projection].project(u)
                         project_s += perf_counter()-tick
                     tick = perf_counter()
                     diagnostics.append(monitor.check(u,p,t))
@@ -119,14 +128,14 @@ def persistent_projection(fine, coarse, protocol, output, repeats):
                     velocity.append(u)
                     pressure.append(p)
                 tick = perf_counter()
-                _save(output/f"persistent_{window}_{projected}_{repeat}.npz",velocity=velocity,pressure=pressure,
+                _save(output/f"persistent_{window}_{projection}_{repeat}.npz",velocity=velocity,pressure=pressure,
                       velocity_times=seed["times"],pressure_times=seed["times"])
-                rows.append(dict(window=window, repeat=repeat, projected=projected, status="completed",
+                rows.append(dict(window=window, repeat=repeat, projection=projection, status="completed",
                     online_seconds=perf_counter()-start, input_and_reset_s=input_s, advance_s=advance,
                     reconstruct_s=reconstruct, project_s=project_s, checks_s=checks, output_s=perf_counter()-tick,
                     fallback_s=0., diagnostics=diagnostics))
     return dict(setup=dict(monitor_s=monitor_s, solver_s=solver_setup_s,
-                            transfer_s=transfer_setup_s, projection_s=setup_s), attempts=rows)
+                            transfer_s=transfer_setup_s, projection_s=setup_s, diagonal_projection_s=diagonal_s), attempts=rows)
 
 
 def run_flow_failure_audit(config_path, archive_root, fixture_root, output):
@@ -186,8 +195,9 @@ def run_flow_failure_audit(config_path, archive_root, fixture_root, output):
         metrics["coarse"] = coarse_audit(case,fine,coarse,fine_coarse_spacing,cs,protocol,
                                          json.loads(checkpoint.read_text()),cfg["projection_repeats"])
         oracle = metrics["coarse"]["windows"]
-        metrics["oracle_passed"] = all(any(row["aggregate"]["accuracy_passed"] for row in w["oracle"].values())
-                                       for w in oracle)
+        metrics["oracle_passing_modes"] = sorted(set.intersection(*(
+            {name for name,row in w["oracle"].items() if row["aggregate"]["accuracy_passed"]} for w in oracle)))
+        metrics["oracle_passed"] = bool(metrics["oracle_passing_modes"])
         metrics["extra_closure_training"] = dict(status="skipped",
             reason=("no oracle representation passed both windows" if not metrics["oracle_passed"] else
                     "a passing oracle alone does not establish a deployment-compatible correction"))
@@ -196,6 +206,19 @@ def run_flow_failure_audit(config_path, archive_root, fixture_root, output):
                                                             cfg["projection_repeats"])
         metrics["projection_persistent"] = persistent_projection(fine,coarse,protocol,output,
                                                                    cfg["projection_repeats"])
+        stage_gate = []
+        for i in (0,1):
+            controlled = [r for r in metrics["projection_cold"] if r["window"] == i and r["status"] == "completed"]
+            fine_cold = [r for r in controlled if r["projection"] == "fine_projected" and r["accuracy_passed"]]
+            diagonal_cold = [r for r in controlled if r["projection"] == "diagonal"]
+            if len(fine_cold) != cfg["projection_repeats"] or len(diagonal_cold) != cfg["projection_repeats"]:
+                stage_gate.append(dict(window=i,status="incomplete"))
+                continue
+            target = median(r["online_seconds"] for r in fine_cold)/protocol["minimum_speedup"]
+            diagonal = median(r["online_seconds"] for r in diagonal_cold)
+            stage_gate.append(dict(window=i,status="measured", target_s=target, diagonal_s=diagonal,
+                                   headroom_s=target-diagonal))
+        metrics["cold_continuity_preflight"] = stage_gate
         # Historical cold stages and persistent graph-worker replays remain intact.
         metrics["historical_m1"] = {key:baseline["m1"]["metrics"][key] for key in ("ranking","persistent_replays")}
         metrics["historical_closure"] = baseline["coarse"]["metrics"]["ranking"]

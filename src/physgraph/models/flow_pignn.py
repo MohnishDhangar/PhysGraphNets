@@ -40,8 +40,11 @@ class FlowGraphBatch:
         self.geometry = torch.tensor(np.column_stack((np.sqrt(mesh.node_area)/mesh.length,
                                                       mesh.tag_mask, self.is_p1)), dtype=torch.float64)
 
-    def tensors(self, state):
+    def tensors(self, state, *, diagnostic_cross_datum=False):
         self.mesh.validate(state)
+        if (state.pressure is not None and state.pressure_datum != self.pressure_datum
+                and not diagnostic_cross_datum):
+            raise ValueError("input pressure convention differs from the graph's trained convention")
         return torch.tensor(state.velocity, dtype=torch.float64), (
             None if state.pressure is None else torch.tensor(state.pressure, dtype=torch.float64))
 

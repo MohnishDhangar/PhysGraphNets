@@ -16,7 +16,7 @@ from physgraph.fem.flow_transfer import field_interpolator
 from physgraph.fem.prepared_bdf2 import PreparedBDF2
 from physgraph.fem.split_flow import SplitFlow
 from physgraph.fem.stokes import taylor_hood_space
-from physgraph.fem.velocity_projection import PrescribedTraceVelocityProjection
+from physgraph.fem.velocity_projection import DiagonalMassVelocityProjection, PrescribedTraceVelocityProjection
 from physgraph.io.flow_archive import _save
 from physgraph.io.manifest import environment_manifest, write_manifest
 from physgraph.mesh.cylinder_flow import cylinder_flow_mesh
@@ -155,7 +155,9 @@ def _run_arm(mode, case, fine_mesh, coarse_mesh, fine_seed, coarse_seed, config,
     if coarse_output_projection and mode != 'coarse_native':
         raise ValueError('coarse output projection requires the native coarse arm')
     if mode == 'fine_oseen_projected' or coarse_output_projection:
-        projector = PrescribedTraceVelocityProjection(monitor.ops, np.concatenate(list(monitor.fixed.values())))
+        projection_type = (DiagonalMassVelocityProjection if coarse_output_projection == "diagonal"
+                           else PrescribedTraceVelocityProjection)
+        projector = projection_type(monitor.ops, np.concatenate(list(monitor.fixed.values())))
     project_setup = perf_counter()-project_setup if projector is not None else 0.
     setup = perf_counter()-start
     times = fine_seed['times']
