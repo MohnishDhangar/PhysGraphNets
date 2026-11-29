@@ -204,7 +204,7 @@ def run_native_refit(config_path, audit_manifest, archive_root, fixture_root, ou
             write_seed_packet(packet,seed,dict(start=seed["start"],previous=u,older=older,
                 prior=np.zeros(len(coarse.nodes)) if p is None else p))
             times, truth = seed["times"],seed["truth"]
-            reference = [monitor.check(u,p,t) for u,p,t in zip(times,truth["velocity"],truth["pressure"],strict=True)]
+            reference = [monitor.check(u,p,t) for t,u,p in zip(times,truth["velocity"],truth["pressure"],strict=True)]
             for repeat in range(cfg["repeats"]):
                 for mode in modes if repeat%2==0 else reversed(modes):
                     tick = perf_counter()
