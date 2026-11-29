@@ -49,6 +49,29 @@ class _SchurPC:
         r.restoreSubVector(self.velocity, rv)
 
 
+def mixed_layout(layout):
+    """Mixed P2/P1 space and maps from the prepared split layout."""
+    from dolfinx import fem, mesh as dxmesh
+    import basix.ufl
+
+    domain = layout.domain
+    vel_element = basix.ufl.element('Lagrange', 'triangle', 2, shape=(2,))
+    pressure_element = basix.ufl.element('Lagrange', 'triangle', 1)
+    space = fem.functionspace(domain, basix.ufl.mixed_element([vel_element, pressure_element]))
+    velocity, vi = space.sub(0).collapse()
+    pressure, pi = space.sub(1).collapse()
+    vmap = coordinate_permutation(layout.native_points, velocity.tabulate_dof_coordinates()[:, :2])
+    pmap = coordinate_permutation(layout.space.mesh.nodes[layout.pressure_to_native],
+                                  pressure.tabulate_dof_coordinates()[:, :2])
+    uindices = np.asarray(vi).reshape(-1, 2)[np.argsort(vmap)].ravel()
+    pindices = np.asarray(pi)[np.argsort(pmap)]
+    facets = dxmesh.exterior_facet_indices(domain.topology)
+    fixed = fem.locate_dofs_topological((space.sub(0), velocity), 1, facets[layout.facet_names != 'right'])
+    bc = fem.dirichletbc(fem.Function(velocity), fixed, space.sub(0))
+    native_fixed = (2*layout.boundary_blocks[:, None]+np.arange(2)).ravel()
+    return space, uindices, pindices, bc, native_fixed
+
+
 class PreparedBDF2:
     """Maintains the mixed Jacobian sparsity and the two stationary Schur PCs.
 
@@ -58,11 +81,10 @@ class PreparedBDF2:
     """
 
     def __init__(self, mesh, case, dt):
-        from dolfinx import fem, mesh as dxmesh
+        from dolfinx import fem
         from dolfinx.fem import petsc
         from mpi4py import MPI
         from petsc4py import PETSc
-        import basix.ufl
         import ufl
 
         # Reuse tag mapping, field history layout and diagnostic coefficients.
@@ -72,25 +94,12 @@ class PreparedBDF2:
         self.layout = layout
         self.space, self.dt = layout.space, dt
         domain = layout.domain
-        vel_element = basix.ufl.element('Lagrange', 'triangle', 2, shape=(2,))
-        pressure_element = basix.ufl.element('Lagrange', 'triangle', 1)
-        W = fem.functionspace(domain, basix.ufl.mixed_element([vel_element, pressure_element]))
+        W, self.uindices, self.pindices, self.bc, self.native_fixed = mixed_layout(layout)
+        self.fixed = self.uindices[self.native_fixed]
         v, q = ufl.TestFunctions(W)
         u, p = ufl.TrialFunctions(W)
         self.state = fem.Function(W)
         velocity, pressure = ufl.split(self.state)
-        V, vi = W.sub(0).collapse()
-        Q, pi = W.sub(1).collapse()
-        vmap = coordinate_permutation(layout.native_points, V.tabulate_dof_coordinates()[:, :2])
-        pmap = coordinate_permutation(mesh.nodes[layout.pressure_to_native], Q.tabulate_dof_coordinates()[:, :2])
-        self.uindices = np.asarray(vi).reshape(-1, 2)[np.argsort(vmap)].ravel()
-        self.pindices = np.asarray(pi)[np.argsort(pmap)]
-        facets = dxmesh.exterior_facet_indices(domain.topology)
-        fixed = fem.locate_dofs_topological((W.sub(0), V), 1, facets[layout.facet_names != 'right'])
-        self.bc = fem.dirichletbc(fem.Function(V), fixed, W.sub(0))
-        native_fixed = (2*layout.boundary_blocks[:, None]+np.arange(2)).ravel()
-        self.fixed = self.uindices[native_fixed]
-        self.native_fixed = native_fixed
         dx = layout.dx
         prev = layout.history[0]*layout.previous+layout.history[1]*layout.older
         rate = (velocity-prev)/layout.scale

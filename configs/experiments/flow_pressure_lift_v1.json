@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "case": "DFG 2D-3",
+  "fine_level": 8,
+  "final_time": 6.16,
+  "dense_from": 4.0,
+  "restarts": [
+    0.0,
+    3.0,
+    4.0,
+    5.0,
+    5.5,
+    6.0
+  ],
+  "restart_duration": 0.16,
+  "trace_times": [
+    5.69,
+    6.1
+  ],
+  "screen_sha256": "ef849b7273843c287fd5f84a06f26b6017e42bead2707e000952bee271b43725",
+  "reference_sha256": "88a3d027a3c23484fccdb70e6e2b165c6a5f3f648e904a6479b666566bd0d071",
+  "preceding_manifest_sha256": "5250e8f87acdaf988a202c50871ab1e3312e3c06006aa43b2c721f8a7cd11548"
+}
