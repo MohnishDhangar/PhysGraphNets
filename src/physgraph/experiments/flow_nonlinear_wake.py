@@ -360,7 +360,10 @@ def run_nonlinear_wake(config_path,archive,prior_path,output,*,preflight_only=Fa
     output.mkdir(parents=True,exist_ok=True)
     if any(output.iterdir()):
         raise ValueError("use a fresh output directory")
+    from mpi4py import MPI
+
     env = _runtime_identity()
+    env["ranks"] = MPI.COMM_WORLD.Get_size()
     meta = dict(cfg,config_sha256=digest,archive_path=str(archive.resolve()),case_parameters=None,
                 runtime=env,reference_scoring="offline",solver_timing="cold solver setup, shared JIT disk cache",
                 prior_probe_path=str(prior_path.resolve()))
