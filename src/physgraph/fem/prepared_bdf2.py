@@ -72,6 +72,19 @@ def mixed_layout(layout):
     return space, uindices, pindices, bc, native_fixed
 
 
+def implicit_flow_residual(layout, state, viscosity):
+    """Uneliminated BE/BDF2 form shared by the prepared Newton solvers."""
+    import ufl
+
+    velocity, pressure = ufl.split(state)
+    v, q = ufl.TestFunctions(state.function_space)
+    previous = layout.history[0]*layout.previous + layout.history[1]*layout.older
+    rate = (velocity-previous)/layout.scale
+    return (ufl.inner(rate+ufl.dot(ufl.grad(velocity), velocity)-layout.force, v)
+            + viscosity*ufl.inner(ufl.grad(velocity), ufl.grad(v))
+            - pressure*ufl.div(v)-q*ufl.div(velocity))*layout.dx
+
+
 class PreparedBDF2:
     """Maintains the mixed Jacobian sparsity and the two stationary Schur PCs.
 
@@ -103,13 +116,8 @@ class PreparedBDF2:
         v, q = ufl.TestFunctions(W)
         u, p = ufl.TrialFunctions(W)
         self.state = fem.Function(W)
-        velocity, pressure = ufl.split(self.state)
         dx = layout.dx
-        prev = layout.history[0]*layout.previous+layout.history[1]*layout.older
-        rate = (velocity-prev)/layout.scale
-        transient = (ufl.inner(rate+ufl.dot(ufl.grad(velocity), velocity), v)
-                     + case.viscosity*ufl.inner(ufl.grad(velocity), ufl.grad(v))
-                     - pressure*ufl.div(v)-q*ufl.div(velocity))*dx
+        transient = implicit_flow_residual(layout, self.state, case.viscosity)
         self.residual_form = layout.form(transient)
         self.jacobian_form = layout.form(ufl.derivative(transient, self.state))
         self.jacobian = petsc.create_matrix(self.jacobian_form)

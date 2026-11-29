@@ -15,7 +15,7 @@ class PreparedCoupledOseen:
     at the historical split solver's pressure trace.
     """
 
-    def __init__(self, mesh, case, dt, *, pressure_space="natural", forcing=None):
+    def __init__(self, mesh, case, dt, *, pressure_space="natural", forcing=None, prepare_picard=False):
         from dolfinx import fem, mesh as dxmesh
         from dolfinx.fem import petsc
         from petsc4py import PETSc
@@ -40,11 +40,18 @@ class PreparedCoupledOseen:
         u,p = ufl.TrialFunctions(mixed)
         v,q = ufl.TestFunctions(mixed)
         history = layout.history[0]*layout.previous + layout.history[1]*layout.older
-        convect = layout.convecting_velocity
         dx = layout.dx
-        self.form = layout.form((ufl.inner(u/layout.scale + ufl.dot(ufl.grad(u),convect),v)
-                                  + case.viscosity*ufl.inner(ufl.grad(u),ufl.grad(v))
-                                  - p*ufl.div(v) - q*ufl.div(u))*dx)
+
+        def oseen_form(convect):
+            return layout.form((ufl.inner(u/layout.scale + ufl.dot(ufl.grad(u),convect),v)
+                                + case.viscosity*ufl.inner(ufl.grad(u),ufl.grad(v))
+                                - p*ufl.div(v) - q*ufl.div(u))*dx)
+
+        self.form = oseen_form(layout.convecting_velocity)
+        if prepare_picard:
+            self.picard_velocity = fem.Function(layout.velocity.function_space)
+            self.picard_form = oseen_form(self.picard_velocity)
+        self.mixed_space = mixed
         self.rhs_form = layout.form(ufl.inner(history/layout.scale+layout.force,v)*dx)
         self.matrix = petsc.create_matrix(self.form)
         self.matrix.setOption(PETSc.Mat.Option.KEEP_NONZERO_PATTERN,True)
@@ -90,8 +97,7 @@ class PreparedCoupledOseen:
         self.layout.load_history(step,u,old,np.zeros(len(self.pressure)) if p is None else p,
                                  enforce_datum=False)
 
-    def step(self, *, refresh_preconditioner=False):
-        start = perf_counter()
+    def _prepare_step(self):
         layout = self.layout
         time = (self.step_number+1)*self.dt
         startup = self.step_number==0
@@ -100,37 +106,60 @@ class PreparedCoupledOseen:
         layout.history.value[:] = [1.,0.] if startup else [4./3.,-1./3.]
         layout.advection.value[:] = [1.,0.] if startup else [2.,-1.]
         layout.prescribe(time)
+        return time, startup
+
+    def _oseen_system(self, form, raw_rhs=None):
+        layout = self.layout
         self.matrix.zeroEntries()
-        self.assemble_matrix(self.matrix,self.form)
+        self.assemble_matrix(self.matrix,form)
         self.matrix.assemble()
-        self.rhs.set(0.)
-        self.assemble_vector(self.rhs,self.rhs_form)
+        if raw_rhs is None:
+            self.rhs.set(0.)
+            self.assemble_vector(self.rhs,self.rhs_form)
+        else:
+            self.rhs.array[:] = raw_rhs
         fixed = self.fixed_mixed
         prescribed = layout.velocity_bc.x.array[self.fixed]
         self.trace.array[fixed] = prescribed
         if self.pressure_space=="zero_outlet":
             fixed = np.r_[fixed,self.pressure[layout.outlet_dofs]]
         self.matrix.zeroRowsColumns(fixed,diag=1.,x=self.trace,b=self.rhs)
-        assembled = perf_counter()
-        rebuild = self.phase!=startup or refresh_preconditioner
+        return fixed, self.trace.array[fixed]
+
+    def _linear_trial(self,matrix,rhs,answer,fixed,prescribed,phase,refresh,assembly_s,records):
+        start = perf_counter()
+        rebuild = self.phase != phase or refresh
         if rebuild:
-            self.preconditioner = self.matrix.copy()
-            self.phase = startup
-        self.ksp.setOperators(self.matrix,self.preconditioner)
+            self.preconditioner = matrix.copy()
+            self.phase = phase
+        self.ksp.setOperators(matrix,self.preconditioner)
         self.ksp.setUp()
         prepared = perf_counter()
-        self.ksp.solve(self.rhs,self.answer)
+        self.ksp.solve(rhs,answer)
         solved = perf_counter()
-        # Verify the constrained system after restoring the exact trace.
-        self.answer.array[self.fixed_mixed] = prescribed
-        if self.pressure_space=="zero_outlet":
-            self.answer.array[self.pressure[layout.outlet_dofs]] = 0.
-        self.matrix.mult(self.answer,self.residual)
-        self.residual.axpy(-1.,self.rhs)
+        answer.array[fixed] = prescribed
+        matrix.mult(answer,self.residual)
+        self.residual.axpy(-1.,rhs)
         reason = int(self.ksp.getConvergedReason())
-        residual,norm = self.residual.norm(),self.rhs.norm()
-        if reason<=0 or not np.isfinite([residual,norm]).all() or residual>1.1e-14+2e-10*norm:
-            raise RuntimeError(f'coupled Oseen solve failed: reason {reason}, residual {residual}, RHS {norm}')
+        residual,norm = self.residual.norm(),rhs.norm()
+        valid = bool(reason>0 and np.isfinite([residual,norm]).all() and residual<=1.1e-14+2e-10*norm)
+        row = dict(assembly_s=assembly_s,pc_setup_s=prepared-start,solve_s=solved-prepared,
+                   residual_s=perf_counter()-solved,residual=float(residual) if np.isfinite(residual) else None,
+                   rhs_norm=float(norm) if np.isfinite(norm) else None,
+                   reason=reason,iterations=self.ksp.getIterationNumber(),preconditioner_switch=rebuild,
+                   linear_accepted=valid)
+        records.append(row)
+        if not valid:
+            raise RuntimeError(f'coupled flow solve failed: reason {reason}, residual {residual}, RHS {norm}')
+        return row
+
+    def step(self, *, refresh_preconditioner=False):
+        start = perf_counter()
+        layout = self.layout
+        time, startup = self._prepare_step()
+        fixed,prescribed = self._oseen_system(self.form)
+        row = self._linear_trial(self.matrix,self.rhs,self.answer,fixed,prescribed,startup,
+                                 refresh_preconditioner,perf_counter()-start,[])
         layout.velocity.x.array[:] = self.answer.array[self.velocity]
         layout.pressure.x.array[:] = self.answer.array[self.pressure]
         layout.divergence_rhs.set(0.)
@@ -140,11 +169,9 @@ class PreparedCoupledOseen:
         layout.older.x.array[:] = layout.previous.x.array
         layout.previous.x.array[:] = layout.velocity.x.array
         layout.step_number += 1
-        return dict(time=time,pressure_time=time,step=layout.step_number,
-                    assembly_s=assembled-start,pc_setup_s=prepared-assembled,solve_s=solved-prepared,
-                    residual_s=perf_counter()-solved,residual=residual,rhs_norm=norm,
-                    reason=reason,iterations=self.ksp.getIterationNumber(),preconditioner_switch=rebuild,
+        return dict(row,time=time,pressure_time=time,step=layout.step_number,
                     weak_divergence=divergence,boundary_error=0.,integrator_s=perf_counter()-start)
+
 
 
 class OutletPressureRestriction:
