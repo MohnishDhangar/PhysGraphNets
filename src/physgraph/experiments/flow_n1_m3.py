@@ -114,6 +114,16 @@ def run_worker(job_path):
                                     field_bytes=sum(a.nbytes for a in (*reference.u.values(),*reference.p.values())),
                                     pre_request_process_high_water_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
                                     torch_loaded="torch" in sys.modules)
+            _atomic(folder/"reference_memory.json",reference_memory)
+
+        def memory(event, step=None):
+            fields = {}
+            for line in Path("/proc/self/status").read_text().splitlines():
+                name, _, value = line.partition(":")
+                if name in ("VmRSS","VmHWM"):
+                    fields[name] = int(value.split()[0])*1024
+            with (folder/"memory_events.jsonl").open("a") as log:
+                log.write(json.dumps(dict(event=event,step=step,monotonic_s=perf_counter(),**fields))+"\n")
         emitted, locked = schedule(reference, screen)
         if job["kind"] in ("smoke", "profile"):
             ids = list(range(job["start"]+1, job["last"]+1))
@@ -131,7 +141,9 @@ def run_worker(job_path):
             _atomic(folder/"timing.json", dict(phase=phase, monotonic_s=at, measured_s=measured_s))
 
         run = _request(reference,job["arm"],job["start"],job["last"],ids,locked,screen,
-                       folder/"fields.npz",max_seconds=job["cap_s"],defer_scoring=True,timing_event=timing)
+                       folder/"fields.npz",max_seconds=job["cap_s"],defer_scoring=True,timing_event=timing,
+                       output_observer=None if profile_interval is None else reference.lift,
+                       memory_event=None if profile_interval is None else memory)
         if run["status"] == "completed":
             _validate_steps(run, job, reference.dt)
             if job["kind"] == "cold":

@@ -61,7 +61,7 @@ class Reference:
             row,trace = self.lift.row(step*self.dt,self.u[step],self.p[step])
             self.rows[step],self.traces[step] = row,trace
         self.published = published_comparison({},self.case,0.)["reference"]
-        self.restriction = OutletPressureRestriction(self.space)
+        self.restriction = OutletPressureRestriction(self.space) if profile_interval is None else None
 
     def locked_score(self,ids,fields,rows,protocol):
         truth = dict(velocity=np.asarray([self.u[i] for i in ids]),pressure=np.asarray([self.p[i] for i in ids]))

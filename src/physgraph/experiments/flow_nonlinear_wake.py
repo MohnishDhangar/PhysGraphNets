@@ -163,15 +163,21 @@ def _sustained_errors(rows,points,protocol,count):
 
 
 def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,*,max_seconds,
-             defer_scoring=False,timing_event=None):
+             defer_scoring=False,timing_event=None,output_observer=None,memory_event=None):
     setup_start = perf_counter()
     if timing_event is not None:
         timing_event("measured",setup_start)
     solver = PreparedWakeStep(reference.mesh,reference.case,reference.dt,arm,
                               max_divergence=reference_protocol["max_weak_divergence"])
-    observer = CylinderLift(reference.space,reference.case)
+    if memory_event is not None:
+        memory_event("solver_constructed")
+    observer = CylinderLift(reference.space,reference.case) if output_observer is None else output_observer
+    if memory_event is not None:
+        memory_event("field_observer_ready")
     projector = PrescribedTraceVelocityProjection(observer.monitor.ops,
                   np.concatenate(list(observer.monitor.fixed.values())))
+    if memory_event is not None:
+        memory_event("output_projection_ready")
     history = _seed(reference,solver,start)
     stage = dict(setup_s=perf_counter()-setup_start,advance_s=0.,native_fields_s=0.,
                  projection_s=0.,physical_output_checks_s=0.,serialization_s=0.,offline_scoring_s=0.)
@@ -187,6 +193,8 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
             failure = dict(step=i,reason="request wall budget exhausted",budget_s=max_seconds)
             break
         try:
+            if memory_event is not None:
+                memory_event("advance_start",i)
             step = solver.step(refresh_preconditioner=(i-1)%cadence==0)
         except RuntimeError as exc:
             steps.append(solver.last_attempt)
@@ -194,6 +202,8 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
             failure = dict(step=i,reason=str(exc))
             break
         stage["advance_s"] += perf_counter()-measured
+        if memory_event is not None:
+            memory_event("advance_complete",i)
         steps.append(step)
         if i not in output_set:
             continue
@@ -224,6 +234,8 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
             errors.append(_score_frame(reference,observer,i,u,p,row,trace,scales))
             stage["offline_scoring_s"] += perf_counter()-measured
     c = solver.layout.velocity_to_canonical
+    if memory_event is not None:
+        memory_event("serialization_start")
     measured = perf_counter()
     uv = dict(velocity=np.asarray(velocity),pressure=np.asarray(pressure))
     actual = field_set.intersection(indices)

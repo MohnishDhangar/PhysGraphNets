@@ -1,5 +1,6 @@
 """Bounded archive-residency diagnostic using the established M3 profile worker."""
 import os
+from math import ceil
 from pathlib import Path
 
 from physgraph.experiments.flow_n1_m3 import (
@@ -47,6 +48,8 @@ def run_profiles(plan, config, archive, prior_paths, output, max_requests):
                 or any(a["kind"]!="profile" or "charged_s" not in a for a in run["attempts"])):
             raise ValueError("prior attempts must be the archived profile stops")
     previous = sum(a["charged_s"] for run in prior for a in run["attempts"])
+    prior_peaks = [a.get("peak_sampled_worker_rss_bytes") or 0 for run in prior for a in run["attempts"]]
+    minimum_retry_ceiling = ceil(cfg["resource_margin"]*max(prior_peaks))
     source = environment_manifest()
     if source["git_dirty"] is not False:
         raise ValueError("commit the diagnostic revision before launching")
@@ -91,8 +94,10 @@ def run_profiles(plan, config, archive, prior_paths, output, max_requests):
             available,effective = _memory_headroom()
             ceiling = effective-cfg["memory_reserve_mib"]*MIB
             cap = cfg["profile_request_s"]
-            if ceiling<=0 or cap>state["remaining_s"]:
+            if ceiling<=0 or ceiling<minimum_retry_ceiling or cap>state["remaining_s"]:
                 state["status"] = "resources_blocked"
+                state["blocked_launch"] = dict(host_available_bytes=available,ceiling_bytes=ceiling,
+                    minimum_retry_ceiling_bytes=minimum_retry_ceiling,planned_cap_s=cap)
                 break
             key = f"profile_{start}_{arm}"
             job = dict(key=key,kind="profile",arm=arm,start=start,last=start+cfg["profile_steps"],
