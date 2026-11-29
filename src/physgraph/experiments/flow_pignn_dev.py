@@ -12,8 +12,8 @@ from physgraph.datasets.flow_pignn import FlowMeshSample, FlowState, FlowTraject
 from physgraph.evaluation.flow_model_screen import ScreenChecks
 from physgraph.evaluation.flow_pignn import evaluate_flow, summarize_attempts
 from physgraph.experiments.cylinder_split import _runtime_identity
-from physgraph.experiments.flow_model_screen import _case, _read_seeds, _run_arm
-from physgraph.fem.stokes import taylor_hood_space
+from physgraph.experiments.flow_model_screen import _run_arm
+from physgraph.experiments.flow_reference import _case, _read_seeds, _reference, _verified
 from physgraph.io.flow_archive import _save
 from physgraph.io.manifest import environment_manifest, write_manifest
 from physgraph.mesh.cylinder_flow import cylinder_flow_mesh
@@ -27,32 +27,10 @@ CONTROLS = ("persistence", "meshgraph", "coarse_native", "fine_oseen",
 NUMERICAL = ("coarse_native", "fine_oseen", "fine_oseen_projected", "fine_bdf2")
 
 
-def _verified(path, expected):
-    if file_sha256(path) != expected:
-        raise ValueError(f"archive or config digest mismatch: {path}")
-    return path
-
-
 def _mesh(mesh, case):
     return FlowMeshSample(mesh, physical_id=identity(asdict(case)), length=case.height,
                           speed=case.peak_speed, viscosity=case.viscosity,
                           boundary_velocity=case.boundary_velocity)
-
-
-def _reference(path, digest, protocol, coarse):
-    _verified(path, digest)
-    mesh, seeds = _read_seeds(path, protocol, coarse)
-    space = taylor_hood_space(mesh)
-    level = protocol["coarse_level" if coarse else "fine_level"]
-    with np.load(path, allow_pickle=False) as data:
-        metadata = json.loads(str(data["metadata"]))
-        if (metadata["level"] != level or metadata["dt"] != protocol["reference_dt"]
-                or metadata["scheme"] != "BDF2 with BE startup"
-                or metadata["outlet"] != "zero Laplacian conormal"
-                or not np.array_equal(data["velocity_nodes"], space.points)
-                or not np.array_equal(data["velocity_cells"], space.cells)):
-            raise ValueError("reference scheme or native DOF ordering mismatch")
-    return mesh, seeds
 
 
 def _training_windows(path, info, protocol, frames, *, include_exact_startup=False):

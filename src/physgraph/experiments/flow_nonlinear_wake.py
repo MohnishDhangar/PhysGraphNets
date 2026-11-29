@@ -12,8 +12,7 @@ import numpy as np
 
 from physgraph.evaluation.flow_wake_lift import CylinderLift, phase_metrics
 from physgraph.experiments.cylinder_split import _runtime_identity
-from physgraph.experiments.flow_graded_coarse import mesh_fingerprint
-from physgraph.experiments.flow_pignn_dev import _verified
+from physgraph.experiments.flow_reference import _verified, mesh_fingerprint
 from physgraph.experiments.flow_pressure_lift import Reference, rms_mass
 from physgraph.fem.coupled_oseen import PreparedCoupledOseen
 from physgraph.fem.nonlinear_wake import ARMS, PreparedWakeStep

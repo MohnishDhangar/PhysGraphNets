@@ -11,9 +11,8 @@ from physgraph.evaluation.cylinder_flow import published_comparison
 from physgraph.evaluation.flow_wake_lift import CylinderLift, phase_metrics
 from physgraph.evaluation.stokes import stokes_boundary_integrals
 from physgraph.experiments.cylinder_split import _runtime_identity
-from physgraph.experiments.flow_graded_coarse import _score, mesh_fingerprint
-from physgraph.experiments.flow_model_screen import _solver
-from physgraph.experiments.flow_pignn_dev import _reference, _verified
+from physgraph.experiments.flow_graded_coarse import _score
+from physgraph.experiments.flow_reference import _reference, _solver, _verified, mesh_fingerprint
 from physgraph.fem.coupled_oseen import OutletPressureRestriction, PreparedCoupledOseen
 from physgraph.fem.flow_transfer import field_mass
 from physgraph.fem.prepared_bdf2 import PreparedBDF2
@@ -33,8 +32,9 @@ def rms_mass(mass,error):
 
 class Reference:
     """Only archived states on the native 5 ms monolithic grid."""
-    def __init__(self,path,cfg,protocol):
-        self.mesh,self.seeds = _reference(path,cfg["reference_sha256"],protocol,False)
+    def __init__(self,path,cfg,protocol,*,profile_interval=None):
+        self.mesh,self.seeds = _reference(path,cfg["reference_sha256"],protocol,False,
+                                          include_seeds=profile_interval is None)
         self.case = CylinderFlowCase()
         self.space = taylor_hood_space(self.mesh)
         self.lift = CylinderLift(self.space,self.case)
@@ -44,10 +44,16 @@ class Reference:
         self.wake_ids = list(range(round(cfg["dense_from"]/self.dt),self.final+1))
         self.restarts = [round(t/self.dt) for t in cfg["restarts"]]
         self.short_steps = round(cfg["restart_duration"]/self.dt)
-        steps = set(self.wake_ids)
-        for k in self.restarts:
-            steps.update(range(max(k-1,0),k+self.short_steps+1))
-        steps.update([self.final-1,self.final-2])
+        if profile_interval is None:
+            steps = set(self.wake_ids)
+            for k in self.restarts:
+                steps.update(range(max(k-1,0),k+self.short_steps+1))
+            steps.update([self.final-1,self.final-2])
+        else:
+            first,last = profile_interval
+            if not 0 <= first < last <= self.final:
+                raise ValueError("profile interval must lie on the reference grid")
+            steps = set(range(max(0,first-1),last+1))
         self.u = array_frames(path,"velocity",list(steps))
         self.p = {k+1:v for k,v in array_frames(path,"pressure",[j-1 for j in steps if j]).items()}
         self.rows,self.traces = {},{}

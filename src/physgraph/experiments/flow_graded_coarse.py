@@ -1,6 +1,5 @@
 """Paired DFG CPU screen for mesh grading and timestep cost."""
 from dataclasses import asdict
-from hashlib import sha256
 import json
 from pathlib import Path
 import resource
@@ -11,8 +10,7 @@ import numpy as np
 from physgraph.evaluation.flow_model_screen import ScreenChecks
 from physgraph.evaluation.flow_pignn import evaluate_flow, summarize_attempts
 from physgraph.experiments.cylinder_split import _runtime_identity
-from physgraph.experiments.flow_model_screen import _initial_pressure, _solver
-from physgraph.experiments.flow_pignn_dev import _reference, _verified
+from physgraph.experiments.flow_reference import _initial_pressure, _reference, _solver, _verified, mesh_fingerprint
 from physgraph.fem.flow_transfer import velocity_pressure_interpolators
 from physgraph.fem.stokes import taylor_hood_space
 from physgraph.fem.velocity_projection import DiagonalMassVelocityProjection, PrescribedTraceVelocityProjection
@@ -23,13 +21,6 @@ from physgraph.mesh.cylinder_flow_graded import graded_cylinder_flow_mesh
 from physgraph.mesh.quality import mesh_quality
 from physgraph.physics.cylinder_flow import CylinderFlowCase
 from physgraph.profiling.flow_linear import file_sha256
-
-
-def mesh_fingerprint(mesh):
-    digest = sha256()
-    for array in (mesh.nodes, mesh.triangles, mesh.boundary_edges, mesh.boundary_edge_tags):
-        digest.update(np.ascontiguousarray(array).tobytes())
-    return digest.hexdigest()
 
 
 def _archive_history(solver, previous, older, p, time, path):

@@ -6,8 +6,7 @@ import zipfile
 import numpy as np
 
 from physgraph.evaluation.flow_model_screen import ScreenChecks, score_screen
-from physgraph.experiments.flow_graded_coarse import mesh_fingerprint
-from physgraph.experiments.flow_pignn_dev import _verified
+from physgraph.experiments.flow_reference import _verified, mesh_fingerprint
 from physgraph.experiments.flow_pressure_lift import Reference
 from physgraph.mesh.cylinder_flow import cylinder_flow_mesh
 from physgraph.mesh.quality import mesh_quality
@@ -25,13 +24,13 @@ def frozen_settings():
             json.loads(_verified(CONFIG / "flow_model_screen.json", SCREEN).read_text()))
 
 
-def reference_for(config, path):
+def reference_for(config, path, *, profile_interval=None):
     original, screen = frozen_settings()
     level = config["level"]
     if level == 8 and config["archive_sha256"] != LEVEL8:
         raise ValueError("a different level-8 archive is incompatible")
     reference = Reference(path, original | {"reference_sha256": config["archive_sha256"]},
-                          screen | {"fine_level": level})
+                          screen | {"fine_level": level},profile_interval=profile_interval)
     if reference.final != 1232 or reference.dt != .005:
         raise ValueError("expected 1232 steps on the frozen grid")
     return reference, screen, original

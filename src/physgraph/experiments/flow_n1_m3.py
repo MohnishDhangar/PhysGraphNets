@@ -20,7 +20,7 @@ from physgraph.experiments.flow_m3_reference import (
     FROZEN, HISTORICAL, ROOT, SCREEN, reference_for, rescore, schedule, verify_reference,
 )
 from physgraph.experiments.flow_nonlinear_wake import _plot_runs, _request, _sustained_errors
-from physgraph.experiments.flow_pignn_dev import _verified
+from physgraph.experiments.flow_reference import _verified
 from physgraph.io.manifest import environment_manifest
 from physgraph.profiling.flow_linear import file_sha256
 
@@ -101,7 +101,19 @@ def run_worker(job_path):
         if job["arm"] not in ("N1", "Nstar") or not 0 <= job["start"] < job["last"] <= 1232:
             raise ValueError("invalid worker arm or time interval")
         archive = Path(job["archive"])
-        reference, screen, original = reference_for(cfg, archive)
+        profile_interval = None
+        if job.get("profile_reference_only"):
+            starts = [round(t/.005) for t in cfg.get("profile_start_s",())]
+            if (job["kind"]!="profile" or job["level"]!=16 or job["start"] not in starts
+                    or job["last"]-job["start"]!=cfg["profile_steps"]):
+                raise ValueError("scoped reference is only available for protocol level-16 profiles")
+            profile_interval = job["start"],job["last"]
+        reference, screen, original = reference_for(cfg, archive,profile_interval=profile_interval)
+        if profile_interval is not None:
+            reference_memory = dict(velocity_frames=len(reference.u),pressure_frames=len(reference.p),
+                                    field_bytes=sum(a.nbytes for a in (*reference.u.values(),*reference.p.values())),
+                                    pre_request_process_high_water_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+                                    torch_loaded="torch" in sys.modules)
         emitted, locked = schedule(reference, screen)
         if job["kind"] in ("smoke", "profile"):
             ids = list(range(job["start"]+1, job["last"]+1))
@@ -132,6 +144,8 @@ def run_worker(job_path):
                 run["stages"]["independent_rescore_s"] = perf_counter()-scoring
         run["peak_process_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
         run["runtime"] = runtime
+        if profile_interval is not None:
+            run["scoped_reference"] = reference_memory
         run["revision"] = source["code_revision"]
         run["source_sha256"] = source["source_sha256"]
         run["started_utc"] = job["started_utc"]
