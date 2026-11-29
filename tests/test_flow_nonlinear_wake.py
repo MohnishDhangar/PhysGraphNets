@@ -168,3 +168,28 @@ def test_restart_and_failed_solve_are_transactional(cylinder,monkeypatch):
     solver.step()
     for a,b in zip(restart.fields(),solver.fields(),strict=True):
         np.testing.assert_allclose(a,b,atol=1e-11,rtol=0.)
+
+
+def test_pressure_plots_select_physical_frames_by_grid_index(tmp_path,monkeypatch):
+    from physgraph.experiments import flow_nonlinear_wake as run
+
+    dt = .005
+    steps = (1138,1220)
+    times = np.array([i*dt for i in steps])
+    assert times[-1]!=6.1
+    rows = [dict(time=float(t)) for t in times]
+    profile = np.array([[1.,2.],[3.,4.]])
+    np.savez(tmp_path/"trace.npz",times=times,cylinder_pressure=profile)
+    reference = SimpleNamespace(dt=dt,rows=dict(zip(steps,rows)),traces=dict(zip(steps,profile)),
+                                lift=SimpleNamespace(theta=np.arange(2.)))
+
+    def inspect(output,wake,phase,angular,**kwargs):
+        assert angular["times"]==[5.69,6.1]
+        np.testing.assert_array_equal(angular["sampled"]["N1"],profile)
+        np.testing.assert_array_equal(angular["sampled"]["reference"],profile)
+        return ["cylinder_pressure.png"]
+
+    monkeypatch.setattr(run,"save_wake_plots",inspect)
+    cfg = dict(dense_from=4.,trace_times=[5.69,6.1])
+    runs = {"N1":dict(rows=rows,status="completed",archive="trace.npz",phase={})}
+    assert run._plot_runs(tmp_path,reference,cfg,runs,"plots")==["plots/cylinder_pressure.png"]

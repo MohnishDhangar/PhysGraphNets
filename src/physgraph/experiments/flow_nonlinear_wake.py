@@ -267,16 +267,17 @@ def _plot_runs(output,reference,cfg,runs,prefix):
         return []
     times = [r["time"] for r in next(iter(mapping.values()))["rows"] if r["time"]>=cfg["dense_from"]]
     ids = [round(t/reference.dt) for t in times]
-    planned = [t for t in cfg["trace_times"] if t in times]
+    grid = set(ids)
+    planned = [(t,round(t/reference.dt)) for t in cfg["trace_times"] if round(t/reference.dt) in grid]
     wake = {"reference":[reference.rows[i] for i in ids]}
-    traces = {"reference":[reference.traces[round(t/reference.dt)] for t in planned]}
+    traces = {"reference":[reference.traces[i] for _,i in planned]}
     for arm,row in mapping.items():
         wake[arm] = [r for r in row["rows"] if r["time"] in times]
         with np.load(output/row["archive"],allow_pickle=False) as archive:
-            traces[arm] = [archive["cylinder_pressure"][np.flatnonzero(archive["times"]==t)[0]]
-                           for t in planned]
+            archive_indices = {round(t/reference.dt):j for j,t in enumerate(archive["times"])}
+            traces[arm] = [archive["cylinder_pressure"][archive_indices[i]] for _,i in planned]
     files = save_wake_plots(base,wake,{k:v["phase"] for k,v in mapping.items()},
-                           dict(times=planned,theta=reference.lift.theta,sampled=traces),
+                           dict(times=[t for t,_ in planned],theta=reference.lift.theta,sampled=traces),
                            include_total_and_viscous=True)
     return [str(Path(prefix)/name) for name in files]
 
