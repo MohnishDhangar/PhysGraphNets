@@ -85,6 +85,18 @@ class Reference:
                 outlet=self.lift.outlet_residual(u,p),**weak))
         return result
 
+    def convection_defect(self,path):
+        """Swap only the advecting velocity on the archived momentum rows."""
+        indices = [round(t/self.dt) for t in (.02,3.,4.,4.4,4.7,5.,5.5,6.,6.16)]
+        velocity = array_frames(path,"velocity",[j for i in indices for j in (i-2,i-1,i)])
+        rows = []
+        for i in indices:
+            state = (velocity[i],self.p[i],velocity[i-1],velocity[i-2],self.dt)
+            _, implicit = self.lift.weak_reaction(*state)
+            _, extrapolated = self.lift.weak_reaction(*state,oseen=True)
+            rows.append(dict(time=i*self.dt,fully_implicit=implicit,extrapolated=extrapolated))
+        return rows
+
 
 def _solver_for(reference,mode,dt):
     if mode in ("split_lagged","split_refresh"):
@@ -248,8 +260,11 @@ def _plot(output,reference,runs,cfg,phase):
     return save_wake_plots(output,wake,phase,dict(times=times,theta=reference.lift.theta,sampled=traces))
 
 
-def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=None,autonomous_dir=None):
+def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=None,autonomous_dir=None,
+                      *,convection_only=False):
     begun = perf_counter()
+    if convection_only and (diagnostics_dir is not None or autonomous_dir is not None):
+        raise ValueError("convection diagnostic runs separately from trajectory replay")
     config_path,archive,previous_path,output = map(Path,(config_path,archive,previous_path,output))
     digest = file_sha256(config_path)
     if config_path.with_suffix(".sha256").read_text().split()!=[digest,config_path.name]:
@@ -290,6 +305,10 @@ def run_pressure_lift(config_path,archive,previous_path,output,diagnostics_dir=N
         reference = Reference(archive,cfg,protocol)
         metrics["mesh"] = dict(sha256=mesh_fingerprint(reference.mesh),quality=mesh_quality(reference.mesh),
                                velocity_dofs=2*len(reference.space.points),pressure_dofs=len(reference.mesh.nodes))
+        if convection_only:
+            metrics["rows"] = reference.convection_defect(archive)
+            metrics["status"] = "convection_diagnostic_complete"
+            return record()
         if autonomous_dir is None:
             ref_path = output/"reference_wake_trace.npz"
             items = [reference.rows[i] for i in reference.wake_ids]
