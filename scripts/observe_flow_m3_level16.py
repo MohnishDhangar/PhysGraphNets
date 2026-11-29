@@ -129,6 +129,32 @@ def ledger(old, attempts):
                 preflight_charge_s=0, charging="sealed controller measured time or its failed-attempt charge")
 
 
+def previous_attempts(context):
+    old = Path(context["old"])
+    records = list(load(old)["attempts"])
+    seen = {(a["key"],a["started_utc"]) for a in records}
+    sources = {HISTORICAL_STOP}
+    for expected, file in context.get("prior",[]):
+        path = Path(file)
+        verify(path,expected)
+        if expected in sources or path == Path(context["study"])/"manifest.json":
+            raise ValueError("duplicate or active prior study")
+        sources.add(expected)
+        prior = load(path)
+        if (prior.get("level")!=16 or prior.get("source_sha256")!=SOURCE
+                or prior.get("level8_manifest_sha256")!=GATE or prior.get("protocol_sha256")!=PROTOCOL
+                or prior.get("reference",{}).get("archive_sha256")!=ARCHIVE):
+            raise ValueError("prior study differs from the sealed comparison")
+        for attempt in prior["attempts"]:
+            identity = attempt["key"],attempt["started_utc"]
+            if (identity in seen or attempt["kind"]!="profile"
+                    or attempt["status"]=="running" or "charged_s" not in attempt):
+                raise ValueError("duplicate, active or non-profile prior attempt")
+            seen.add(identity)
+            records.append(attempt)
+    return {"attempts":records}
+
+
 def validate_binding(root, gate, old, state):
     actual = subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip()
     if actual != REVISION or subprocess.check_output(["git","status","--porcelain"],cwd=root):
@@ -183,7 +209,7 @@ def bootstrap(invocation):
     gate, old = (Path(context[k]) for k in ("gate","old"))
     state = load(study/"manifest.json")
     cfg = validate_binding(root,gate,old,state)
-    budget = ledger(load(old),state["attempts"])
+    budget = ledger(previous_attempts(context),state["attempts"])
     sys.path.insert(0,str(root/"src"))
     from physgraph.io.manifest import environment_manifest
     if environment_manifest()["source_sha256"] != SOURCE:
@@ -219,6 +245,7 @@ def bootstrap(invocation):
         if (not admission["admitted"] or len(profiles)!=8 or len(cold)>=2
                 or any(a["status"] not in ("completed","accuracy_failure") for a in cold)
                 or not all(a["status"]=="completed" for a in profiles)
+                or admission["ledger"]["prior"]!=budget["prior"]
                 or [a["result_sha256"] for a in profiles]!=admission["profile_hashes"]
                 or admission["study"]!=str(study) or admission["source_sha256"]!=SOURCE
                 or admission["protocol_sha256"]!=PROTOCOL):
@@ -365,7 +392,8 @@ def watch(process, invocation, study):
         setup_sampled_rss_peak_bytes=setup_rss,
         host_min_available_bytes=host_min,controller_sampled_rss_peak_bytes=controller_max,
         cgroup_before=before,cgroup_after=after,cgroup_sampled_current_peak_bytes=peaks,
-        cgroup_event_deltas=event_deltas,ledger=ledger(load(Path(load(invocation/"context.json")["old"])),end["attempts"])))
+        cgroup_event_deltas=event_deltas,
+        ledger=ledger(previous_attempts(load(invocation/"context.json")),end["attempts"])))
 
 
 def main():
@@ -374,6 +402,7 @@ def main():
     parser.add_argument("--run",type=Path,required=True)
     for key in ("root","study","gate","old","archive","admission"):
         parser.add_argument("--"+key,type=Path)
+    parser.add_argument("--prior",action="append",nargs=2,default=[],metavar=("SHA256","MANIFEST"))
     args=parser.parse_args()
     if args.action=="bootstrap":
         try:
@@ -383,6 +412,8 @@ def main():
             return 3
     context={k:str(getattr(args,k).resolve()) for k in ("root","study","gate","old","archive","admission")
              if getattr(args,k) is not None}
+    if args.prior:
+        context["prior"] = [[expected,str(Path(file).resolve())] for expected,file in args.prior]
     if not {"root","study","gate","old","archive"}<=context.keys():
         parser.error("--root, --study, --gate, --old and --archive are required")
     if args.action=="cold" and "admission" not in context:

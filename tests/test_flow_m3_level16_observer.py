@@ -82,3 +82,89 @@ def test_profile_schedule_does_not_continue_after_stop():
     with pytest.raises(m3.BudgetRefusal):
         m3.next_profile([one | {"status":"memory_cap"}])
     assert sum(m3.PHASE_STEPS)==1232
+
+
+def test_replay_carries_prior_stops_and_rejects_duplicates(tmp_path):
+    old=tmp_path/"old.json"
+    old.write_text('{"attempts":[{"key":"p","started_utc":"t1","status":"memory_cap","charged_s":1.995}]}')
+    carried=tmp_path/"carried.json"
+    m3.publish(carried,dict(level=16,source_sha256=m3.SOURCE,level8_manifest_sha256=m3.GATE,
+                           protocol_sha256=m3.PROTOCOL,reference={"archive_sha256":m3.ARCHIVE},
+                           attempts=[dict(key="p",started_utc="t2",kind="profile",
+                                          status="memory_cap",charged_s=2.447)]))
+    binding=[m3.digest(carried),str(carried)]
+    context=dict(old=str(old),study=str(tmp_path/"fresh"),prior=[binding])
+    budget=m3.ledger(m3.previous_attempts(context),[])
+    assert budget["consumed_s"]==pytest.approx(4.442)
+    with pytest.raises(ValueError,match="duplicate"):
+        m3.previous_attempts(context | {"prior":[binding,binding]})
+    with pytest.raises(ValueError,match="expected"):
+        m3.previous_attempts(context | {"prior":[["bad",str(carried)]]})
+
+
+def test_binding_rejects_worktree_or_preflight_identity_disagreement(tmp_path,monkeypatch):
+    root=tmp_path/"sealed"
+    root.mkdir()
+    gate=tmp_path/"gate.json"
+    m3.publish(gate,{"gate":{"passed":True}})
+    old=tmp_path/"old.json"
+    commands=[]
+    def git(argv,**kwargs):
+        commands.append(argv)
+        return m3.REVISION if argv[1]=="rev-parse" else ""
+    monkeypatch.setattr(m3.subprocess,"check_output",git)
+    observed=[]
+    monkeypatch.setattr(m3,"verify",lambda path,digest:observed.append((path.name,digest)))
+    state=dict(source_sha256=m3.SOURCE,level8_manifest_sha256=m3.GATE,
+               protocol_sha256=m3.PROTOCOL,reference={"archive_sha256":m3.ARCHIVE})
+    assert m3.validate_binding(root,gate,old,state).name=="flow_n1_m3_level16.json"
+    assert ("gate.json",m3.GATE) in observed and ("flow_model_screen.json",m3.SCREEN) in observed
+    with pytest.raises(ValueError,match="binding"):
+        m3.validate_binding(root,gate,old,state | {"source_sha256":"changed"})
+    with pytest.raises(ValueError,match="binding"):
+        m3.validate_binding(root,gate,old,state | {"level8_manifest_sha256":"changed"})
+    monkeypatch.setattr(m3.subprocess,"check_output",lambda *a,**k:"other")
+    with pytest.raises(ValueError,match="worktree"):
+        m3.validate_binding(root,gate,old,state)
+
+
+def test_phase_observation_keeps_offline_scoring_separate(tmp_path):
+    import os
+
+    pid=os.getpid()
+    assert m3.observed_phase(tmp_path,pid)=="process_bootstrap_and_reference_loading"
+    marker=tmp_path/"timing.json"
+    m3.publish(marker,{"phase":"measured"})
+    assert m3.observed_phase(tmp_path,pid)=="measured_solver_and_interleaved_outputs"
+    with (tmp_path/"fields.npz").open("w"):
+        assert m3.observed_phase(tmp_path,pid)=="measured_artifact_serialization_fd_observed"
+    m3.publish(marker,{"phase":"offline"})
+    assert m3.observed_phase(tmp_path,pid)=="offline_scoring_and_final_record"
+
+
+def test_observer_retains_failed_attempt_when_samples_disappear(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+
+    invocation,study=tmp_path/"invocation",tmp_path/"study"
+    invocation.mkdir()
+    study.mkdir()
+    old=tmp_path/"old.json"
+    m3.publish(old,{"attempts":[dict(key="old",started_utc="t1",status="memory_cap",charged_s=1.995)]})
+    m3.publish(invocation/"context.json",{"old":str(old)})
+    m3.publish(invocation/"launch.json",{"application_rss_ceiling_bytes":900})
+    m3.publish(study/"manifest.json",{"attempts":[]})
+    result=dict(dir="p",key="p",status="memory_cap",process_rc=-9,charged_s=2.447,cap_s=150)
+    def complete():
+        m3.publish(study/"manifest.json",{"attempts":[result]})
+        return 1
+    process=SimpleNamespace(pid=42,poll=complete,returncode=1)
+    monkeypatch.setattr(m3,"cgroups",lambda pid:{})
+    monkeypatch.setattr(m3,"worker_pid",lambda pid:(None,None))
+    monkeypatch.setattr(m3,"host",lambda:{"MemAvailable":123})
+    monkeypatch.setattr(m3,"proc_status",lambda pid:{})
+    m3.watch(process,invocation,study)
+    outcome=m3.load(invocation/"observation.json")
+    assert outcome["classification"]=="application_rss_cutoff"
+    assert outcome["worker_high_water_observed_bytes"] is None
+    assert outcome["result"]==result
+    assert outcome["ledger"]["consumed_s"]==pytest.approx(4.442)
