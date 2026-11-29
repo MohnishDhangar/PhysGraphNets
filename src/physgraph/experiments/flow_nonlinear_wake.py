@@ -163,8 +163,11 @@ def _sustained_errors(rows,points,protocol,count):
     return first
 
 
-def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,*,max_seconds):
+def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,*,max_seconds,
+             defer_scoring=False,timing_event=None):
     setup_start = perf_counter()
+    if timing_event is not None:
+        timing_event("measured",setup_start)
     solver = PreparedWakeStep(reference.mesh,reference.case,reference.dt,arm,
                               max_divergence=reference_protocol["max_weak_divergence"])
     observer = CylinderLift(reference.space,reference.case)
@@ -178,6 +181,7 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
     indices,steps,rows,traces,errors,velocity,pressure = [],[],[],[],[],[],[]
     scales = _scales(reference)
     failure = None
+    deferred = []
     for i in range(start+1,last+1):
         measured = perf_counter()
         if measured-setup_start-stage["offline_scoring_s"]>max_seconds:
@@ -214,9 +218,12 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
             velocity.append(u)
             pressure.append(p)
         stage["physical_output_checks_s"] += perf_counter()-measured
-        measured = perf_counter()
-        errors.append(_score_frame(reference,observer,i,u,p,row,trace,scales))
-        stage["offline_scoring_s"] += perf_counter()-measured
+        if defer_scoring:
+            deferred.append((i,u,p,row,trace))
+        else:
+            measured = perf_counter()
+            errors.append(_score_frame(reference,observer,i,u,p,row,trace,scales))
+            stage["offline_scoring_s"] += perf_counter()-measured
     c = solver.layout.velocity_to_canonical
     measured = perf_counter()
     uv = dict(velocity=np.asarray(velocity),pressure=np.asarray(pressure))
@@ -230,7 +237,13 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
           pressure=np.asarray([] if checkpoint_p is None else checkpoint_p),step=solver.step_number,
           dt=reference.dt,arm=arm,mesh_sha256=mesh_fingerprint(reference.mesh))
     stage["serialization_s"] += perf_counter()-measured
-    wall = perf_counter()-setup_start
+    measured_end = perf_counter()
+    wall = measured_end-setup_start-stage["offline_scoring_s"]
+    if timing_event is not None:
+        timing_event("offline",measured_end,wall)
+    offline_start = perf_counter()
+    for i,u,p,row,trace in deferred:
+        errors.append(_score_frame(reference,observer,i,u,p,row,trace,scales))
     scores = []
     if failure is None and locked:
         for selected in (locked[:8],locked[8:]):
@@ -240,13 +253,16 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
                 scores.append(reference.locked_score(selected,{k:v[field_ids] for k,v in uv.items()},
                                                       [rows[i] for i in row_ids],reference_protocol))
     dense = [j for j,i in enumerate(indices) if i>=reference.wake_ids[0]]
+    phase = _phase_summary(reference,[indices[j] for j in dense],[rows[j] for j in dense],scales)
+    if defer_scoring:
+        stage["offline_scoring_s"] = perf_counter()-offline_start
     return dict(arm=arm,status="completed" if failure is None else "failed",failure=failure,history=history,
                 solved_steps=solver.step_number-start,requested_steps=last-start,rows=rows,
                 per_step=steps,errors=errors,stages=stage,linear=_summarize_steps(steps),scores=scores,
-                request_s=wall-stage["offline_scoring_s"],peak_process_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+                request_s=wall,peak_process_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
                 archive=path.name,sha256=file_sha256(path),output_bytes=path.stat().st_size,
                 checkpoint=checkpoint.name,checkpoint_sha256=file_sha256(checkpoint),
-                phase=_phase_summary(reference,[indices[j] for j in dense],[rows[j] for j in dense],scales))
+                phase=phase)
 
 
 def _cost_projection(row,final,emitted):
