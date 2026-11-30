@@ -11,6 +11,7 @@ from physgraph.experiments.flow_m4_forecast import forecast
 from physgraph.experiments.flow_m4_workload import geometry, geometry_record, load_protocol, output_schedule
 from physgraph.experiments.flow_n1_m3 import _exclusive
 from physgraph.fem.stokes_boundary import stokes_facets
+from physgraph.profiling.flow_linear import file_sha256
 
 
 @pytest.fixture(scope="module")
@@ -119,6 +120,7 @@ folder = Path(sys.argv[-1]).parent
     attempt, = state["attempts"]
     assert attempt["status"]==reason and 0.<attempt["charged_s"]<=1.
     assert attempt["process_rc"]!=0 and "worker.log" in attempt["artifacts_sha256"]
+    assert attempt["artifacts_sha256"]["memory.jsonl"]==file_sha256(folder/"memory.jsonl")
 
 
 def test_profile_recheck_preserves_refusal_and_prevents_repeat_after_worker(tmp_path, monkeypatch):
