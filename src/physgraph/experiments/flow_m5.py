@@ -21,7 +21,7 @@ def _timed_trial(system, guess, *, reuse=False):
     answer = system.answer.duplicate()
     residual = rhs.duplicate()
     flag = ksp.getInitialGuessNonzero()
-    old_reuse = ksp.getReusePreconditioner()
+    pc = ksp.getPC()
     try:
         start = perf_counter()
         guess = guess()
@@ -32,7 +32,7 @@ def _timed_trial(system, guess, *, reuse=False):
         residual.axpy(-1.,rhs)
         initial = residual.norm()
         installed = perf_counter()
-        ksp.setReusePreconditioner(reuse)
+        pc.setReusePreconditioner(reuse)
         ksp.setInitialGuessNonzero(bool(np.any(y)))
         ksp.solve(rhs,answer)
         solved = perf_counter()
@@ -47,7 +47,7 @@ def _timed_trial(system, guess, *, reuse=False):
                     passed=reason>0 and final<=1.1e-14+2e-10*norm),answer.array.copy()
     finally:
         ksp.setInitialGuessNonzero(flag)
-        ksp.setReusePreconditioner(old_reuse)
+        pc.setReusePreconditioner(False)
         answer.destroy()
         residual.destroy()
 
@@ -90,7 +90,7 @@ def learning_ceiling(complete_s, ksp_s, graph_overhead_s=0.):
 
 
 def no_training(output, registry):
-    """Four tiny meshes/trajectories through the real short CPU stack, without fitting."""
+    """Four tiny trajectories through the real short CPU stack, without fitting."""
     import torch
     from physgraph.models.mixed_correction_graph import GraphCorrectionInitializer, MixedCorrectionGraph
 
@@ -140,9 +140,9 @@ def no_training(output, registry):
     overhead = [sum(r["graph_runtime"].values()) for r in rows]
     result = dict(schema=1,status="no_training_verified",stage="M5-0",
                   environment=environment_manifest(),case=case.name,mesh_level=level,
-                  dofs=solver.correction_identity.layout_sha256,velocity_dofs=len(solver.velocity),
+                  layout_sha256=solver.correction_identity.layout_sha256,velocity_dofs=len(solver.velocity),
                   pressure_dofs=len(solver.pressure),dt=dt,steps=4,
-                  tests=dict(zero_guess_parity=equality["zero"],graph_graph_rollback_linf=errors["untrained_graph"]),
+                  tests=dict(zero_guess_parity=equality["zero"],graph_rollback_linf=errors["untrained_graph"]),
                   trajectory_difference_linf=errors,measurements=measurements,current_systems=study.rows,
                   device="cpu",median_untrained_graph_path_s=median(overhead),
                   level16_arithmetic=level16,practical_complete_request_savings=None,
