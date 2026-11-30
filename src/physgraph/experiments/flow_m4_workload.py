@@ -6,7 +6,6 @@ import numpy as np
 
 from physgraph.evaluation.flow_wake_lift import CylinderLift
 from physgraph.evaluation.stokes import stokes_boundary_integrals
-from physgraph.fem.stokes import StokesResult
 from physgraph.experiments.flow_cold_frames import NativeFrameSpool, reference_frames
 from physgraph.experiments.flow_m3_cold import spool_for
 from physgraph.experiments.flow_m3_reference import ROOT, frozen_settings, schedule
@@ -92,14 +91,14 @@ def checked_reference(path, grid, *, prefix=False):
             raise ValueError("independent reference does not start at physical rest")
         for i in sorted(phases.intersection(range(first+1, first+len(segment.times)))):
             at = i-first
-            u, p = segment.velocity[at], segment.pressure[at-1]
+            frame = segment.frame(at)
+            u, p = frame.velocity, frame.pressure
             older = segment.velocity[at-2] if at > 1 else segment.velocity_before_segment
-            data = StokesResult(grid.space, u, p, dict(body_force=[0., 0.]), grid.case.viscosity, "laplacian")
-            surface = -np.asarray(stokes_boundary_integrals(data)["by_tag"]["cylinder"]["force_on_fluid"])
+            surface = -np.asarray(stokes_boundary_integrals(frame)["by_tag"]["cylinder"]["force_on_fluid"])
             row, _ = lift.row(i*grid.dt, u, p)
             volume, _ = lift.weak_reaction(u,p,segment.velocity[at-1],older,grid.dt)
             surface_error = float(np.max(np.abs(surface/grid.case.force_scale-[row["drag"],row["lift"]])))
-            reaction_error = float(np.max(np.abs(volume-segment.velocity_reactions[at-1])))
+            reaction_error = float(np.max(np.abs(volume-frame.velocity_reactions)))
             if max(surface_error,reaction_error) > 1e-10 or row["boundary_error"] > 1e-12:
                 raise ValueError("native forces, outlet reactions or reference trace failed")
             force.append(dict(time_s=i*grid.dt, surface_error=surface_error, reaction_error=reaction_error))
