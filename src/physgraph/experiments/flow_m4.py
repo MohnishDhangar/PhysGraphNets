@@ -380,6 +380,14 @@ def worker(path):
     cfg, _ = load_protocol()
     if result["status"]=="completed":
         _validate_steps(result,job,cfg["campaigns"][job["campaign"]]["dt"])
+    trials = [trial for step in result["per_step"] for trial in step["linear"]
+              if trial.get("linear_accepted")]
+    result["conditioning_indicators"] = dict(
+        max_krylov_iterations=max((t["iterations"] for t in trials),default=0),
+        median_krylov_iterations=median(t["iterations"] for t in trials) if trials else None,
+        max_true_linear_residual=max((t["residual"] for t in trials),default=None),
+        max_internal_weak_divergence=max((r["weak_divergence"] for r in result["per_step"]
+                                          if "weak_divergence" in r),default=None))
     result.update(revision=job["revision"],source_sha256=job["source_sha256"],runtime=job["runtime"])
     _atomic(folder/"request.json",result)
 

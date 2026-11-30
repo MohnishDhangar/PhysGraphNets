@@ -33,8 +33,11 @@ def forecast(state, config, profiles):
         central = setup+sum(k*r for k,r in zip(counts,advance,strict=True))+emitted*median(output)+finalization
         upper = margin*(setup+end*max(advance)+emitted*max(output)+finalization)
         peak = max(p["peak_process_rss_bytes"] for p in selected)
+        trace_bytes = emitted*4*16*workload["level"]*8
+        finalization_memory = 2*locked_bytes+3*trace_bytes+end*8192
         arms[arm] = dict(central_s=central,conservative_s=upper,timeout_s=ceil(upper),
                          phase_steps=counts,advance_s_per_step=advance,output_s_per_frame=output,
                          setup_s=setup,serialization_envelope_s=finalization,
-                         required_rss_bytes=ceil(margin*(peak+2*locked_bytes)),margin=margin)
+                         required_rss_bytes=ceil(margin*(peak+finalization_memory)),
+                         finalization_memory_bytes=finalization_memory,margin=margin)
     return arms

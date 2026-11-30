@@ -71,6 +71,9 @@ def full_score(grid, archive, source, run, gates, refinement=None):
                   observables=max(observable.values())<=gates["observable_scaled_rms"],
                   trace=physical["boundary_error"]<=gates["trace"],flux=physical["net_flux"]<=gates["flux"],
                   divergence=physical["weak_divergence"]<=gates["output_weak_divergence"])
+    surface_reaction = {k:max(abs(a[k]-b[k]) for a,b in zip(projected_rows,published_rows,strict=True))/scales[k]
+                        for k in ("drag","lift")}
+    checks["surface_reaction"] = max(surface_reaction.values())<=gates["observable_scaled_rms"]
     history = summarize_cylinder_rows(published_rows)
     published = published_comparison(history,grid.case,grid.dt*grid.final)
     published_passes = (published["status"]=="passed"
@@ -89,7 +92,8 @@ def full_score(grid, archive, source, run, gates, refinement=None):
             decision = refinement_acceptance(comparison,criteria)
             studies[name] = dict(comparison=comparison,checks=decision,passed=all(decision.values()))
     phase = _phase_summary(grid,grid.wake_ids,[projected_rows[i-1] for i in grid.wake_ids],scales)
-    result = dict(native=dict(fields=fields,observables=observable,physical=physical,checks=checks),
+    result = dict(native=dict(fields=fields,observables=observable,physical=physical,checks=checks,
+                              surface_reaction_relative=surface_reaction),
                   published=published|{"passed":published_passes},refinement=studies,phase=phase,errors=errors,
                   accuracy_passed=all(checks.values()) and published_passes and all(s["passed"] for s in studies.values()),
                   offline_scoring_s=perf_counter()-started,
