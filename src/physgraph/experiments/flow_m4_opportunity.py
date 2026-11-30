@@ -39,6 +39,15 @@ def protocol():
     return cfg, digest
 
 
+def split_output_protocol():
+    path = PROTOCOL.with_name("flow_m4_opportunity_split_output_v1.json")
+    cfg, digest = _json(path), file_sha256(path)
+    if (path.with_suffix(".sha256").read_text().split()!=[digest,str(path.relative_to(ROOT))]
+            or cfg["schema"]!=1 or not cfg["starting_allocation_must_be_unspent"]):
+        raise ValueError("unverified split-output protocol")
+    return cfg,digest
+
+
 def _grid(cfg):
     return geometry({"level":cfg["level"],"mesh":"original","dt":cfg["dt"],"steps":cfg["full_steps"]}, {})
 
@@ -170,6 +179,9 @@ def worker(path):
             or job["source_sha256"]!=source["source_sha256"] or job["revision"]!=source["code_revision"]
             or job["runtime"]!=_runtime() or job["start"] not in cfg["starts"]):
         raise ValueError("worker protocol, source or runtime mismatch")
+    split_output = job.get("split_output_sha256") is not None
+    if split_output and job["split_output_sha256"]!=split_output_protocol()[1]:
+        raise ValueError("split-output worker protocol mismatch")
     start,mode = job["start"],job["arm"]
     if mode not in cfg["caps_s"] or job["cap_s"]!=cfg["caps_s"][mode]:
         raise ValueError("worker mode or cap differs from frozen plan")
@@ -230,7 +242,7 @@ def worker(path):
                           [i for i in locked if start<i<=last],screen,folder/"fields.npz",
                           max_seconds=job["cap_s"],timing_event=timing,frame_spool=spool_for(grid,folder),
                           setup_start=begin,seeded_profile=bool(start),configure_solver=configure,
-                          step_observer=observe)
+                          step_observer=observe,defer_profile_output=split_output)
         if result["status"]=="completed":
             _validate_steps(result,job|{"arm":"N1","last":last},grid.dt)
         if mode=="fixed":
@@ -239,11 +251,12 @@ def worker(path):
         if graph:
             initializer = graph.pop("initializer")
             result["graph"] = graph | dict(mesh_setup_s=initializer.mesh_preparation_s,device="cpu",
-                                           nodes=initializer.graph.geom.shape[0] if hasattr(initializer.graph,"geom") else len(grid.space.points),
+                                           nodes=len(grid.space.points),
                                            edges=initializer.graph.src.numel(),steps=graph_steps)
     result["peak_process_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
     result.update(run_order=job.get("order"),mode=mode,initializer=job.get("initializer"),
-                  window_start_s=start*grid.dt,mesh=mesh,environment=source,archive_reads_during_evolution=0)
+                  window_start_s=start*grid.dt,mesh=mesh,environment=source,archive_reads_during_evolution=0,
+                  split_output=split_output)
     _atomic(folder/"request.json",result)
 
 
@@ -284,8 +297,17 @@ def select_candidate(fixed):
     return min(choices,key=choices.get) if choices else None
 
 
-def run(output, *, wait_s=75):
+def run(output, *, wait_s=75, unspent=None):
     cfg,digest = protocol()
+    split,digest_split = None,None
+    prior = None
+    if unspent is not None:
+        prior = _json(unspent/"manifest.json")
+        if (prior["allocation_sha256"]!=digest or prior["status"]!="campaign_finished"
+                or prior["attempts"] or prior["charged_s"] or not prior["skipped"]
+                or any(row["reason"]!="live resources" for row in prior["skipped"])):
+            raise ValueError("split-output admission requires the retained unspent initial allocation")
+        split,digest_split = split_output_protocol()
     source = environment_manifest()
     if source["git_dirty"] is not False:
         raise ValueError("commit opportunity source before launching workers")
@@ -294,6 +316,10 @@ def run(output, *, wait_s=75):
     manifest = output/"manifest.json"
     if manifest.exists():
         raise ValueError("retain the original opportunity manifest")
+    if prior:
+        from shutil import copyfile
+
+        copyfile(unspent/"registry.json",output/"registry.json")
     registry,replica = _baseline(output,cfg)
     runtime = _runtime()
     references = registry["references"]["16"]
@@ -310,7 +336,9 @@ def run(output, *, wait_s=75):
                  runtime=runtime, source=source, baseline_environment=replica["runtime"],
                  same_runtime=runtime==replica["runtime"],baseline=baseline,replicated_verdict=replica["verdict"],
                  reference=references,mesh=mesh,attempts=[],skipped=[],charged_s=0.,
-                 status="preflight",allocation=budget,protocol=cfg)
+                 status="preflight",allocation=budget,protocol=cfg,split_output_sha256=digest_split,
+                 initial_resources=(dict(path=str(unspent),sha256=file_sha256(unspent/"manifest.json"),
+                                         refused=prior["skipped"]) if prior else None))
     prior = [r for r in registry["level16"]["historical_attempts"]
              if r.get("status")=="completed" and r.get("arm")=="N1" and r.get("kind")=="profile"]
     profile_s = {r["start"]:r["request_s"] for r in prior if "start" in r}
@@ -329,7 +357,7 @@ def run(output, *, wait_s=75):
 
     def launch(lease,mode,start,initializer=None,wait=0.):
         order = len(state["attempts"])+len(state["skipped"])+1
-        cap,need = cfg["caps_s"][mode],cfg["floor_mib"][mode]*MIB
+        cap,need = cfg["caps_s"][mode],(split or cfg)["floor_mib"][mode]*MIB
         prior_s = profile_s.get(start,max(profile_s.values(),default=19.))
         multiplier = {"fixed":1.8,"graph":2.0,"deterministic":1.3,"safeguards":2.,"zero":1.1}[mode]
         envelope = cfg["historical_forecast_margin"]*prior_s*multiplier
@@ -355,7 +383,8 @@ def run(output, *, wait_s=75):
             copyfile(seed_root/f"{start}.npz", folder/"seed.npz")
         job = dict(arm=mode,start=start,initializer=initializer,order=order,
                    protocol_sha256=digest,revision=source["code_revision"],source_sha256=source["source_sha256"],
-                   mesh_sha256=mesh["mesh_sha256"],runtime=runtime,seed_sha256=seeds.get(start))
+                   mesh_sha256=mesh["mesh_sha256"],runtime=runtime,seed_sha256=seeds.get(start),
+                   split_output_sha256=digest_split)
         state["next"] = task
         state["status"] = "running"
         save()
@@ -371,12 +400,17 @@ def run(output, *, wait_s=75):
     with _exclusive(CPU_LOCK) as lease:
         _claim("opportunity",output,state,budget)
         fixed = {}
+        # Run the standalone safeguard before split-output profiles while the
+        # currently available memory is known to accommodate its N1 solver.
+        if split:
+            launch(lease,"safeguards",0,wait=min(wait_s,30))
         for start in cfg["starts"]:
             result = launch(lease,"fixed",start,wait=wait_s if start==0 else min(wait_s,20))
             if result:
                 fixed[start] = result
         state["selected_deterministic"] = select_candidate(list(fixed.values()))
-        launch(lease,"safeguards",0,wait=min(wait_s,40))
+        if not split:
+            launch(lease,"safeguards",0,wait=min(wait_s,40))
         if 0 in fixed:
             launch(lease,"zero",0,"zero")
         for index,start in enumerate(cfg["starts"]):

@@ -165,7 +165,7 @@ def _sustained_errors(rows,points,protocol,count):
 def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,*,max_seconds,
              defer_scoring=False,timing_event=None,output_observer=None,memory_event=None,
              frame_spool=None,setup_start=None,seeded_profile=False,step_archive=None,
-             configure_solver=None,step_observer=None):
+             configure_solver=None,step_observer=None,defer_profile_output=False):
     if setup_start is None:
         setup_start = perf_counter()
         if timing_event is not None:
@@ -178,13 +178,17 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
         configure_solver(solver)
     if memory_event is not None:
         memory_event("solver_constructed")
-    observer = CylinderLift(reference.space,reference.case) if output_observer is None else output_observer
-    if memory_event is not None:
-        memory_event("field_observer_ready")
-    projector = PrescribedTraceVelocityProjection(observer.monitor.ops,
-                  np.concatenate(list(observer.monitor.fixed.values())))
-    if memory_event is not None:
-        memory_event("output_projection_ready")
+    if defer_profile_output and frame_spool is None:
+        raise ValueError("split-output profiles require a native frame spool")
+    observer = projector = None
+    if not defer_profile_output:
+        observer = CylinderLift(reference.space,reference.case) if output_observer is None else output_observer
+        if memory_event is not None:
+            memory_event("field_observer_ready")
+        projector = PrescribedTraceVelocityProjection(observer.monitor.ops,
+                      np.concatenate(list(observer.monitor.fixed.values())))
+        if memory_event is not None:
+            memory_event("output_projection_ready")
     history = _seed(reference,solver,start)
     stage = dict(setup_s=perf_counter()-setup_start,advance_s=0.,native_fields_s=0.,
                  projection_s=0.,physical_output_checks_s=0.,serialization_s=0.,offline_scoring_s=0.)
@@ -226,6 +230,16 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
         if step_archive is not None:
             step_archive.append(raw,p)
         stage["native_fields_s"] += perf_counter()-measured
+        if defer_profile_output:
+            tick = perf_counter()
+            frame_spool.append(raw,p)
+            spool_s += perf_counter()-tick
+            indices.append(i)
+            rows.append(dict(time=time,internal_weak_divergence=step["weak_divergence"]))
+            if i in field_set:
+                velocity.append(raw)
+                pressure.append(p)
+            continue
         measured = perf_counter()
         u = projector.project(raw)
         stage["projection_s"] += perf_counter()-measured
@@ -257,7 +271,7 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
     actual = field_set.intersection(indices)
     _save(path,**uv,times=np.asarray([i*reference.dt for i in indices]),
           field_times=np.asarray([i*reference.dt for i in sorted(actual)]),
-          theta=observer.theta,cylinder_pressure=np.asarray(traces))
+          theta=observer.theta if observer is not None else np.asarray([]),cylinder_pressure=np.asarray(traces))
     checkpoint = path.with_name(path.stem+"_history.npz")
     checkpoint_u,checkpoint_p = solver.fields()
     _save(checkpoint,velocity=checkpoint_u,older=solver.layout.older.x.array.reshape(-1,2)[c],

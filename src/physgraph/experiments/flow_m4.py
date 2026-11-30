@@ -143,9 +143,12 @@ def _claim(stage, out, state, authorization):
         claims = sorted(CLAIMS.glob(f"{prefix}-recheck-*.json"))
         prior = _json(claims[-1] if claims else claim)
         prior_state = _json(Path(prior["output"])/"manifest.json")
-        if (stage!="profile" or prior["allocation_sha256"]!=digest
+        prior_profile = stage=="profile" and prior_state.get("launch_blocker",{}).get("stage")=="profile"
+        prior_opportunity = (stage=="opportunity" and prior_state.get("status")=="campaign_finished"
+                             and prior_state.get("charged_s")==0 and prior_state.get("skipped")
+                             and all(row["reason"]=="live resources" for row in prior_state["skipped"]))
+        if (not (prior_profile or prior_opportunity) or prior["allocation_sha256"]!=digest
                 or prior_state.get("allocation_sha256")!=digest or prior_state["attempts"]
-                or prior_state.get("launch_blocker",{}).get("stage")!="profile"
                 or Path(prior["output"])==out):
             raise ValueError("allocation stage was already claimed")
         claim = CLAIMS/f"{prefix}-recheck-{len(claims)+1:04d}.json"
