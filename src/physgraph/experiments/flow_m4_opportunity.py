@@ -2,6 +2,7 @@
 import hashlib
 import os
 from pathlib import Path
+from shutil import copyfile, copytree
 import resource
 from statistics import median
 import subprocess
@@ -13,7 +14,7 @@ import numpy as np
 from physgraph.experiments.flow_m3_cold import spool_for
 from physgraph.experiments.flow_m3_cold_study import effective_ceiling, memory_sample, verify
 from physgraph.experiments.flow_m3_reference import ROOT, frozen_settings, schedule
-from physgraph.experiments.flow_m4 import CPU_LOCK, _claim, _exec_worker, _worker_capacity, constrain_worker
+from physgraph.experiments.flow_m4 import CLAIMS, CPU_LOCK, _claim, _exec_worker, _worker_capacity, constrain_worker
 from physgraph.experiments.flow_m4_probes import CorrectionHistory, FixedSystems, injected_guess
 from physgraph.experiments.flow_m4_registry import _source_at, register_baseline
 from physgraph.experiments.flow_m4_workload import geometry, geometry_record, profile_seed
@@ -427,22 +428,85 @@ def run(output, *, wait_s=75, unspent=None):
     return state
 
 
+CONTINUATION_STAGE = "opportunity-wake-continuation"
+
+
+def _pending_graph(state, starts):
+    attempted = {entry["start"] for entry in state["attempts"] if entry["arm"]=="graph"}
+    refusals = {entry["start"]:entry for entry in state["skipped"]
+                if entry["mode"]=="graph" and entry["reason"]=="live resources"}
+    return {start:refusals[start] for start in starts if start in refusals and start not in attempted}
+
+
+def prepare_graph_continuation(published, output, evidence):
+    """Fork a checksummed ledger once while keeping its published artifacts intact."""
+    cfg,digest = protocol()
+    source = environment_manifest()
+    with _exclusive(CPU_LOCK):
+        manifest = published/"manifest.json"
+        indexed = _json(evidence)["files"]
+        record = indexed[str(manifest.relative_to(ROOT))]
+        state = _json(verify(manifest,record["sha256"]))
+        if (source["git_dirty"] is not False or state["status"]!="campaign_finished"
+                or state["allocation_sha256"]!=digest
+                or state["split_output_sha256"]!=split_output_protocol()[1]
+                or "wake_continuation" in state or "graph_readmission" not in state):
+            raise ValueError("continuation requires the original published split-output campaign")
+        pending = _pending_graph(state,cfg["starts"])
+        charged = sum(entry["charged_s"] for entry in state["attempts"])
+        if (not pending or not np.isclose(charged,state["charged_s"],rtol=0.,atol=1e-9)
+                or charged+sum(entry["cap_s"] for entry in pending.values())>cfg["aggregate_s"]):
+            raise ValueError("no pending graph work fits the original allocation")
+        registry = published/"registry.json"
+        if registry.read_bytes()!=(ROOT.parent/"flow-n1-m4/outputs/m4-final-verification/registry.json").read_bytes():
+            raise ValueError("original baseline registry changed")
+        for entry in state["attempts"]:
+            directory = published/entry["dir"]
+            for name,checksum in entry["artifacts_sha256"].items():
+                verify(directory/name,checksum)
+        for start in pending:
+            verify(published/"seeds"/f"{start}.npz", state["seed_sha256"][str(start)])
+        claim_path = CLAIMS/f'{state["allocation"]["id"]}-{CONTINUATION_STAGE}.json'
+        if claim_path.exists():
+            raise ValueError("the original allocation already has a canonical wake continuation")
+        output.mkdir(parents=True,exist_ok=False)
+        for path in (registry, published/"before-graph-readmission.json"):
+            copyfile(path,output/path.name)
+        copytree(published/"seeds",output/"seeds")
+        for entry in state["attempts"]:
+            copytree(published/entry["dir"],output/entry["dir"])
+        copyfile(manifest,output/"published-manifest.json")
+        state["wake_continuation"] = dict(published_path=str(published),manifest_sha256=record["sha256"],
+                                         evidence_sha256=file_sha256(evidence), pending_starts=list(pending),
+                                         carried_charge_s=charged)
+        state["graph_readmission_history"] = [state.pop("graph_readmission")]
+        _atomic(output/"manifest.json",state)
+        _claim(CONTINUATION_STAGE,output,state,state["allocation"])
+
+
 def recheck_graph(output, *, wait_s=45):
     """Readmit graph windows refused before launch, charging the same ledger."""
-    from shutil import copyfile
-
     cfg, digest = protocol()
-    split, split_digest = split_output_protocol()
+    _, split_digest = split_output_protocol()
     source = environment_manifest()
     manifest = output/"manifest.json"
     with _exclusive(CPU_LOCK) as lease:
         state = _json(manifest)
         if (source["git_dirty"] is not False or state["status"]!="campaign_finished"
                 or state["allocation_sha256"]!=digest or state["split_output_sha256"]!=split_digest
-                or state["runtime"]!=_runtime() or "graph_readmission" in state):
+                or state["runtime"]!=_runtime()):
+            raise ValueError("readmission requires the frozen, finished split-output ledger")
+        continuation = state.get("wake_continuation")
+        if continuation:
+            claim = _json(CLAIMS/f'{state["allocation"]["id"]}-{CONTINUATION_STAGE}.json')
+            if Path(claim["output"]).resolve()!=output or claim["allocation_sha256"]!=digest:
+                raise ValueError("wake continuation is not the canonical allocation ledger")
+            verify(output/"published-manifest.json",continuation["manifest_sha256"])
+        elif "graph_readmission" in state:
             raise ValueError("readmission requires the frozen, finished split-output ledger")
         changed = subprocess.check_output(["git","diff","--name-only",state["source"]["code_revision"],"HEAD"],
                                           cwd=ROOT,text=True).splitlines()
+        changed = [path for path in changed if not path.startswith("docs/validation/")]
         allowed = {"src/physgraph/experiments/flow_m4_opportunity.py",
                    "src/physgraph/experiments/flow_m4_opportunity_analysis.py",
                    "scripts/run_flow_m4_opportunity.py","tests/test_flow_m4_opportunity.py"}
@@ -452,22 +516,28 @@ def recheck_graph(output, *, wait_s=45):
         startup = graph_attempts.get(0)
         if startup is None or startup["status"]!="completed":
             raise ValueError("readmission envelope requires measured production graph startup memory")
-        previous = {item["start"]:item for item in state["skipped"]
-                    if item["mode"]=="graph" and item["reason"]=="live resources"}
+        previous = _pending_graph(state,cfg["starts"])
         controls = {entry["start"]:entry for entry in state["attempts"]
                     if entry["arm"]=="fixed" and entry["status"]=="completed"}
-        pending = [i for i in cfg["starts"] if i in previous and i not in graph_attempts]
+        pending = list(previous)
         if not pending:
             return state
         if any(i not in controls for i in pending) or 0 not in controls:
             raise ValueError("readmission requires per-phase solver memory evidence")
-        copyfile(manifest,output/"before-graph-readmission.json")
+        history = state.setdefault("graph_readmission_history",[])
+        if "graph_readmission" in state:
+            history.append(state["graph_readmission"])
+        snapshot = output/(f"before-wake-readmission-{len(history):04d}.json" if continuation
+                           else "before-graph-readmission.json")
+        if snapshot.exists():
+            raise ValueError("retain the existing prelaunch ledger snapshot")
+        copyfile(manifest,snapshot)
         relative_peaks = {i:max(0,controls[i]["peak_sampled_rss_bytes"]-controls[0]["peak_sampled_rss_bytes"])
                           for i in pending}
         floors = {i:int(np.ceil(cfg["historical_forecast_margin"]*
                                (startup["peak_sampled_rss_bytes"]+relative_peaks[i])/MIB))*MIB for i in pending}
         state["graph_readmission"] = dict(source=source,order=pending,memory_floors_bytes=floors,
-            source_manifest_sha256=file_sha256(output/"before-graph-readmission.json"),
+            source_manifest_sha256=file_sha256(snapshot),snapshot=snapshot.name,
             basis="observed full graph startup peak plus positive per-phase solver growth and 15% margin")
         budget = state["allocation"]
 
