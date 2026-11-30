@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "cpu_lock": "/tmp/physgraph-n1-m3-cpu.lock",
+  "memory_reserve_bytes": 536870912,
+  "sample_seconds": 0.05,
+  "headroom_wait_seconds": 60,
+  "steps": 24,
+  "solver_protocol_sha256": "78b85d00afaaf8bbb413d6fa8cf9bd89fbdca79c5655cd77b04205e040c3a440",
+  "profiles": {
+    "level16": {
+      "campaign": "M4-B",
+      "dt": 0.005,
+      "mesh_sha256": "0f794a76dd693b0d90b47057e584006534708a63af13e305af56e8e85d006f01",
+      "rss_cap_bytes": 1073741824,
+      "disk_cap_bytes": 134217728,
+      "time_cap_s": 65
+    },
+    "level32": {
+      "campaign": "M4-D2",
+      "dt": 0.0025,
+      "mesh_sha256": "895b0f26dafe9f7971816859748d4ac75c6cd35d2c9b23fd5128f9460de07966",
+      "rss_cap_bytes": 3221225472,
+      "disk_cap_bytes": 536870912,
+      "time_cap_s": 180,
+      "authorization_id": "M4-memory-level32-startup-v1"
+    }
+  }
+}
