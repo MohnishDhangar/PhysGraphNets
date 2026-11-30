@@ -44,3 +44,24 @@ out=outputs/m4-final-verification
 [Final verification commands, exit codes and logs](../../outputs/m4-final-verification/) ·
 [Archived score parity](../../outputs/m4-final-verification/level8_parity/saved_level8_parity.json) ·
 [Scalar convergence](../../outputs/m4-final-verification/convergence/convergence_manifest.json)
+
+## Final telemetry integrity check
+
+Five watchdog log digests in earlier attempt manifests covered the
+prefix flushed at the time of hashing. Each stored digest verified
+the corresponding complete-line prefix of the retained file. The
+evidence index preserves the original prefix boundaries and hashes
+the full files. The audit also matched 62 other indexed campaign
+artifacts exactly. The controller now flushes telemetry before
+hashing, and the watchdog regression checks the complete file digest.
+
+The telemetry fix was tested at
+`32a53d650ae229e194e62f580e469562d52b0536`. The command
+`python -m pytest -q tests/test_flow_m4.py -k "watchdog or profile_recheck"`
+exited 0 with 3 passed and 5 deselected. The full
+`python -m pytest -q` suite exited 0 with 755 passed and 10 skipped
+in 193.29 s. The scalar convergence command above also exited 0
+with the same three L² errors.
+
+[Final telemetry verification](../../outputs/m4-telemetry-verification/) ·
+[Checksummed evidence index](../../outputs/m4-evidence-index.json)
