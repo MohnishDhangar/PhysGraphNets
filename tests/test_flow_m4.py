@@ -139,3 +139,17 @@ def test_profile_recheck_preserves_refusal_and_prevents_repeat_after_worker(tmp_
     with pytest.raises(ValueError,match="already claimed"):
         flow_m4._claim("profile",extra,state,auth)
     assert len(list((tmp_path/"claims").glob("*.json")))==2
+
+
+def test_reference_calibration_keeps_the_full_reference_contract():
+    from physgraph.experiments.flow_m4_reference_generation import _spec
+    from physgraph.experiments.flow_m4_workload import load_protocol
+
+    config, _ = load_protocol()
+    full = _spec(config, "M4-C-R1")
+    assert full["steps"] == 1232
+    assert _spec(config, "M4-C-R1", "startup") == full | {"steps": 32}
+    with pytest.raises(ValueError, match="restricted to the level-16 remeshes"):
+        _spec(config, "M4-D1", "startup")
+    with pytest.raises(ValueError, match="unknown reference scope"):
+        _spec(config, "M4-C-R1", "other")
