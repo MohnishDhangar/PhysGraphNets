@@ -288,7 +288,10 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
                 if stage=="run" and not state.get("admission",{}).get("passed"):
                     raise ValueError("cold run requires passing admission")
                 if stage=="run" and not admission(state,cfg,auth,output)["passed"]:
-                    raise ValueError("live admission failed before cold launch")
+                    state["admission"] = admission(state,cfg,auth,output)
+                    state["status"] = "admission_blocked"
+                    save()
+                    return state
                 cold = [a for a in state["attempts"] if a["stage"]=="run"]
                 if stage=="score" and (len(cold)!=len(auth["stages"]["score"])
                                        or any(a["status"]!="completed" for a in cold)):
@@ -334,7 +337,7 @@ def worker(path):
     if (source["git_dirty"] is not False or source["code_revision"]!=job["revision"]
             or source["source_sha256"]!=job["source_sha256"] or _runtime()!=job["runtime"]):
         raise ValueError("worker source or CPU runtime changed")
-    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
     resource.setrlimit(resource.RLIMIT_FSIZE,(min(job["disk_cap_bytes"],hard) if hard>=0 else job["disk_cap_bytes"],hard))
     def timing(phase, at, measured_s=None):
         _atomic(folder/"timing.json",dict(phase=phase,monotonic_s=at,measured_s=measured_s))
@@ -365,7 +368,8 @@ def score_worker(path):
     else:
         result,grid = stream_score(grid,archive,spool_for(grid,source,create=False),
                                     verify(source/run["archive"],run["sha256"]),run,original,screen,frames=native_frames)
-    pictures = _plot_runs(path.parent,grid,original,{run["arm"]:run|result},"plots")
+    pictures = _plot_runs(path.parent,grid,original,
+                          {run["arm"]:run|result|{"archive":str(source/run["archive"])}},"plots")
     result["plots_sha256"] = {name:file_sha256(path.parent/name) for name in pictures}
     _atomic(path.parent/"offline_scores.json",result)
 
