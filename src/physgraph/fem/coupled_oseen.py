@@ -134,13 +134,14 @@ class PreparedCoupledOseen:
             self.phase = phase
         self.ksp.setOperators(matrix,self.preconditioner)
         self.ksp.setUp()
-        prepared = perf_counter()
+        prepared = solve_start = perf_counter()
         if initialize is None:
             self.ksp.solve(rhs,answer)
         else:
             previous = self.ksp.getInitialGuessNonzero()
             try:
                 self.ksp.setInitialGuessNonzero(initialize(matrix,rhs,answer))
+                solve_start = perf_counter()
                 self.ksp.solve(rhs,answer)
             finally:
                 self.ksp.setInitialGuessNonzero(previous)
@@ -151,11 +152,13 @@ class PreparedCoupledOseen:
         reason = int(self.ksp.getConvergedReason())
         residual,norm = self.residual.norm(),rhs.norm()
         valid = bool(reason>0 and np.isfinite([residual,norm]).all() and residual<=1.1e-14+2e-10*norm)
-        row = dict(assembly_s=assembly_s,pc_setup_s=prepared-start,solve_s=solved-prepared,
+        row = dict(assembly_s=assembly_s,pc_setup_s=prepared-start,solve_s=solved-solve_start,
                    residual_s=perf_counter()-solved,residual=float(residual) if np.isfinite(residual) else None,
                    rhs_norm=float(norm) if np.isfinite(norm) else None,
                    reason=reason,iterations=self.ksp.getIterationNumber(),preconditioner_switch=rebuild,
                    linear_accepted=valid)
+        if initialize is not None:
+            row["initializer_s"] = solve_start-prepared
         records.append(row)
         if not valid:
             raise RuntimeError(f'coupled flow solve failed: reason {reason}, residual {residual}, RHS {norm}')

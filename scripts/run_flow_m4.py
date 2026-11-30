@@ -13,7 +13,7 @@ def main():
         stage = sub.add_parser(name)
         stage.add_argument("campaign")
         stage.add_argument("--output",type=Path,required=True)
-        for option in ("reference","registry","allocation"):
+        for option in ("reference","registry","allocation","spatial-reference","temporal-reference"):
             stage.add_argument("--"+option,type=Path)
     for name in ("_worker","_score_worker"):
         sub.add_parser(name).add_argument("job",type=Path)
