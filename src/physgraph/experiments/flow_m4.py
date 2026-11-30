@@ -36,7 +36,7 @@ def preflight(campaign, reference_path, registry, refinement_paths):
     mesh = geometry_record(grid)
     states = dict(stage="preflight", campaign=campaign, workload=spec, protocol_sha256=protocol,
                   mesh=mesh, source=environment_manifest(), runtime=_runtime(), reference=None,
-                  reference_blocker=None, coverage_gaps=[])
+                  reference_blocker=None, coverage_gaps=[], profile_history=None)
     states["fields"] = list(map(len, output_schedule(grid, spec, frozen_settings()[1])))
     if campaign == "M4-B":
         baseline = _json(registry)
@@ -61,11 +61,24 @@ def preflight(campaign, reference_path, registry, refinement_paths):
         try:
             if reference_path is None:
                 raise ValueError("no independent native reference was supplied")
-            states["reference"] = checked_reference(reference_path,grid)
+            registered = checked_reference(reference_path,grid,prefix=True)
+            states["profile_history"] = registered
+            if registered["completed_steps"]<grid.final:
+                raise ValueError(f'independent native prefix ends at step {registered["completed_steps"]}')
+            states["reference"] = registered
         except (OSError, ValueError, KeyError) as error:
             states["reference_blocker"] = str(error)
-        if states["reference"] is None:
-            states["coverage_gaps"] = [time for time in cfg["profile_times_s"] if time]
+        covered = (states["profile_history"] or {}).get("completed_steps",0)
+        states["coverage_gaps"] = [time for time in cfg["profile_times_s"]
+                                   if time and round(time/grid.dt)>covered]
+        if registry is not None:
+            historical = _json(registry)
+            if historical.get("pair_index_sha256")!=PAIR_INDEX:
+                raise ValueError("M4 forecast calibration did not come from the verified M3 registry")
+            prior = historical["level16"]
+            ratios = [a["request_s"]/prior["forecast"]["arms"][a["arm"]]["central_s"]
+                      for a in prior["attempts"]]
+            states["prior_forecast_error_factor"] = max(max(ratios),1/min(ratios))
     if spec["protocol"] == "C":
         states["refinement"] = {}
         for name, path in refinement_paths.items():
@@ -314,13 +327,15 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
                 for index, task in enumerate(auth["stages"][stage]):
                     arm = task["arm"]
                     start = task.get("start",0)
-                    if stage=="profile" and start and state["reference"] is None:
+                    if stage=="profile" and start and start*state["workload"]["dt"] in state["coverage_gaps"]:
                         continue
                     folder = output/f"{stage}_{index+1:02d}_{arm}"
                     folder.mkdir()
                     if stage=="score":
                         job = dict(arm=arm, source_dir=str(output/cold[index]["dir"]), request_sha256=cold[index]["result_sha256"],
                                    reference=state["reference"],refinement=state.get("refinement"),
+                                   emitted_sha256={k:v for k,v in cold[index]["artifacts_sha256"].items()
+                                                   if k.endswith((".raw",".npz"))},
                                    campaign=campaign,protocol_sha256=protocol)
                     else:
                         job = dict(arm=arm,kind="cold" if stage=="run" else "profile",campaign=campaign,
@@ -329,7 +344,8 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
                                    mesh_sha256=state["mesh"]["mesh_sha256"],runtime=state["runtime"],
                                    revision=state["source"]["code_revision"],source_sha256=state["source"]["source_sha256"])
                         if start:
-                            job["seed_sha256"] = profile_seed(state["reference"],start,geometry(state["workload"],cfg),folder/"seed.npz")
+                            job["seed_sha256"] = profile_seed(state["profile_history"] or state["reference"],start,
+                                                              geometry(state["workload"],cfg),folder/"seed.npz")
                     need = (state["admission"]["arms"][arm]["required_rss_bytes"] if stage=="run"
                             else auth["first_worker_minimum_bytes"])
                     if not _exec_worker(output,folder,job,task["cap_s"],state,save,cfg,auth,stage,need,lease):
@@ -377,6 +393,8 @@ def score_worker(path):
     archive = verify_registered_reference(job["reference"])
     source = Path(job["source_dir"])
     run = _json(verify(source/"request.json",job["request_sha256"]))
+    for name,checksum in job["emitted_sha256"].items():
+        verify(source/name,checksum)
     original,screen = frozen_settings()
     spec = cfg["campaigns"][job["campaign"]]
     grid = geometry(spec,cfg)
@@ -410,10 +428,19 @@ def summarize(state,cfg):
     accuracy = all(p["accuracy_passed"] for p in pairs)
     timing = min(ratios)>1 and spread<=cfg["timing_spread_limit"]
     total = median([p["times_s"]["N1"] for p in pairs])
+    per_arm = {name:all(a["accuracy_passed"] for pair in pairs for a in pair["raw"] if a["arm"]==name)
+               for name in ("N1","Nstar")}
+    eligible = [name for name,passed in per_arm.items() if passed]
+    fastest = eligible[0] if len(eligible)==1 else None
+    if len(eligible)==2 and spread<=cfg["timing_spread_limit"]:
+        if min(ratios)>1:
+            fastest = "N1"
+        elif max(ratios)<1:
+            fastest = "Nstar"
     return dict(pairs=pairs,accuracy_passed=accuracy,timing_passed=timing,
                 timing_comparability_hold=spread>cfg["timing_spread_limit"],ratio_spread_fraction=spread,
                 minimum_ratio=min(ratios),median_ratio=median(ratios),maximum_ratio=max(ratios),
-                qualified_classical="N1" if accuracy and timing else None,
+                qualified_classical=fastest,per_arm_accuracy=per_arm,
                 descriptive_level16_similarity=1.44<=median(ratios)<=1.76,
                 absolute_time=dict(le_60min=total<=3600,lt_44min=total<2640,lt_41_43min=total<2485.8,
                                    within_15_to_30min=900<=total<=1800,at_most_30min=total<=1800),

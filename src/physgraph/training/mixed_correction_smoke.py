@@ -44,6 +44,7 @@ def train_smoke(output, device):
         def capture(system):
             indptr,indices,values = system.matrix.getValuesCSR()
             native = spsolve(csr_matrix((values,indices,indptr),shape=system.matrix.getSize()),system.right_hand_side)
+            native[system.fixed] = 0.
             path = output/f"{split}_{system.step:02}.npz"
             entry = write_system(path,system,problem,native,splits)
             manifest.append(entry)

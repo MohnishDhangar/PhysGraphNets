@@ -61,14 +61,15 @@ def geometry_record(grid):
                 pressure_dofs=len(grid.mesh.nodes), minimum_signed_area=minimum, mesh_quality=quality)
 
 
-def checked_reference(path, grid):
+def checked_reference(path, grid, *, prefix=False):
     """Accept only native BDF2 with complete independently checked coverage."""
     archive = FlowArchive(path)
     c = archive.index["contract"]
     m = _json(path.parent / "manifest.json")
     checks = m["metrics"]["checks"]
     independent = m["metrics"].get("fenicsx", {})
-    if (archive.completed_steps < grid.final or c["dt"] != grid.dt or c["initial_time"] != 0.
+    if (archive.completed_steps < (1 if prefix else grid.final)
+            or c["dt"] != grid.dt or c["initial_time"] != 0.
             or c["scheme"] != "bdf2" or c["mean_gauge"] or c["viscosity"] != grid.case.viscosity
             or c["problem_id"] != "dfg_2d3/v1" or c["quadrature_order"] != 4
             or c["precision"] != "float64" or c["viscous_form"] != "laplacian"
@@ -77,12 +78,13 @@ def checked_reference(path, grid):
             or mesh_fingerprint(archive.space.mesh) != mesh_fingerprint(grid.mesh)
             or not np.array_equal(archive.space.points, grid.space.points)
             or not np.array_equal(archive.space.cells, grid.space.cells)
-            or m["git_dirty"] is not False or not checks or not all(checks.values())
+            or m["git_dirty"] is not False or not m["code_revision"] or not m["source_sha256"]
+            or not checks or not all(checks.values())
             or not independent.get("passed") or not independent.get("initial_projection_compared")
             or independent.get("steps_compared") != archive.completed_steps):
         raise ValueError("complete independently verified native BDF2 reference is missing or incompatible")
     lift = CylinderLift(grid.space, grid.case)
-    phases = {round(t/grid.dt) for t in (.02, 3., 4., 5.5) if t <= grid.dt*grid.final}
+    phases = {round(t/grid.dt) for t in (.02, 3., 4., 5.5) if t <= grid.dt*min(grid.final,archive.completed_steps)}
     force = []
     first = 0
     for segment in archive.iter_segments():

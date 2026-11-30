@@ -30,8 +30,11 @@ class MixedCorrectionGraph(nn.Module):
 class GraphCorrectionInitializer:
     """Prepare cached geometry, then map each current residual into and out of the graph."""
 
-    def __init__(self, solver, case, model, *, device="cpu"):
+    def __init__(self, solver, case, model, *, device="cpu", output_scales=(1.,1.)):
         start = perf_counter()
+        if len(output_scales)!=2 or not all(np.isfinite(s) and s>0. for s in output_scales):
+            raise ValueError("correction normalization requires two positive scales")
+        self.output_scales = output_scales
         mesh = FlowMeshSample(solver.space.mesh,physical_id=case.name,length=case.length,
                               speed=case.peak_speed,viscosity=case.viscosity,
                               boundary_velocity=case.boundary_velocity)
@@ -79,8 +82,8 @@ class GraphCorrectionInitializer:
             u,p = self.model(self.graph,features)
             predicted = self.synchronized()
         result = np.empty(system.shape,dtype=np.float64)
-        result[self.velocity] = u.cpu().numpy()
-        result[self.pressure] = p.cpu().numpy()
+        result[self.velocity] = self.output_scales[0]*u.cpu().numpy()
+        result[self.pressure] = self.output_scales[1]*p.cpu().numpy()
         result[self.trace_indices] = 0.
         self.last_timings = dict(features_s=formed-started,inference_s=predicted-formed,
                                  native_mapping_s=self.synchronized()-predicted)

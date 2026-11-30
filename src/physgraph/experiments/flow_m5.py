@@ -1,5 +1,4 @@
 """Bounded current-system opportunity and no-training engineering diagnostics."""
-from pathlib import Path
 from statistics import median
 from time import perf_counter
 
@@ -131,8 +130,10 @@ def no_training(output, registry):
                 for label,fields in trajectories.items()}
     errors = {label:max(float(np.max(np.abs(a-b))) for a,b in zip(fields,trajectories["default"],strict=True))
               for label,fields in trajectories.items()}
-    if not equality["zero"] or errors["untrained_graph"] > 1e-8:
-        raise ValueError("zero-guess parity or graph fallback trajectory failed")
+    if not equality["zero"] or not equality["diagnostic"] or errors["untrained_graph"] > 1e-8:
+        raise ValueError("zero-guess, captured-system or graph fallback trajectory failed")
+    if len(study.rows)!=4 or not all(r["methods"]["independent_oracle"]["passed"] for r in study.rows):
+        raise ValueError("independent current-system diagnostic is incomplete")
     historical = _json(registry)
     baseline = next(a for a in historical["level16"]["attempts"] if a["arm"]=="N1")
     level16 = learning_ceiling(baseline["request_s"],baseline["linear"]["solve_s"])
