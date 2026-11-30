@@ -126,7 +126,7 @@ class PreparedCoupledOseen:
         self.matrix.zeroRowsColumns(fixed,diag=1.,x=self.trace,b=self.rhs)
         return fixed, self.trace.array[fixed]
 
-    def _linear_trial(self,matrix,rhs,answer,fixed,prescribed,phase,refresh,assembly_s,records,*,initialize=None):
+    def _linear_trial(self,matrix,rhs,answer,fixed,prescribed,phase,refresh,assembly_s,records,*,initialize=None,observe=None):
         start = perf_counter()
         rebuild = self.phase != phase or refresh
         if rebuild:
@@ -135,6 +135,9 @@ class PreparedCoupledOseen:
         self.ksp.setOperators(matrix,self.preconditioner)
         self.ksp.setUp()
         prepared = solve_start = perf_counter()
+        if observe is not None:
+            observe(matrix,rhs,answer)
+            solve_start = perf_counter()
         if initialize is None:
             self.ksp.solve(rhs,answer)
         else:

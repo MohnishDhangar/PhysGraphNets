@@ -26,6 +26,8 @@ class PreparedWakeStep(PreparedCoupledOseen):
         if correction_initializer is not None and (arm not in ("N1","Nstar") or not callable(correction_initializer)):
             raise ValueError("current correction initializer requires a Newton arm")
         self.correction_initializer = correction_initializer
+        self.current_system_observer = None
+        self.measure_opportunity = False
         self.arm = arm
         self.max_divergence = max_divergence
         self.uses_picard = arm in ("P1", "P1_to_Nstar")
@@ -72,6 +74,8 @@ class PreparedWakeStep(PreparedCoupledOseen):
         residual.set(0.)
         self.assemble_vector(residual,self.implicit_form)
         residual.array[self.fixed_mixed] = 0.
+        if self.measure_opportunity:
+            self.last_attempt["rhs_assemblies_s"].append(perf_counter()-start)
         momentum = np.linalg.norm(residual.array[self.free_momentum])
         continuity = residual.array[self.pressure]
         weak = np.linalg.norm(continuity/np.sqrt(self.layout.pressure_weights.array))
@@ -82,14 +86,14 @@ class PreparedWakeStep(PreparedCoupledOseen):
         return dict(nonlinear_residual=combined,momentum_l2=float(momentum),
                     continuity_l2=float(np.linalg.norm(continuity)),weak_divergence=float(weak))
 
-    def _checked_solve(self,matrix,rhs,answer,fixed,prescribed,phase,refresh,assembly,kind,*,initialize=None,retry_limit=1):
+    def _checked_solve(self,matrix,rhs,answer,fixed,prescribed,phase,refresh,assembly,kind,*,initialize=None,retry_limit=1,observe=None):
         records = self.last_attempt["linear"]
         for retry in range(retry_limit+1):
             before = len(records)
             start = perf_counter()
             try:
                 self._linear_trial(matrix,rhs,answer,fixed,prescribed,phase,refresh or retry>0,
-                                   assembly if retry==0 else 0.,records,initialize=initialize)
+                                   assembly if retry==0 else 0.,records,initialize=initialize,observe=observe)
             except RuntimeError as error:
                 if len(records)==before:
                     records.append(dict(error=str(error),failed_s=perf_counter()-start,
@@ -134,9 +138,17 @@ class PreparedWakeStep(PreparedCoupledOseen):
             def initialize(matrix,rhs,answer):
                 return install_guess(initializer,CurrentCorrection(self,matrix,rhs,answer),telemetry)
 
+        observe = None
+        if self.current_system_observer is not None:
+            def observe(matrix,rhs,answer):
+                tick = perf_counter()
+                self.current_system_observer(CurrentCorrection(self,matrix,rhs,answer))
+                self.last_attempt["diagnostic_s"] = perf_counter()-tick
+
         self._checked_solve(self.jacobian,self.nonlinear_rhs,self.delta,self.fixed_mixed,0.,
                             startup,refresh,perf_counter()-start,"newton",
-                            initialize=initialize,retry_limit=retry_limit)
+                            initialize=initialize,retry_limit=retry_limit,observe=observe)
+        line_search_start = perf_counter()
         state = self.state.x.array
         initial = state.copy()
         for backtrack in range(13):
@@ -153,6 +165,8 @@ class PreparedWakeStep(PreparedCoupledOseen):
             self.last_attempt["line_search"].append(dict(fraction=fraction,residual=value,
                                                          status="accepted" if accept else "rejected"))
             if accept:
+                if self.measure_opportunity:
+                    self.last_attempt["line_search_s"] = perf_counter()-line_search_start
                 return metrics
         raise RuntimeError("nonlinear line search rejected all trials")
 
@@ -193,7 +207,10 @@ class PreparedWakeStep(PreparedCoupledOseen):
         return metrics,tolerance,boundary
 
     def _attempt_record(self,time):
-        return dict(arm=self.arm,time=time,step=self.step_number+1,linear=[],line_search=[],nonlinear_residual_s=0.)
+        record = dict(arm=self.arm,time=time,step=self.step_number+1,linear=[],line_search=[],nonlinear_residual_s=0.)
+        if self.measure_opportunity:
+            record["rhs_assemblies_s"] = []
+        return record
 
     def step(self, *, refresh_preconditioner=False):
         start = perf_counter()
@@ -207,7 +224,7 @@ class PreparedWakeStep(PreparedCoupledOseen):
                 try:
                     metrics,tolerance,boundary = self._accepted_trial(startup,refresh_preconditioner,initializer,0)
                 except RuntimeError as error:
-                    record.update(status="failed",error=str(error))
+                    record.update(status="failed",error=str(error),integrator_s=perf_counter()-start)
                     # _trial reconstructs its tentative iterate from the still accepted
                     # history. Refactor and allow one deterministic attempt at this step.
                     self.phase = None

@@ -24,7 +24,7 @@ def main():
     smoke = sub.add_parser("training-smoke")
     for arg in ("output","allocation","diagnostic"):
         smoke.add_argument("--"+arg,type=Path,required=True)
-    for name in ("_worker","_score_worker","_reference_worker","_fit_worker"):
+    for name in ("_worker","_score_worker","_reference_worker","_fit_worker","_opportunity_worker"):
         sub.add_parser(name).add_argument("job",type=Path)
     args = vars(parser.parse_args())
     stage = args.pop("stage")
@@ -45,6 +45,9 @@ def main():
         fit_worker(args["job"])
     elif stage=="_reference_worker":
         reference_worker(args["job"])
+    elif stage=="_opportunity_worker":
+        from physgraph.experiments.flow_m4_opportunity import worker as opportunity_worker
+        opportunity_worker(args["job"])
     elif stage=="_worker":
         worker(args["job"])
     elif stage=="_score_worker":

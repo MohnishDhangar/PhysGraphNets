@@ -231,7 +231,7 @@ def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lea
     started = perf_counter()
     stop = None
     peak = 0
-    worker_stage = {"score":"_score_worker","reference":"_reference_worker","training_smoke":"_fit_worker"}.get(stage,"_worker")
+    worker_stage = {"score":"_score_worker","reference":"_reference_worker","training_smoke":"_fit_worker","opportunity":"_opportunity_worker"}.get(stage,"_worker")
     with (folder/"worker.log").open("w") as log, (folder/"memory.jsonl").open("w") as telemetry:
         process = subprocess.Popen([sys.executable,str(CLI),worker_stage,
                                     str(folder/"job.json")],cwd=ROOT,env=env,stdout=log,
@@ -247,7 +247,7 @@ def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lea
                     stop = "memory_cap"
                 elif _disk(out) > auth["disk_budget_bytes"] or shutil.disk_usage(out).free < auth["disk_reserve_bytes"]:
                     stop = "disk_cap"
-                elif stage == "score" and now-started >= cap:
+                elif stage in ("score", "opportunity") and now-started >= cap:
                     stop = "timeout"
                 elif stamp.get("phase") == "measured" and now-stamp["monotonic_s"] >= cap:
                     stop = "timeout"

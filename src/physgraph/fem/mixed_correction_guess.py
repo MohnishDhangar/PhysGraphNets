@@ -95,11 +95,17 @@ def install_guess(provider, system, telemetry):
         if (not isinstance(values,np.ndarray) or values.shape!=system.shape or values.dtype!=np.float64
                 or not np.isfinite(values).all() or np.any(values[system.fixed])):
             raise ValueError("invalid native correction shape, precision, finite values or homogeneous trace")
+        before_insert = perf_counter()
         system.answer.array[:] = values
+        inserted = perf_counter()
         residual = system.solver.residual
         system.matrix.mult(system.answer,residual)
         residual.axpy(-1.,system.rhs)
         initial, zero = residual.norm(), system.rhs.norm()
+        telemetry.update(construction_s=made-started, constraints_s=before_insert-made,
+                         insertion_s=inserted-before_insert, initial_residual_s=perf_counter()-inserted)
+        if np.isfinite([initial,zero]).all():
+            telemetry.update(initial_true_residual=initial, zero_true_residual=zero)
         if not np.isfinite([initial,zero]).all() or initial > zero:
             raise ValueError("current true initial residual exceeds the zero-guess residual")
         telemetry.update(status="installed", construction_s=made-started, validation_s=perf_counter()-made,

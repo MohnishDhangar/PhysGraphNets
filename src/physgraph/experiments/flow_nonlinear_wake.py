@@ -164,7 +164,8 @@ def _sustained_errors(rows,points,protocol,count):
 
 def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,*,max_seconds,
              defer_scoring=False,timing_event=None,output_observer=None,memory_event=None,
-             frame_spool=None,setup_start=None,seeded_profile=False,step_archive=None):
+             frame_spool=None,setup_start=None,seeded_profile=False,step_archive=None,
+             configure_solver=None,step_observer=None):
     if setup_start is None:
         setup_start = perf_counter()
         if timing_event is not None:
@@ -173,6 +174,8 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
         raise ValueError("disk-backed scoring requires an unseeded request")
     solver = PreparedWakeStep(reference.mesh,reference.case,reference.dt,arm,
                               max_divergence=reference_protocol["max_weak_divergence"])
+    if configure_solver is not None:
+        configure_solver(solver)
     if memory_event is not None:
         memory_event("solver_constructed")
     observer = CylinderLift(reference.space,reference.case) if output_observer is None else output_observer
@@ -210,6 +213,8 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
         if memory_event is not None:
             memory_event("advance_complete",i)
         steps.append(step)
+        if step_observer is not None:
+            step_observer(solver,step)
         if i not in output_set:
             continue
         time = i*reference.dt
