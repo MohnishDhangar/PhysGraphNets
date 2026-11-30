@@ -229,6 +229,24 @@ def _mat(mat):
     return dict(size=list(mat.getSize()), mat_type=mat.getType(), **mat.getInfo())
 
 
+def sparse_payload(matrix):
+    """Describe the existing sparse buffers without copying or unpacking them."""
+    return dict(shape=list(matrix.shape), nnz=matrix.nnz, format=matrix.format,
+                scalar_dtype=matrix.data.dtype.name, index_dtype=matrix.indices.dtype.name,
+                indptr_dtype=matrix.indptr.dtype.name,
+                payload_bytes=sum(array.nbytes for array in (matrix.data,matrix.indices,matrix.indptr)))
+
+
+def observed_projection_factor(factor, stages):
+    """Wrap the existing SuperLU call at the already-built reduced CSC boundary."""
+    def run(matrix,*args,**kwargs):
+        stages.mark("projection_lu_factor","before",input_csc=sparse_payload(matrix))
+        result = factor(matrix,*args,**kwargs)
+        stages.mark("projection_lu_factor","after",factor_reported_nnz=result.nnz)
+        return result
+    return run
+
+
 class KspObserver:
     """Delegate to the existing KSP, recording its unmodified lifecycle."""
     def __init__(self, ksp, stages):
@@ -305,15 +323,13 @@ def worker(profile, directory, parent):
                   for name,v in vars(ops).items() if scipy.sparse.issparse(v)}
         return dict(retained_dense_bytes=arrays,retained_csr_bytes=sparse)
 
-    def projection_data(args,result):
-        matrix = args[0]
-        return dict(input_shape=list(matrix.shape), input_nnz=matrix.nnz, factor_reported_nnz=result.nnz)
-
     job = dict(kind="profile",campaign=spec["campaign"],arm="N1",start=0,last=cfg["steps"],
                mesh_sha256=spec["mesh_sha256"],protocol_sha256=cfg["solver_protocol_sha256"],cap_s=spec["time_cap_s"])
     source = environment_manifest()
     if source["git_dirty"] is not False:
         raise ValueError("reproduce from a clean measurement revision")
+    write(directory/"job.json",job | dict(audit_protocol_sha256=digest,
+          revision=source["code_revision"], source_sha256=source["source_sha256"], profile=profile))
     with ExitStack() as scopes:
         patches = [(workload,"geometry","native_mesh",None), (dolfinx.mesh,"create_mesh","dolfinx_mesh",None),
                    (fem,"functionspace","function_space",None), (fem,"form","form_setup",None),
@@ -322,12 +338,17 @@ def worker(profile, directory, parent):
                    (PreparedWakeStep,"_read_residual","nonlinear_residual",None),
                    (FlowOperators,"__init__","diagnostic_fe_operators",operator_data),
                    (wake.CylinderLift,"__init__","field_observer_construct",None),
-                   (velocity_projection,"splu","projection_lu_factor",projection_data),
+                   (FlowOperators,"saddle","projection_saddle",
+                    lambda args,result: {"saddle_csr":sparse_payload(result)}),
+                   (velocity_projection.PrescribedTraceVelocityProjection,"__init__",
+                    "projection_construct",None),
                    (velocity_projection.PrescribedTraceVelocityProjection,"project","output_projection",None),
                    (wake.CylinderLift,"row","output_diagnostics",None),
                    (NativeFrameSpool,"append","output_spool",None), (wake,"_save","serialization",None)]
         for target,name,phase,detail in patches:
             scopes.enter_context(patch.object(target,name,stages.around(getattr(target,name),phase,detail)))
+        scopes.enter_context(patch.object(velocity_projection,"splu",
+                                                observed_projection_factor(velocity_projection.splu,stages)))
         scopes.enter_context(patch.object(PreparedWakeStep,"__init__",setup))
         scopes.enter_context(patch.object(workload,"_request",request))
         result = workload.integrate(job,directory,lambda *_args:None,perf_counter())
