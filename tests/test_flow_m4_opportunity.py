@@ -50,3 +50,35 @@ def test_archive_free_safeguards_and_restart(small,tmp_path):
     assert result["cases"]["ksp_nonconvergence"]["fallback"]
     assert result["cases"]["double_ksp_failure"]["failed"]
     assert result["restart_pressure_time_s"] == .01
+
+
+def test_split_output_preserves_native_checkpoint_and_replays_projection(small,tmp_path):
+    from physgraph.experiments.flow_m3_cold import spool_for
+    from physgraph.experiments.flow_m3_reference import frozen_settings
+    from physgraph.experiments.flow_nonlinear_wake import _request
+    from physgraph.evaluation.flow_wake_lift import CylinderLift
+    from physgraph.fem.stokes import taylor_hood_space
+    from physgraph.fem.velocity_projection import PrescribedTraceVelocityProjection
+
+    grid = SimpleNamespace(case=small.case, mesh=small.mesh, dt=small.dt,
+                           space=taylor_hood_space(small.mesh),wake_ids=[1])
+    _, screen = frozen_settings()
+    files = []
+    for split in (False,True):
+        folder = tmp_path/str(split)
+        folder.mkdir()
+        spool = spool_for(grid,folder)
+        result = _request(grid,"N1",0,2,[1,2],[1],screen,folder/"fields.npz",max_seconds=60.,
+                          frame_spool=spool,defer_profile_output=split)
+        assert result["status"]=="completed"
+        files.append((folder,result,list(spool.frames([1,2]))))
+    a,b = files
+    observer = CylinderLift(grid.space,grid.case)
+    project = PrescribedTraceVelocityProjection(observer.monitor.ops,np.concatenate(list(observer.monitor.fixed.values())))
+    for (i,u,p),(j,raw,stored_p) in zip(a[2],b[2],strict=True):
+        assert i==j
+        np.testing.assert_array_equal(project.project(raw),u)
+        np.testing.assert_array_equal(stored_p,p)
+    with np.load(a[0]/a[1]["checkpoint"]) as left, np.load(b[0]/b[1]["checkpoint"]) as right:
+        for key in ("velocity","older","pressure","step","dt"):
+            np.testing.assert_array_equal(left[key],right[key])
