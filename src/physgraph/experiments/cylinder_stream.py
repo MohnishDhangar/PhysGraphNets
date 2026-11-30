@@ -16,7 +16,7 @@ from physgraph.physics.cylinder_flow import CylinderFlowCase
 
 
 def run_streamed_cylinder(*, output, level, dt, chunk_steps, final_time=8.,
-                          external=False, resume=False, linear_backend='scipy'):
+                          external=False, resume=False, linear_backend='scipy', mesh=None, mesh_name='original'):
     case = CylinderFlowCase()
     if not np.isfinite([dt, final_time]).all() or not (0 < dt <= final_time <= case.duration):
         raise ValueError('invalid DFG time grid')
@@ -38,6 +38,8 @@ def run_streamed_cylinder(*, output, level, dt, chunk_steps, final_time=8.,
     config = dict(case=asdict(case), level=level, dt=dt, steps=steps, final_time=final_time,
                   linear_backend=backend_identity(linear_backend), chunk_steps=chunk_steps,
                   external=external, resume=resume)
+    if mesh is not None:
+        config['mesh_name'] = mesh_name
     begin = perf_counter()
     source = environment_manifest()['source_sha256']
     status_path = output/'progress.json'
@@ -50,7 +52,7 @@ def run_streamed_cylinder(*, output, level, dt, chunk_steps, final_time=8.,
     metrics = dict(status='running', timings_seconds={})
     write_manifest(output/'manifest.json', config, metrics, 0.)
     try:
-        mesh = cylinder_flow_mesh(case, level)
+        mesh = cylinder_flow_mesh(case, level) if mesh is None else mesh
         metrics['mesh_quality'] = mesh_quality(mesh)
         tick = perf_counter()
         archive = stream_navier_stokes(mesh, case.zero, case.boundary_velocity, case.zero,

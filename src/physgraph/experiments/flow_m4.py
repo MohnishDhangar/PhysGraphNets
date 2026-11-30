@@ -195,8 +195,9 @@ def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lea
     started = perf_counter()
     stop = None
     peak = 0
+    worker_stage = {"score":"_score_worker","reference":"_reference_worker"}.get(stage,"_worker")
     with (folder/"worker.log").open("w") as log, (folder/"memory.jsonl").open("w") as telemetry:
-        process = subprocess.Popen([sys.executable,str(CLI),"_score_worker" if stage=="score" else "_worker",
+        process = subprocess.Popen([sys.executable,str(CLI),worker_stage,
                                     str(folder/"job.json")],cwd=ROOT,env=env,stdout=log,
                                    stderr=subprocess.STDOUT,pass_fds=(lease,),start_new_session=True)
         try:
@@ -342,6 +343,11 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
         return state
 
 
+def constrain_output_file(limit):
+    _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    resource.setrlimit(resource.RLIMIT_FSIZE,(min(limit,hard) if hard>=0 else limit,hard))
+
+
 def worker(path):
     job = _json(path)
     folder = path.parent
@@ -349,8 +355,7 @@ def worker(path):
     if (source["git_dirty"] is not False or source["code_revision"]!=job["revision"]
             or source["source_sha256"]!=job["source_sha256"] or _runtime()!=job["runtime"]):
         raise ValueError("worker source or CPU runtime changed")
-    _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
-    resource.setrlimit(resource.RLIMIT_FSIZE,(min(job["disk_cap_bytes"],hard) if hard>=0 else job["disk_cap_bytes"],hard))
+    constrain_output_file(job["disk_cap_bytes"])
     def timing(phase, at, measured_s=None):
         _atomic(folder/"timing.json",dict(phase=phase,monotonic_s=at,measured_s=measured_s))
     start = perf_counter()
@@ -365,6 +370,7 @@ def worker(path):
 
 def score_worker(path):
     job = _json(path)
+    constrain_output_file(job["disk_cap_bytes"])
     cfg,digest = load_protocol()
     if digest!=job["protocol_sha256"]:
         raise ValueError("offline protocol changed")

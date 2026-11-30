@@ -1,10 +1,11 @@
 """Verify and register the immutable evidence carried from M3 into M4."""
+import hashlib
 import math
 from pathlib import Path
 import subprocess
 
 from physgraph.experiments.flow_m3_cold_study import verify
-from physgraph.experiments.flow_m3_reference import ROOT, frozen_settings, verify_reference
+from physgraph.experiments.flow_m3_reference import FROZEN, ROOT, SCREEN, frozen_settings, verify_reference
 from physgraph.experiments.flow_n1_m3 import _atomic, _configuration, _json, _validate_steps
 from physgraph.experiments.flow_reference import _verified
 from physgraph.io.flow_archive import FlowArchive
@@ -23,8 +24,6 @@ def _git(directory, *args):
 
 
 def _source_at(directory, revision, expected):
-    import hashlib
-
     files = expected["source_hash_files"]
     # Measure the committed bytes, independent of the state of any saved worktree.
     digest = hashlib.sha256()
@@ -88,7 +87,7 @@ def _context(level, manifest, reference, protocol, replay_command):
     return dict(level=level, timestep_s=.005, mesh_sha256=reference["mesh_sha256"],
                 velocity_dofs=reference["velocity_dofs"], pressure_dofs=reference["pressure_dofs"],
                 reference_sha256=reference["archive_sha256"], protocol_sha256=protocol,
-                screen_sha256=manifest.get("identities", {}).get("screen_sha256"),
+                screen_sha256=SCREEN, solver_protocol_sha256=FROZEN,
                 source=manifest["source"], replay_command=replay_command)
 
 
@@ -180,8 +179,12 @@ def register_baseline(output, repository=ROOT.parents[1]):
         observed = [a["arm"] for a in level8["attempts"] if a.get("pair") == number and a["status"] == "completed"]
         if pair["order"] != order or observed != order:
             raise ValueError("sealed level-8 run order mismatch")
-    command8 = "See docs/validation/26_flow_n1_m3_timing_and_transfer.md at " + BASE
-    command16 = "See docs/validation/30_flow_n1_m3_level16_cold_pair.md at " + BASE
+    command8 = dict(worktree=str(cold), revision=BASE,
+                    instructions="docs/validation/26_flow_n1_m3_timing_and_transfer.md",
+                    offline_audit="scripts/run_flow_m4.py registry --output outputs/m4-baseline/registry.json")
+    command16 = dict(worktree=str(cold), revision=MEASURED,
+                     instructions="docs/validation/30_flow_n1_m3_level16_cold_pair.md",
+                     offline_audit="scripts/run_flow_m4.py registry --output outputs/m4-baseline/registry.json")
     contexts = {8: _context(8, level8, ref8, hash8, command8),
                 16: _context(16, level16, ref16, hash16, command16)}
     attempts8 = [_registered_attempt(level8_root / "study", a, contexts[8]) for a in level8["attempts"]]

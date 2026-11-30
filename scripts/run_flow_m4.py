@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 from physgraph.experiments.flow_m4 import register_baseline, run_stage, score_worker, worker
+from physgraph.experiments.flow_m4_reference_generation import generate_reference, reference_worker
 
 
 def main():
@@ -15,7 +16,11 @@ def main():
         stage.add_argument("--output",type=Path,required=True)
         for option in ("reference","registry","allocation","spatial-reference","temporal-reference"):
             stage.add_argument("--"+option,type=Path)
-    for name in ("_worker","_score_worker"):
+    reference = sub.add_parser("reference")
+    reference.add_argument("target")
+    reference.add_argument("--output",type=Path,required=True)
+    reference.add_argument("--allocation",type=Path,required=True)
+    for name in ("_worker","_score_worker","_reference_worker"):
         sub.add_parser(name).add_argument("job",type=Path)
     args = vars(parser.parse_args())
     stage = args.pop("stage")
@@ -24,6 +29,12 @@ def main():
             args[name] = value.resolve()
     if stage=="registry":
         register_baseline(**args)
+    elif stage=="reference":
+        result = generate_reference(**args)
+        print(result["status"])
+        return 0 if result["status"]=="reference_complete" else 2
+    elif stage=="_reference_worker":
+        reference_worker(args["job"])
     elif stage=="_worker":
         worker(args["job"])
     elif stage=="_score_worker":

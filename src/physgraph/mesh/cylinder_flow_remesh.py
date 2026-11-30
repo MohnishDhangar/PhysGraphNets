@@ -30,7 +30,9 @@ def cylinder_flow_remesh(case, level, *, seed, distribution):
     fixed = np.vstack((perimeter, rings))
     candidates = rng.uniform((0., 0.), (case.length, case.height), (10*count, 2))
     radial = np.linalg.norm(candidates-center, axis=1)
-    candidates = candidates[radial > case.radius + (.012 if len(rings) else .002)]
+    x, y = candidates.T
+    wall_clearance = np.minimum.reduce((x,case.length-x,y,case.height-y))
+    candidates = candidates[(radial > case.radius+(.012 if len(rings) else .002)) & (wall_clearance>.0025)]
     if len(candidates) < count-len(rings):
         raise ValueError("insufficient independent interior sites")
     distance = cKDTree(fixed).query(candidates)[0]
