@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "previous_admission_sha256": "15e71e3428697f011ba61d70798957bbb486b592c1ce826efa6899da857a6f6b",
+  "previous_artifact_index_sha256": "18a0d6f4b593d02d08b3ba3b1dce9149d34f492c08c80cb1150501edf3a7fb84",
+  "previous_protocol_sha256": "2d8376a07a88bea0a8009bfbb0e5cd25f69aef7ac499eca982e8ac9ac236d635",
+  "additional_measured_s": 268,
+  "pair_order": ["N1", "Nstar"],
+  "timeout_s": {"N1": 720, "Nstar": 1201},
+  "authorization": "User authorized at least 268 additional measured seconds. This replay allocates exactly 268."
+}

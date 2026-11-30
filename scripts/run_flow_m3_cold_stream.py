@@ -13,6 +13,7 @@ def main():
     for arg in ("sealed","gate","archive","level8-archive","level8-study","profiles","output"):
         study.add_argument("--"+arg,type=lambda name:Path(name).resolve(),required=True)
     study.add_argument("--stopped",type=lambda name:Path(name).resolve(),nargs=3,required=True)
+    study.add_argument("--admission",type=lambda name:Path(name).resolve())
     worker = actions.add_parser("offline")
     worker.add_argument("job",type=Path)
     args = vars(parser.parse_args())

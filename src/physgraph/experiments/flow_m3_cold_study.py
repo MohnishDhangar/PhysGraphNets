@@ -25,6 +25,7 @@ from physgraph.profiling.flow_linear import file_sha256
 CLI = ROOT/"scripts/run_flow_m3_cold_stream.py"
 CONFIG = ROOT/"configs/experiments/flow_n1_m3_level16.json"
 PLAN = CONFIG.with_name("flow_n1_m3_level16_cold_stream.json")
+PAIR = CONFIG.with_name("flow_n1_m3_level16_cold_pair.json")
 PROFILE_ORDER = [(step,arm) for step in (0,600,800,1100) for arm in ("N1","Nstar")]
 
 
@@ -212,7 +213,40 @@ def run_offline(job):
         raise ValueError("unrecognized cold study offline action")
 
 
-def run_study(*, sealed, gate, archive, level8_archive, level8_study, profiles, stopped, output):
+def carried_admission(path, cfg, plan_hash, previous_charges, source):
+    pair_hash = PAIR.with_suffix(".sha256").read_text().split()[0]
+    pair = _json(verify(PAIR,pair_hash))
+    prior = _json(verify(path,pair["previous_admission_sha256"]))
+    index = _json(verify(path.parent.parent/"artifact_hashes.json",pair["previous_artifact_index_sha256"]))
+    for name,digest in index.items():
+        verify(path.parent.parent/name,digest)
+    if (pair["schema"] != 1 or pair["previous_protocol_sha256"] != plan_hash
+            or prior["plan_sha256"] != plan_hash or pair["pair_order"] != cfg["pair_order"][0]
+            or list(pair["timeout_s"]) != pair["pair_order"]
+            or prior["status"] != "resources_blocked" or prior["gate"]["time_passed"]
+            or prior["ledger"]["allocation_s"] != cfg["aggregate_s"]
+            or abs(prior["ledger"]["prior_charged_s"]-previous_charges)>1e-9
+            or [(a["kind"],a["arm"],a["status"]) for a in prior["attempts"]]
+                != [("profile",arm,"completed") for arm in pair["pair_order"]]
+            or [p["arm"] for p in prior["parity"] if p["passed"]] != pair["pair_order"]
+            or any(prior["gate"]["arms"][arm]["timeout_s"] != cap
+                   for arm,cap in pair["timeout_s"].items())):
+        raise ValueError("extension does not match the verified admission and charge records")
+    old = prior["source"]
+    changed = set(subprocess.check_output(
+        ["git","diff","--name-only",old["code_revision"],source["code_revision"]],cwd=ROOT,
+        text=True).splitlines())
+    if not changed <= {"src/physgraph/experiments/flow_m3_cold_study.py", "scripts/run_flow_m3_cold_stream.py",
+                       "docs/validation/29_flow_n1_m3_cold_stream_admission.md",
+                       str(PAIR.relative_to(ROOT)), str(PAIR.with_suffix(".sha256").relative_to(ROOT))}:
+        raise ValueError("bounded worker or scoring source changed since parity")
+    charges = sum(a["charged_s"] for a in prior["attempts"])
+    if abs(previous_charges+charges-prior["ledger"]["total_charged_s"])>1e-9:
+        raise ValueError("continued admission did not retain all charges")
+    return pair | {"protocol_sha256":pair_hash}, prior, charges
+
+
+def run_study(*, sealed, gate, archive, level8_archive, level8_study, profiles, stopped, output, admission=None):
     cfg, physical = _configuration(CONFIG,16)
     plan = _json(PLAN)
     plan_hash = PLAN.with_suffix(".sha256").read_text().split()[0]
@@ -250,6 +284,15 @@ def run_study(*, sealed, gate, archive, level8_archive, level8_study, profiles, 
     for key in ("cpu_model","cpu_affinity","dolfinx","petsc","numpy","thread_env","jit_cache_policy"):
         if runtime[key] != old_request["runtime"][key]:
             raise ValueError(f"profile/runtime mismatch for {key}; collect matched profiles first")
+    allocation = cfg["aggregate_s"]
+    pair = prior_admission = None
+    if admission is not None:
+        pair,prior_admission,new_charges = carried_admission(admission,cfg,plan_hash,previous_charges,source)
+        if runtime != prior_admission["runtime"]:
+            raise ValueError("worker environment differs from carried admission")
+        all_prior += prior_admission["attempts"]
+        previous_charges += new_charges
+        allocation += pair["additional_measured_s"]
     reserve = cfg["memory_reserve_mib"]*MIB
     output.mkdir(parents=True,exist_ok=True)
     with (_exclusive(Path("/tmp/physgraph-n1-m3-cpu.lock")) as lease,
@@ -265,8 +308,11 @@ def run_study(*, sealed, gate, archive, level8_archive, level8_study, profiles, 
                                      screen_sha256=cfg["frozen_screen_sha256"],gate_sha256=plan["level8_gate_sha256"],
                                      profiles_sha256=plan["diagnostic_profiles_sha256"]))
 
+        if pair:
+            state["pair_extension"] = pair
+
         def save():
-            state["ledger"] = ledger(previous_charges,state["attempts"],cfg["aggregate_s"])
+            state["ledger"] = ledger(previous_charges,state["attempts"],allocation)
             _atomic(manifest,state)
 
         def launch(arm, kind, last, cap, minimum_memory=0):
@@ -291,26 +337,35 @@ def run_study(*, sealed, gate, archive, level8_archive, level8_study, profiles, 
 
         save()
         try:
-            offline("preflight",output,reserve,folder=output,archive=archive)
-            state["reference"] = _json(output/"reference_preflight.json")
-            offline("saved",output,reserve,folder=output,archive=level8_archive,gate=gate,level8_study=level8_study)
-            offline("stress_write",output,reserve,folder=output,archive=archive)
-            offline("stress_score",output,reserve,folder=output,archive=archive)
-            state["parity"] = []
-            for arm in plan["pair_order"]:
-                minimum = max(a["peak_process_rss_bytes"] for a in previous["attempts"] if a["arm"]==arm)
-                if not launch(arm,"profile",24,plan["rest_check_cap_s"],ceil(cfg["resource_margin"]*minimum)):
-                    return state
-                state["parity"].append(startup_parity(state["attempts"][-1],profiles,output))
-                save()
+            if prior_admission is None:
+                offline("preflight",output,reserve,folder=output,archive=archive)
+                state["reference"] = _json(output/"reference_preflight.json")
+                offline("saved",output,reserve,folder=output,archive=level8_archive,gate=gate,level8_study=level8_study)
+                offline("stress_write",output,reserve,folder=output,archive=archive)
+                offline("stress_score",output,reserve,folder=output,archive=archive)
+                state["parity"] = []
+                for arm in plan["pair_order"]:
+                    minimum = max(a["peak_process_rss_bytes"] for a in previous["attempts"] if a["arm"]==arm)
+                    if not launch(arm,"profile",24,plan["rest_check_cap_s"],ceil(cfg["resource_margin"]*minimum)):
+                        return state
+                    state["parity"].append(startup_parity(state["attempts"][-1],profiles,output))
+                    save()
+                startup, stress = state["attempts"], _json(output/"stress_write.json")
+            else:
+                state.update(reference=prior_admission["reference"],parity=prior_admission["parity"])
+                startup, stress = prior_admission["attempts"], _json(admission.parent/"stress_write.json")
             available = memory_sample(os.getpid())
             ceiling = effective_ceiling(available,reserve)
-            state["gate"] = forecast(previous["attempts"],state["attempts"],_json(output/"stress_write.json"),
-                                     plan["phase_steps"],cfg["resource_margin"],state["ledger"]["remaining_s"],ceiling)
+            state["gate"] = forecast(previous["attempts"],startup,stress,plan["phase_steps"],
+                                     cfg["resource_margin"],state["ledger"]["remaining_s"],ceiling)
             state.update(gate_memory_sample=available,status="admitted" if state["gate"]["passed"] else "resources_blocked")
             save()
             if not state["gate"]["passed"]:
                 return state
+            if pair:
+                # A durable claim prevents repeating this one authorized pair in a new output path.
+                with (ROOT/"outputs"/f"flow_m3_pair_{pair['protocol_sha256']}.claim").open("x") as claim:
+                    claim.write(str(manifest)+"\n")
             for arm in plan["pair_order"]:
                 envelope = state["gate"]["arms"][arm]
                 if not launch(arm,"cold",1232,envelope["timeout_s"],envelope["conservative_worker_rss_bytes"]):
