@@ -1,5 +1,6 @@
 """Read-only replay of historical memory stops and instrumented startup parity."""
 
+from hashlib import sha256
 from statistics import median
 
 from physgraph.experiments.flow_m4_memory_forensics import MIB, checksum, read, write
@@ -18,15 +19,32 @@ def verify_artifacts(folder, checksums):
             raise ValueError(f"artifact checksum mismatch: {folder/name}")
 
 
-def historical(root):
+def historical(root, evidence_path):
+    if checksum(evidence_path)!="9ab1d1c8afbd6405bedcc6e462d05739ccb4657420197ac732025d3a9ac30ba7":
+        raise ValueError("historical evidence index checksum mismatch")
+    evidence = read(evidence_path)
+    original_root = evidence_path.parent.parent
     results = {}
     samples = {}
     for campaign in ("M4-D1","M4-D2"):
         folder = root/campaign
-        ledger = read(folder/"manifest.json")
+        manifest = folder/"manifest.json"
+        identity = str(manifest.relative_to(original_root))
+        if checksum(manifest)!=evidence["artifacts"][identity]["sha256"]:
+            raise ValueError(f"historical manifest checksum mismatch: {manifest}")
+        ledger = read(manifest)
         attempt, = ledger["attempts"]
         archive = folder/attempt["dir"]
-        verify_artifacts(archive,attempt["artifacts_sha256"])
+        verify_artifacts(archive,{k:v for k,v in attempt["artifacts_sha256"].items() if k!="memory.jsonl"})
+        trace_path = archive/"memory.jsonl"
+        prefix = evidence["verified_telemetry_prefixes"][str(trace_path.relative_to(original_root))]
+        with trace_path.open("rb") as stream:
+            original = stream.read(prefix["original_prefix_bytes"])
+        if (not original.endswith(b"\n") or sha256(original).hexdigest()!=prefix["original_prefix_sha256"]
+                or prefix["original_prefix_sha256"]!=attempt["artifacts_sha256"]["memory.jsonl"]
+                or trace_path.stat().st_size!=prefix["final"]["bytes"]
+                or checksum(trace_path)!=prefix["final"]["sha256"]):
+            raise ValueError(f"historical flushed trace does not match both seals: {trace_path}")
         job = read(archive/"job.json")
         rows = traces(archive/"memory.jsonl")
         last = rows[-1]
@@ -145,9 +163,9 @@ def make_plot(folder, archived, summary, destination):
     plt.close(fig)
 
 
-def replay(historical_root, measurement, split_ledger, cold_ledger, output):
+def replay(historical_root, evidence, measurement, split_ledger, cold_ledger, output):
     output.mkdir(parents=True,exist_ok=False)
-    summary, archive = historical(historical_root)
+    summary, archive = historical(historical_root,evidence)
     write(output/"historical.json",summary)
     write(output/"parity.json",parity(measurement,split_ledger,cold_ledger))
     make_plot(measurement,archive,summary,output/"startup_memory.png")
