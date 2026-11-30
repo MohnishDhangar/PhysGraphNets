@@ -132,13 +132,25 @@ def _disk(directory):
 
 def _claim(stage, out, state, authorization):
     CLAIMS.mkdir(parents=True,exist_ok=True)
-    # A relocated output or edited approval cannot spend this allocation twice.
-    claim = CLAIMS/f'{authorization["id"]}-{stage}.json'
-    if state["allocation_sha256"] is None:
+    # The claim journal records every launch authorization. A profile refused
+    # before any worker starts can be re-admitted against the same allocation.
+    prefix = f'{authorization["id"]}-{stage}'
+    claim = CLAIMS/f"{prefix}.json"
+    digest = state["allocation_sha256"]
+    if digest is None:
         raise ValueError("campaign allocation was not bound")
+    if claim.exists():
+        claims = sorted(CLAIMS.glob(f"{prefix}-recheck-*.json"))
+        prior = _json(claims[-1] if claims else claim)
+        prior_state = _json(Path(prior["output"])/"manifest.json")
+        if (stage!="profile" or prior["allocation_sha256"]!=digest
+                or prior_state.get("allocation_sha256")!=digest or prior_state["attempts"]
+                or prior_state.get("launch_blocker",{}).get("stage")!="profile"
+                or Path(prior["output"])==out):
+            raise ValueError("allocation stage was already claimed")
+        claim = CLAIMS/f"{prefix}-recheck-{len(claims)+1:04d}.json"
     with claim.open("x") as stream:
-        json.dump(dict(stage=stage, output=str(out), allocation_sha256=state["allocation_sha256"],
-                       started_utc=_utc()),stream)
+        json.dump(dict(stage=stage, output=str(out), allocation_sha256=digest,started_utc=_utc()),stream)
         stream.flush()
         os.fsync(stream.fileno())
 
@@ -188,17 +200,24 @@ def admission(state, cfg, auth, output):
                 required_disk_bytes=required_disk,worker_ceiling_bytes=available)
 
 
-def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lease):
-    parent_sample = memory_sample(os.getpid())
-    ceiling = effective_ceiling(parent_sample,cfg["memory_reserve_bytes"])
+def _worker_capacity(out, cap, state, cfg, auth, stage, arm, need):
+    ceiling = effective_ceiling(memory_sample(os.getpid()),cfg["memory_reserve_bytes"])
     disk_left = auth["disk_budget_bytes"]-_disk(out)
     if (cap > auth["aggregate_s"]-state["charged_s"] or ceiling < need or disk_left <= 0
             or shutil.disk_usage(out).free < auth["disk_reserve_bytes"]+disk_left):
         state["status"] = "resources_blocked"
-        state["launch_blocker"] = dict(stage=stage, arm=job["arm"], available_bytes=ceiling,
+        state["launch_blocker"] = dict(stage=stage, arm=arm, available_bytes=ceiling,
                                       required_bytes=need, disk_left_bytes=disk_left)
+        return None
+    return ceiling,disk_left
+
+
+def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lease):
+    capacity = _worker_capacity(out,cap,state,cfg,auth,stage,job["arm"],need)
+    if capacity is None:
         save()
         return False
+    ceiling,disk_left = capacity
     job = job | dict(cap_s=cap,memory_cap_bytes=ceiling,disk_cap_bytes=disk_left,
                      started_utc=_utc(),supervisor_pid=os.getpid())
     _atomic(folder/"job.json",job)
@@ -325,6 +344,13 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
                 if stage=="score" and (len(cold)!=len(auth["stages"]["score"])
                                        or any(a["status"]!="completed" for a in cold)):
                     raise ValueError("offline scoring requires all frozen cold requests")
+                if stage=="profile":
+                    first = auth["stages"][stage][0]
+                    capacity = _worker_capacity(output,first["cap_s"],state,cfg,auth,stage,first["arm"],
+                                                auth["first_worker_minimum_bytes"])
+                    if capacity is None:
+                        save()
+                        return state
                 _claim(stage,output,state,auth)
                 state["status"] = stage+"_in_progress"
                 save()
@@ -363,7 +389,8 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
 
 def constrain_worker(job):
     parent = job["supervisor_pid"]
-    if (os.getppid()!=parent or ctypes.CDLL(None).prctl(1,signal.SIGKILL,0,0,0)!=0
+    pr_set_pdeathsig = 1
+    if (os.getppid()!=parent or ctypes.CDLL(None).prctl(pr_set_pdeathsig,signal.SIGKILL,0,0,0)!=0
             or os.getppid()!=parent):
         raise RuntimeError("worker has no live resource supervisor")
     limit = job["disk_cap_bytes"]
