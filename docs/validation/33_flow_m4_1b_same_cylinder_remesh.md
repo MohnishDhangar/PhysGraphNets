@@ -43,4 +43,5 @@ need separate written allocations. This preflight consumed zero
 reference or cold worker seconds.
 
 [R1 preflight](../../outputs/m4-remesh-R1/manifest.json) ·
-[R2 preflight](../../outputs/m4-remesh-R2/manifest.json)
+[R2 preflight](../../outputs/m4-remesh-R2/manifest.json) ·
+[Original, R1 and R2 mesh detail](../../outputs/m4-figures/same_cylinder_remeshes.png)

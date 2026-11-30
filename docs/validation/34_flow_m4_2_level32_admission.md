@@ -26,25 +26,36 @@ peak was about 1,141 MiB. The floor allows for the coupled mixed
 solver and finalization while the level-32 N1 peak is unknown.
 
 The first startup decisions saw post-reserve headroom of 993 MiB for
-B and 1,072 MiB for C. A further three-minute readmission check found
-insufficient headroom again. At its final decisions, B had about
-997 MiB of post-reserve headroom and C had about 1,003 MiB. Both
-refusals occurred before a worker launched. Neither consumed an
-attempt or any of its 360 s allocation. Both workloads have native
-history coverage gaps at 3.0, 4.0 and 5.5 s.
+B and 1,072 MiB for C. A three-minute recheck also refused both before
+launch. After the CPU verification suite exited, headroom recovered
+and the controller launched the first N1 arm of each separate
+allocation. Both workers exceeded their live RSS cutoffs before
+emitting a solved frame. The controller terminated each worker,
+charged its process time, and retained the job, timing, memory and
+empty native spool artifacts. Nstar stayed queued behind the failed
+N1 arms. No retry ran.
 
-| Cold resource item | B | C |
+| Startup resource item | B | C |
 | --- | ---: | ---: |
-| Workload-specific worker outputs for one pair, conservative GiB | 2.07 | 27.82 |
-| Measured level-32 N1 and Nstar time | Unmeasured | Unmeasured |
-| Peak level-32 N1 and Nstar RSS | Unmeasured | Unmeasured |
+| N1 process charged, s | 16.038 | 16.653 |
+| N1 effective RSS cap at launch, MiB | 1,463 | 1,449 |
+| N1 sampled peak RSS before termination, MiB | 1,477 | 1,454 |
+| N1 process exit | −9 | −9 |
+| Complete 24-step profiles | 0 | 0 |
+| Workload-specific worker outputs for one cold pair, conservative GiB | 2.07 | 27.82 |
+| Complete level-32 N1 and Nstar times and peak RSS | Unmeasured | Unmeasured |
 | ≥2× and absolute target verdicts | Unmeasured | Unmeasured |
+
+All three wake histories at 3.0, 4.0 and 5.5 s remain unavailable
+for B and C. Resource stops during setup provide a lower bound on
+worker memory. Cold admission remains blocked independently of
+the startup stops.
 
 [Initial B decision](../../outputs/m4-startup-M4-D1/manifest.json) ·
 [Initial C decision](../../outputs/m4-startup-M4-D2/manifest.json) ·
-[Readmission B](../../outputs/m4-startup-readmission/M4-D1/manifest.json) ·
-[Readmission C](../../outputs/m4-startup-readmission/M4-D2/manifest.json) ·
-[Memory observations](../../outputs/m4-startup-readmission/memory.jsonl)
+[Readmission observations](../../outputs/m4-startup-readmission/memory.jsonl) ·
+[B resource-stop ledger](../../outputs/m4-startup-final-check/M4-D1/manifest.json) ·
+[C resource-stop ledger](../../outputs/m4-startup-final-check/M4-D2/manifest.json)
 
 ## Independent reference costs
 
