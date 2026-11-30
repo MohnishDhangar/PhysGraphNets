@@ -153,9 +153,11 @@ def stress_replay(level, archive, output):
     rows, traces, velocity, pressure = [], [], [], []
     lift = CylinderLift(grid.space,grid.case)
     spool_s = 0.
+    older = current = None
     for i,u,p in reference_frames(archive, dense):
         # Use a nonzero pressure perturbation so parity also exercises signed errors.
         p = p + 1e-6
+        older, current = current, (u,p)
         row,trace = lift.row(i*grid.dt,u,p)
         at = perf_counter()
         spool.append(u,p)
@@ -170,8 +172,7 @@ def stress_replay(level, archive, output):
     _save(field_file,velocity=np.asarray(velocity),pressure=np.asarray(pressure),
           times=np.asarray(dense)*grid.dt,field_times=np.asarray(locked)*grid.dt,
           theta=lift.theta,cylinder_pressure=np.asarray(traces))
-    older, current = list(reference_frames(archive,[grid.final-1,grid.final]))
-    _save(output/"fields_history.npz",velocity=current[1],older=older[1],pressure=current[2],
+    _save(output/"fields_history.npz",velocity=current[0],older=older[0],pressure=current[1],
           step=grid.final,dt=grid.dt,arm="N1",mesh_sha256=mesh_fingerprint(grid.mesh))
     serialization_s = perf_counter()-at
     _atomic(output/"stress_write.json",dict(emitted_frames=len(dense),locked_frames=len(locked),
