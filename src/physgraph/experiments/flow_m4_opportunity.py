@@ -425,3 +425,88 @@ def run(output, *, wait_s=75, unspent=None):
     state["status"] = "campaign_finished"
     save()
     return state
+
+
+def recheck_graph(output, *, wait_s=45):
+    """Readmit graph windows refused before launch, charging the same ledger."""
+    from shutil import copyfile
+
+    cfg, digest = protocol()
+    split, split_digest = split_output_protocol()
+    source = environment_manifest()
+    manifest = output/"manifest.json"
+    with _exclusive(CPU_LOCK) as lease:
+        state = _json(manifest)
+        if (source["git_dirty"] is not False or state["status"]!="campaign_finished"
+                or state["allocation_sha256"]!=digest or state["split_output_sha256"]!=split_digest
+                or state["runtime"]!=_runtime() or "graph_readmission" in state):
+            raise ValueError("readmission requires the frozen, finished split-output ledger")
+        changed = subprocess.check_output(["git","diff","--name-only",state["source"]["code_revision"],"HEAD"],
+                                          cwd=ROOT,text=True).splitlines()
+        allowed = {"src/physgraph/experiments/flow_m4_opportunity.py",
+                   "src/physgraph/experiments/flow_m4_opportunity_analysis.py",
+                   "scripts/run_flow_m4_opportunity.py","tests/test_flow_m4_opportunity.py"}
+        if any(path not in allowed for path in changed):
+            raise ValueError("autonomous solver, guess implementation or protocol changed since calibration")
+        graph_attempts = {entry["start"]: entry for entry in state["attempts"] if entry["arm"]=="graph"}
+        startup = graph_attempts.get(0)
+        if startup is None or startup["status"]!="completed":
+            raise ValueError("readmission envelope requires measured production graph startup memory")
+        previous = {item["start"]:item for item in state["skipped"]
+                    if item["mode"]=="graph" and item["reason"]=="live resources"}
+        controls = {entry["start"]:entry for entry in state["attempts"]
+                    if entry["arm"]=="fixed" and entry["status"]=="completed"}
+        pending = [i for i in cfg["starts"] if i in previous and i not in graph_attempts]
+        if not pending:
+            return state
+        if any(i not in controls for i in pending) or 0 not in controls:
+            raise ValueError("readmission requires per-phase solver memory evidence")
+        copyfile(manifest,output/"before-graph-readmission.json")
+        relative_peaks = {i:max(0,controls[i]["peak_sampled_rss_bytes"]-controls[0]["peak_sampled_rss_bytes"])
+                          for i in pending}
+        floors = {i:int(np.ceil(cfg["historical_forecast_margin"]*
+                               (startup["peak_sampled_rss_bytes"]+relative_peaks[i])/MIB))*MIB for i in pending}
+        state["graph_readmission"] = dict(source=source,order=pending,memory_floors_bytes=floors,
+            source_manifest_sha256=file_sha256(output/"before-graph-readmission.json"),
+            basis="observed full graph startup peak plus positive per-phase solver growth and 15% margin")
+        budget = state["allocation"]
+
+        def save():
+            state["charged_s"] = sum(a["charged_s"] for a in state["attempts"])
+            _atomic(manifest,state)
+
+        save()
+        for start in pending:
+            prior = previous[start]
+            cap, need = prior["cap_s"], floors[start]
+            order = len(state["attempts"])+len(state["skipped"])+1
+            if cap>cfg["aggregate_s"]-state["charged_s"]:
+                state["skipped"].append(prior|dict(order=order,reason="remaining allocation",recheck=True))
+                save()
+                continue
+            until = perf_counter()+wait_s
+            capacity = _worker_capacity(output,cap,state,cfg,budget,"opportunity","graph",need)
+            while capacity is None and perf_counter()<until:
+                sleep(5)
+                capacity = _worker_capacity(output,cap,state,cfg,budget,"opportunity","graph",need)
+            if capacity is None:
+                state["skipped"].append(prior|dict(order=order,recheck=True,capacity=state.pop("launch_blocker")))
+                save()
+                continue
+            folder = output/f"{order:02d}_graph_{start}"
+            folder.mkdir()
+            seed = state["seed_sha256"][str(start)]
+            copyfile(verify(output/"seeds"/f"{start}.npz",seed),folder/"seed.npz")
+            job = dict(arm="graph",start=start,initializer=None,order=order,protocol_sha256=digest,
+                       revision=source["code_revision"],source_sha256=source["source_sha256"],
+                       mesh_sha256=state["mesh"]["mesh_sha256"],runtime=state["runtime"],seed_sha256=seed,
+                       split_output_sha256=split_digest)
+            state.update(next=prior|dict(order=order,recheck=True),status="running")
+            save()
+            _exec_worker(output,folder,job,cap,state,save,cfg,budget,"opportunity",need,lease)
+            if state["attempts"][-1]["dir"]==folder.name:
+                state["attempts"][-1].update(order=order,envelope_s=prior["envelope_s"],readmitted=True)
+                save()
+        state["status"] = "campaign_finished"
+        save()
+    return state
