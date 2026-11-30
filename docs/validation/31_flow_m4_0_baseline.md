@@ -10,7 +10,7 @@ advancement evidence comes from `fbbf1d46f1e4c4304a107aed283ac4b06fde5b94`.
 | Workload | Velocity P2 DOFs | Pressure P1 DOFs | Reference SHA-256 |
 | --- | ---: | ---: | --- |
 | Level 8, 5 ms | 17,256 | 2,240 | `88a3d027a3c23484fccdb70e6e2b165c6a5f3f648e904a6479b666566bd0d071` |
-| Level 16, 5 ms | 59,936 | 7,603 | `18c5fd9dbf5f34aec17c59b47bb41613d2d8168b4bc7b752863752d1081416a2` |
+| Level 16, 5 ms | 59,888 | 7,651 | `18c5fd9dbf5f34aec17c59b47bb41613d2d8168b4bc7b752863752d1081416a2` |
 
 The registry checks both native archives, the locked physical protocols,
 level-8 advancements, source objects, all indexed continuation and
@@ -58,3 +58,16 @@ export UCX_TLS=self MPLBACKEND=Agg
 The archived launch commands and environment details remain in
 [the sealed level-8 report](26_flow_n1_m3_timing_and_transfer.md)
 and [the original level-16 report](30_flow_n1_m3_level16_cold_pair.md).
+
+## M4 stage controls
+
+The M4 workload and full-interval gates are frozen by
+[the versioned protocol](../../configs/experiments/flow_m4_v1.json). The
+controller records preflight, contiguous profiles, live resource admission,
+fresh processes from rest, and offline score artifacts. The phase monitor
+accounts for setup, output, serialization, and conservative advance.
+Campaigns have hard caps, an append-only claim for each allocation and
+stage, retained failures, and a 512 MiB physical-memory reserve. Cold jobs
+contain the verified mesh identity and the locked workload. Offline
+workers check the reference and full native data. Each reference campaign
+and the D0 training smoke have separate written allocations and claim IDs.
