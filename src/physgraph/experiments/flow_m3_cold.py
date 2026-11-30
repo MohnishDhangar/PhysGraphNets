@@ -56,7 +56,7 @@ def integrate(job, folder, timing):
                     max_seconds=job["cap_s"],timing_event=timing,frame_spool=spool,setup_start=setup_start)
 
 
-def stream_score(grid, archive, spool, field_file, run, original, screen):
+def stream_score(grid, archive, spool, field_file, run, original, screen, *, frames=reference_frames):
     """Retain native truth only for the two fixed eight-frame locked windows."""
     started = perf_counter()
     emitted, locked = schedule(grid, screen)
@@ -71,7 +71,7 @@ def stream_score(grid, archive, spool, field_file, run, original, screen):
     errors = []
     field_slots = {i:offset for offset,i in enumerate(locked)}
     read_s = 0.
-    sources = zip(reference_frames(archive, emitted), spool.frames(emitted), strict=True)
+    sources = zip(frames(archive, emitted), spool.frames(emitted), strict=True)
     with np.load(field_file, allow_pickle=False) as native:
         candidate = {key:native[key] for key in ("velocity","pressure")}
         traces = native["cylinder_pressure"]

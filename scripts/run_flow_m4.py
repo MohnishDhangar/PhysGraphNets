@@ -1,0 +1,40 @@
+"""Register evidence and operate the separately allocated M4 stages."""
+from argparse import ArgumentParser
+from pathlib import Path
+
+from physgraph.experiments.flow_m4 import register_baseline, run_stage, score_worker, worker
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="stage",required=True)
+    sub.add_parser("registry").add_argument("--output",type=Path,required=True)
+    for name in ("preflight","profile","admit","run","score"):
+        stage = sub.add_parser(name)
+        stage.add_argument("campaign")
+        stage.add_argument("--output",type=Path,required=True)
+        for option in ("reference","registry","allocation"):
+            stage.add_argument("--"+option,type=Path)
+    for name in ("_worker","_score_worker"):
+        sub.add_parser(name).add_argument("job",type=Path)
+    args = vars(parser.parse_args())
+    stage = args.pop("stage")
+    for name,value in args.items():
+        if isinstance(value,Path):
+            args[name] = value.resolve()
+    if stage=="registry":
+        register_baseline(**args)
+    elif stage=="_worker":
+        worker(args["job"])
+    elif stage=="_score_worker":
+        score_worker(args["job"])
+    else:
+        state = run_stage(stage,**args)
+        print(state["status"])
+        if state["status"].endswith(("blocked","failed")):
+            return 2
+    return 0
+
+
+if __name__=="__main__":
+    raise SystemExit(main())

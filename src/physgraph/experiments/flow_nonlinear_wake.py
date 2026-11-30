@@ -164,12 +164,12 @@ def _sustained_errors(rows,points,protocol,count):
 
 def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,*,max_seconds,
              defer_scoring=False,timing_event=None,output_observer=None,memory_event=None,
-             frame_spool=None,setup_start=None):
+             frame_spool=None,setup_start=None,seeded_profile=False,step_archive=None):
     if setup_start is None:
         setup_start = perf_counter()
         if timing_event is not None:
             timing_event("measured",setup_start)
-    if frame_spool is not None and (start or defer_scoring):
+    if frame_spool is not None and ((start and not seeded_profile) or defer_scoring):
         raise ValueError("disk-backed scoring requires an unseeded request")
     solver = PreparedWakeStep(reference.mesh,reference.case,reference.dt,arm,
                               max_divergence=reference_protocol["max_weak_divergence"])
@@ -218,6 +218,8 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
             break
         measured = perf_counter()
         raw,p = solver.fields()
+        if step_archive is not None:
+            step_archive.append(raw,p)
         stage["native_fields_s"] += perf_counter()-measured
         measured = perf_counter()
         u = projector.project(raw)
