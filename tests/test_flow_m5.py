@@ -137,3 +137,20 @@ def test_level16_ksp_arithmetic_reports_overhead():
     slow = learning_ceiling(374.104,211.529,35.)
     assert old["removal_fraction_for_2x"]==pytest.approx(.884,abs=.001)
     assert old["optimistic_speedup"]>2>slow["optimistic_speedup"]
+
+
+def test_promotion_and_training_gates_keep_workload_and_budget_boundaries():
+    from physgraph.experiments.flow_m5_gates import d1_gate, d2_gate, opportunity_gate, promotion_verdict
+
+    opportunity = opportunity_gate(100.,55.,20.,8.)
+    assert opportunity["bounded_track_a_pilot"] and not opportunity["track_a_as_primary"]
+    assert d1_gate({"opportunity":opportunity})["decision"]=="HOLD"
+    assert d2_gate({"track_a_primary_misses_2x":True})["decision"]=="REDIRECT"
+    frozen = {key+"_sha256":"hash" for key in ("model","normalization","case_splits","fallback","workload",
+                                               "timing_protocol","fastest_qualified_baseline")}
+    pairs = [dict(baseline_s=10.,candidate_s=4.,physical_gates_passed=True,resources_passed=True,
+                  fallbacks=[{"step":7}]),
+             dict(baseline_s=10.,candidate_s=5.2,physical_gates_passed=True,resources_passed=True,fallbacks=[])]
+    assert promotion_verdict(pairs,frozen)["passed"]
+    pairs[0]["physical_gates_passed"] = False
+    assert not promotion_verdict(pairs,frozen)["passed"]
