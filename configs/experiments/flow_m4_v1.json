@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "memory_reserve_bytes": 536870912,
+  "profile_steps": 24,
+  "profile_times_s": [0.0, 3.0, 4.0, 5.5],
+  "minimum_forecast_margin": 1.15,
+  "timing_spread_limit": 0.15,
+  "remeshes": {
+    "R1": {"seed": 41041, "distribution": "uniform"},
+    "R2": {"seed": 41042, "distribution": "cylinder_and_wake"}
+  },
+  "campaigns": {
+    "M4-B": {"protocol": "A", "mesh": "original", "level": 16, "dt": 0.005, "steps": 1232,
+             "orders": [["Nstar", "N1"]], "cadence": "m3", "report": "M4-1A"},
+    "M4-C-R1": {"protocol": "A", "mesh": "R1", "level": 16, "dt": 0.005, "steps": 1232,
+                "orders": [["Nstar", "N1"], ["N1", "Nstar"]], "cadence": "m3", "report": "M4-1B"},
+    "M4-C-R2": {"protocol": "A", "mesh": "R2", "level": 16, "dt": 0.005, "steps": 1232,
+                "orders": [["Nstar", "N1"], ["N1", "Nstar"]], "cadence": "m3", "report": "M4-1B"},
+    "M4-D1": {"protocol": "B", "mesh": "original", "level": 32, "dt": 0.005, "steps": 1232,
+              "orders": [["Nstar", "N1"]], "cadence": "m3", "report": "M4-2"},
+    "M4-D2": {"protocol": "C", "mesh": "original", "level": 32, "dt": 0.0025, "steps": 3200,
+              "orders": [["Nstar", "N1"]], "cadence": "every_solved_step", "report": "M4-2"}
+  },
+  "full_interval_gates": {
+    "native_field_relative_l2": 0.05,
+    "observable_scaled_rms": 0.05,
+    "trace": 1e-12,
+    "flux": 0.00205,
+    "output_weak_divergence": 0.02,
+    "published_relative_quantity": 0.03,
+    "published_peak_time_s": 0.05,
+    "refinement_summary_relative": 0.03,
+    "refinement_peak_time_s": 0.05,
+    "refinement_scaled_history_rms": 0.05
+  }
+}
