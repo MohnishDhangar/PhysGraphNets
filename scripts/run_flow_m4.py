@@ -4,6 +4,7 @@ from pathlib import Path
 
 from physgraph.experiments.flow_m4 import register_baseline, run_stage, score_worker, worker
 from physgraph.experiments.flow_m4_reference_generation import generate_reference, reference_worker
+from physgraph.experiments.flow_m5_smoke import fit, fit_worker
 
 
 def main():
@@ -20,7 +21,10 @@ def main():
     reference.add_argument("target")
     reference.add_argument("--output",type=Path,required=True)
     reference.add_argument("--allocation",type=Path,required=True)
-    for name in ("_worker","_score_worker","_reference_worker"):
+    smoke = sub.add_parser("training-smoke")
+    for arg in ("output","allocation","diagnostic"):
+        smoke.add_argument("--"+arg,type=Path,required=True)
+    for name in ("_worker","_score_worker","_reference_worker","_fit_worker"):
         sub.add_parser(name).add_argument("job",type=Path)
     args = vars(parser.parse_args())
     stage = args.pop("stage")
@@ -33,6 +37,12 @@ def main():
         result = generate_reference(**args)
         print(result["status"])
         return 0 if result["status"]=="reference_complete" else 2
+    elif stage=="training-smoke":
+        result = fit(**args)
+        print(result["status"])
+        return 0 if result["status"]=="training_smoke_complete" else 2
+    elif stage=="_fit_worker":
+        fit_worker(args["job"])
     elif stage=="_reference_worker":
         reference_worker(args["job"])
     elif stage=="_worker":

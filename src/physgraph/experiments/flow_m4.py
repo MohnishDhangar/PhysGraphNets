@@ -195,7 +195,7 @@ def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lea
     started = perf_counter()
     stop = None
     peak = 0
-    worker_stage = {"score":"_score_worker","reference":"_reference_worker"}.get(stage,"_worker")
+    worker_stage = {"score":"_score_worker","reference":"_reference_worker","training_smoke":"_fit_worker"}.get(stage,"_worker")
     with (folder/"worker.log").open("w") as log, (folder/"memory.jsonl").open("w") as telemetry:
         process = subprocess.Popen([sys.executable,str(CLI),worker_stage,
                                     str(folder/"job.json")],cwd=ROOT,env=env,stdout=log,
