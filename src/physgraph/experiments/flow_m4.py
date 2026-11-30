@@ -1,10 +1,12 @@
 """M4 stage controller. Only explicitly allocated work can launch a worker."""
+import ctypes
 import json
 import math
 import os
 from pathlib import Path
 import resource
 import shutil
+import signal
 from statistics import median
 import subprocess
 import sys
@@ -104,7 +106,8 @@ def freeze_allocation(path, campaign, preflight_record, cfg, protocol):
         raise ValueError("invalid M4 allocation or retry policy")
     spec = preflight_record["workload"]
     expected_cold = [arm for order in spec["orders"] for arm in order]
-    expected_profiles = [(round(t/spec["dt"]),arm) for t in cfg["profile_times_s"] for arm in ("N1","Nstar")]
+    expected_profiles = [(round(t/spec["dt"]),arm) for t in cfg["profile_times_s"]
+                         if t not in preflight_record["coverage_gaps"] for arm in ("N1","Nstar")]
     stages = authorization["stages"]
     if set(stages)-{"profile","run","score"} or not stages:
         raise ValueError("unknown allocation stage")
@@ -196,7 +199,8 @@ def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lea
                                       required_bytes=need, disk_left_bytes=disk_left)
         save()
         return False
-    job = job | dict(cap_s=cap,memory_cap_bytes=ceiling,disk_cap_bytes=disk_left,started_utc=_utc())
+    job = job | dict(cap_s=cap,memory_cap_bytes=ceiling,disk_cap_bytes=disk_left,
+                     started_utc=_utc(),supervisor_pid=os.getpid())
     _atomic(folder/"job.json",job)
     entry = dict(stage=stage, arm=job["arm"], dir=folder.name, cap_s=cap, charged_s=cap,
                  worker_memory_ceiling_bytes=ceiling, start=job.get("start"),status="running",
@@ -327,8 +331,6 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
                 for index, task in enumerate(auth["stages"][stage]):
                     arm = task["arm"]
                     start = task.get("start",0)
-                    if stage=="profile" and start and start*state["workload"]["dt"] in state["coverage_gaps"]:
-                        continue
                     folder = output/f"{stage}_{index+1:02d}_{arm}"
                     folder.mkdir()
                     if stage=="score":
@@ -359,7 +361,12 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
         return state
 
 
-def constrain_output_file(limit):
+def constrain_worker(job):
+    parent = job["supervisor_pid"]
+    if (os.getppid()!=parent or ctypes.CDLL(None).prctl(1,signal.SIGKILL,0,0,0)!=0
+            or os.getppid()!=parent):
+        raise RuntimeError("worker has no live resource supervisor")
+    limit = job["disk_cap_bytes"]
     _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
     resource.setrlimit(resource.RLIMIT_FSIZE,(min(limit,hard) if hard>=0 else limit,hard))
 
@@ -371,7 +378,7 @@ def worker(path):
     if (source["git_dirty"] is not False or source["code_revision"]!=job["revision"]
             or source["source_sha256"]!=job["source_sha256"] or _runtime()!=job["runtime"]):
         raise ValueError("worker source or CPU runtime changed")
-    constrain_output_file(job["disk_cap_bytes"])
+    constrain_worker(job)
     def timing(phase, at, measured_s=None):
         _atomic(folder/"timing.json",dict(phase=phase,monotonic_s=at,measured_s=measured_s))
     start = perf_counter()
@@ -394,7 +401,7 @@ def worker(path):
 
 def score_worker(path):
     job = _json(path)
-    constrain_output_file(job["disk_cap_bytes"])
+    constrain_worker(job)
     cfg,digest = load_protocol()
     if digest!=job["protocol_sha256"]:
         raise ValueError("offline protocol changed")
@@ -415,6 +422,7 @@ def score_worker(path):
     pictures = _plot_runs(path.parent,grid,original,
                           {run["arm"]:run|result|{"archive":str(source/run["archive"])}},"plots")
     result["plots_sha256"] = {name:file_sha256(path.parent/name) for name in pictures}
+    result["peak_scoring_worker_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
     _atomic(path.parent/"offline_scores.json",result)
 
 

@@ -1,7 +1,7 @@
 """D0 weight fitting behind its own immutable CPU allocation."""
 from time import perf_counter
 
-from physgraph.experiments.flow_m4 import CPU_LOCK, _claim, _exec_worker, constrain_output_file
+from physgraph.experiments.flow_m4 import CPU_LOCK, _claim, _exec_worker, constrain_worker
 from physgraph.experiments.flow_m4_workload import load_protocol
 from physgraph.experiments.flow_n1_m3 import _atomic, _exclusive, _json, _runtime
 from physgraph.io.manifest import environment_manifest
@@ -56,7 +56,7 @@ def fit_worker(path):
             or source["source_sha256"]!=job["source_sha256"] or _runtime()!=job["runtime"]
             or job["protocol_sha256"]!=protocol or job["arm"]!="cpu"):
         raise ValueError("D0 worker environment changed")
-    constrain_output_file(job["disk_cap_bytes"])
+    constrain_worker(job)
     start = perf_counter()
     _atomic(path.parent/"timing.json",dict(phase="measured",monotonic_s=start))
     result = train_smoke(path.parent,job["arm"])

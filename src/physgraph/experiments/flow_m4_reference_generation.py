@@ -78,9 +78,9 @@ def reference_worker(path):
             or source["source_sha256"]!=job["source_sha256"] or _runtime()!=job["runtime"]
             or digest!=job["protocol_sha256"]):
         raise ValueError("reference worker identity changed")
-    from physgraph.experiments.flow_m4 import constrain_output_file
+    from physgraph.experiments.flow_m4 import constrain_worker
 
-    constrain_output_file(job["disk_cap_bytes"])
+    constrain_worker(job)
     start = perf_counter()
     _atomic(path.parent/"timing.json",dict(phase="measured",monotonic_s=start))
     spec = _spec(cfg,job["target"])

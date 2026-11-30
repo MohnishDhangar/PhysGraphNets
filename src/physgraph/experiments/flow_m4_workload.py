@@ -170,7 +170,7 @@ def integrate(job, folder, timing, setup_start):
         raise ValueError("invalid evolution interval or seeded cold request")
     if set(job) - {"kind","campaign","protocol_sha256","start","last","arm","mesh_sha256",
                    "seed_sha256","cap_s","runtime","revision","source_sha256","started_utc",
-                   "memory_cap_bytes","disk_cap_bytes"}:
+                   "memory_cap_bytes","disk_cap_bytes","supervisor_pid"}:
         raise ValueError("unexpected worker input, including reference paths")
     grid = geometry(spec,cfg)
     if mesh_fingerprint(grid.mesh) != job["mesh_sha256"]:
