@@ -163,10 +163,14 @@ def _sustained_errors(rows,points,protocol,count):
 
 
 def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,*,max_seconds,
-             defer_scoring=False,timing_event=None,output_observer=None,memory_event=None):
-    setup_start = perf_counter()
-    if timing_event is not None:
-        timing_event("measured",setup_start)
+             defer_scoring=False,timing_event=None,output_observer=None,memory_event=None,
+             frame_spool=None,setup_start=None):
+    if setup_start is None:
+        setup_start = perf_counter()
+        if timing_event is not None:
+            timing_event("measured",setup_start)
+    if frame_spool is not None and (start or defer_scoring):
+        raise ValueError("disk-backed scoring requires an unseeded request")
     solver = PreparedWakeStep(reference.mesh,reference.case,reference.dt,arm,
                               max_divergence=reference_protocol["max_weak_divergence"])
     if memory_event is not None:
@@ -184,9 +188,10 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
     cadence = round(reference_protocol["factor_refresh_seconds"]/reference.dt)
     output_set,field_set = set(output_ids),set(locked)
     indices,steps,rows,traces,errors,velocity,pressure = [],[],[],[],[],[],[]
-    scales = _scales(reference)
+    scales = _scales(reference) if frame_spool is None else None
     failure = None
     deferred = []
+    spool_s = 0.
     for i in range(start+1,last+1):
         measured = perf_counter()
         if measured-setup_start-stage["offline_scoring_s"]>max_seconds:
@@ -227,7 +232,11 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
             velocity.append(u)
             pressure.append(p)
         stage["physical_output_checks_s"] += perf_counter()-measured
-        if defer_scoring:
+        if frame_spool is not None:
+            measured = perf_counter()
+            frame_spool.append(u,p)
+            spool_s += perf_counter()-measured
+        elif defer_scoring:
             deferred.append((i,u,p,row,trace))
         else:
             measured = perf_counter()
@@ -248,6 +257,9 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
           pressure=np.asarray([] if checkpoint_p is None else checkpoint_p),step=solver.step_number,
           dt=reference.dt,arm=arm,mesh_sha256=mesh_fingerprint(reference.mesh))
     stage["serialization_s"] += perf_counter()-measured
+    if frame_spool is not None:
+        stage["spool_write_s"] = spool_s
+        stage["spool_bytes"] = frame_spool.size_bytes
     measured_end = perf_counter()
     wall = measured_end-setup_start-stage["offline_scoring_s"]
     if timing_event is not None:
@@ -256,7 +268,7 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
     for i,u,p,row,trace in deferred:
         errors.append(_score_frame(reference,observer,i,u,p,row,trace,scales))
     scores = []
-    if failure is None and locked:
+    if frame_spool is None and failure is None and locked:
         for selected in (locked[:8],locked[8:]):
             if selected:
                 field_ids = [locked.index(i) for i in selected]
@@ -264,7 +276,8 @@ def _request(reference,arm,start,last,output_ids,locked,reference_protocol,path,
                 scores.append(reference.locked_score(selected,{k:v[field_ids] for k,v in uv.items()},
                                                       [rows[i] for i in row_ids],reference_protocol))
     dense = [j for j,i in enumerate(indices) if i>=reference.wake_ids[0]]
-    phase = _phase_summary(reference,[indices[j] for j in dense],[rows[j] for j in dense],scales)
+    phase = (_phase_summary(reference,[indices[j] for j in dense],[rows[j] for j in dense],scales)
+             if frame_spool is None else {})
     if defer_scoring:
         stage["offline_scoring_s"] = perf_counter()-offline_start
     return dict(arm=arm,status="completed" if failure is None else "failed",failure=failure,history=history,
