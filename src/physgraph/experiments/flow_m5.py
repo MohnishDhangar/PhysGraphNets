@@ -138,6 +138,8 @@ def no_training(output, registry):
     level16 = learning_ceiling(baseline["request_s"],baseline["linear"]["solve_s"])
     rows = measurements["untrained_graph"]["steps"]
     overhead = [sum(r["graph_runtime"].values()) for r in rows]
+    from physgraph.experiments.flow_m4_track_b import coarse_probe
+    coarse = coarse_probe(case,dt)
     result = dict(schema=1,status="no_training_verified",stage="M5-0",
                   environment=environment_manifest(),case=case.name,mesh_level=level,
                   layout_sha256=solver.correction_identity.layout_sha256,velocity_dofs=len(solver.velocity),
@@ -146,7 +148,9 @@ def no_training(output, registry):
                   trajectory_difference_linf=errors,measurements=measurements,current_systems=study.rows,
                   device="cpu",median_untrained_graph_path_s=median(overhead),
                   level16_arithmetic=level16,practical_complete_request_savings=None,
-                  track_a="HOLD",reason="qualified workload savings and graph overhead are unmeasured",
+                  graph_fallbacks=sum("learned_attempt" in r for r in rows),
+                  track_a="HOLD",track_b=coarse,track_c="HOLD",
+                  reason="qualified workload savings and graph overhead are unmeasured",
                   wall_s=perf_counter()-started)
     _atomic(output/"manifest.json",result)
     return result
