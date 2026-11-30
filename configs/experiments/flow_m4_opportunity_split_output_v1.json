@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "description": "Use the same native N1 advancement and keep raw scheduled frames. Replay projection and scoring offline; include original output cost in full-request projections.",
+  "floor_mib": {"fixed": 600, "deterministic": 580, "graph": 1120, "safeguards": 580, "zero": 580},
+  "starting_allocation_must_be_unspent": true
+}
