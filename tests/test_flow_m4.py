@@ -153,3 +153,26 @@ def test_reference_calibration_keeps_the_full_reference_contract():
         _spec(config, "M4-D1", "startup")
     with pytest.raises(ValueError, match="unknown reference scope"):
         _spec(config, "M4-C-R1", "other")
+
+
+def test_reference_prefix_checks_native_reactions_at_chunk_boundary(tmp_path):
+    from physgraph.experiments.cylinder_stream import run_streamed_cylinder
+    from physgraph.experiments.flow_m4_workload import checked_reference
+
+    pytest.importorskip("dolfinx")
+    config, _ = load_protocol()
+    grid = geometry({"mesh": "original", "level": 2, "dt": .005, "steps": 5}, config)
+    report = run_streamed_cylinder(output=tmp_path, level=2, dt=.005, final_time=.02,
+                                   chunk_steps=3, external=True)
+    assert report["metrics"]["fenicsx"]["steps_compared"] == 4
+    # This test independently solves its fixture even in an uncommitted test checkout.
+    report["git_dirty"] = False
+    (tmp_path/"manifest.json").write_text(json.dumps(report))
+    archive = tmp_path/"trajectory"
+    with pytest.raises(ValueError, match="complete independently verified"):
+        checked_reference(archive, grid)
+    prefix = checked_reference(archive, grid, prefix=True)
+    assert prefix["completed_steps"] == 4
+    force, = prefix["force"]
+    assert force["time_s"] == .02
+    assert max(force["reaction_error"], force["surface_error"]) <= 1e-10
