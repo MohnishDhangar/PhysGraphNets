@@ -119,3 +119,21 @@ folder = Path(sys.argv[-1]).parent
     attempt, = state["attempts"]
     assert attempt["status"]==reason and 0.<attempt["charged_s"]<=1.
     assert attempt["process_rc"]!=0 and "worker.log" in attempt["artifacts_sha256"]
+
+
+def test_profile_recheck_preserves_refusal_and_prevents_repeat_after_worker(tmp_path, monkeypatch):
+    from physgraph.experiments.flow_n1_m3 import _atomic
+
+    monkeypatch.setattr(flow_m4,"CLAIMS",tmp_path/"claims")
+    auth = {"id":"written-startup"}
+    state = dict(allocation_sha256="frozen",attempts=[],launch_blocker={"stage":"profile"})
+    old, next_, extra = [tmp_path/name for name in ("old","next","extra")]
+    for out in (old,next_,extra):
+        out.mkdir()
+    flow_m4._claim("profile",old,state,auth)
+    _atomic(old/"manifest.json",state)
+    flow_m4._claim("profile",next_,state,auth)
+    _atomic(next_/"manifest.json",state|{"attempts":[{"status":"memory_cap"}]})
+    with pytest.raises(ValueError,match="already claimed"):
+        flow_m4._claim("profile",extra,state,auth)
+    assert len(list((tmp_path/"claims").glob("*.json")))==2
