@@ -87,3 +87,30 @@ def test_phase_marker_survives_following_exception(tmp_path):
     assert final["accepted"]==3 and final["position"]=="before"
     events = [json.loads(line) for line in (tmp_path/"phases.jsonl").read_text().splitlines()]
     assert [row["phase"] for row in events]==["advance_complete","ksp_setup"]
+
+
+def test_projection_observer_preserves_original_matrix_and_factor_output(tmp_path):
+    import numpy as np
+    from scipy.sparse import csc_matrix
+    from scipy.sparse.linalg import splu
+
+    matrix = csc_matrix([[3.,1.],[1.,2.]])
+    rhs = np.array([1.,3.])
+    expected = splu(matrix).solve(rhs)
+    stages = audit.Phases(tmp_path)
+    incoming = []
+
+    def factor(value):
+        incoming.append(value)
+        return splu(value)
+
+    before = [array.tobytes() for array in (matrix.data,matrix.indices,matrix.indptr)]
+    observed = audit.observed_projection_factor(factor,stages)(matrix)
+    assert incoming[0] is matrix
+    assert before == [array.tobytes() for array in (matrix.data,matrix.indices,matrix.indptr)]
+    np.testing.assert_array_equal(observed.solve(rhs),expected)
+    first,last = [json.loads(row) for row in (tmp_path/"phases.jsonl").read_text().splitlines()]
+    assert first["input_csc"]==dict(shape=[2,2],nnz=4,format="csc",scalar_dtype="float64",
+                                    index_dtype=matrix.indices.dtype.name,indptr_dtype=matrix.indptr.dtype.name,
+                                    payload_bytes=sum(len(array) for array in before))
+    assert last["factor_reported_nnz"]==observed.nnz
