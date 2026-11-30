@@ -284,6 +284,7 @@ def _exec_worker(out, folder, job, cap, state, save, cfg, auth, stage, need, lea
                     entry["status"] = "completed"
                 if stage=="score":
                     entry["accuracy_passed"] = result["accuracy_passed"]
+            telemetry.flush()
             entry["artifacts_sha256"] = {str(p.relative_to(folder)):file_sha256(p)
                                          for p in sorted(folder.rglob("*")) if p.is_file()}
             save()
