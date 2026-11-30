@@ -83,7 +83,9 @@ def plot(out, samples, phases, summary, cap, reserve):
     axes[0,0].legend(loc="lower right")
     axes[0,1].plot([r["accepted"] for r in accepted],[r["VmRSS"]/MIB for r in accepted],"o-",ms=3)
     if not accepted:
-        axes[0,1].text(.5,.5,"No accepted steps recorded",ha="center",transform=axes[0,1].transAxes)
+        axes[0,1].text(.5,.5,"No accepted steps recorded",ha="center",va="center",
+                       transform=axes[0,1].transAxes)
+        axes[0,1].set(xlim=(1,24),xticks=(1,6,12,18,24),yticks=[])
     axes[0,1].set(title="RSS at acceptance",xlabel="Accepted timestep",ylabel="MiB")
     setup = summary["phase_details"]
     bars = {"Output diagnostics":setup.get("field_observer_construct",{}).get("rss_delta_bytes"),
