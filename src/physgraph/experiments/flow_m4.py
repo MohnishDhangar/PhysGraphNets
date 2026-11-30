@@ -29,7 +29,7 @@ CLAIMS = REPOSITORY / "outputs/.flow-m4-claims"
 CPU_LOCK = Path("/tmp/physgraph-n1-m3-cpu.lock")
 
 
-def preflight(campaign, reference_path, registry):
+def preflight(campaign, reference_path, registry, refinement_paths):
     cfg, protocol = load_protocol()
     spec = cfg["campaigns"][campaign]
     grid = geometry(spec, cfg)
@@ -66,6 +66,13 @@ def preflight(campaign, reference_path, registry):
             states["reference_blocker"] = str(error)
         if states["reference"] is None:
             states["coverage_gaps"] = [time for time in cfg["profile_times_s"] if time]
+    if spec["protocol"] == "C":
+        states["refinement"] = {}
+        for name, path in refinement_paths.items():
+            if path is None:
+                continue
+            other = spec | ({"level":16} if name=="spatial" else {"dt":.005,"steps":1600})
+            states["refinement"][name] = checked_reference(path,geometry(other,cfg))
     return states
 
 
@@ -126,6 +133,8 @@ def admission(state, cfg, auth, output):
     arms = {}
     if state["reference"] is None:
         reasons.append("independent reference gate")
+    if spec["protocol"]=="C" and set(state["refinement"]) != {"spatial","temporal"}:
+        reasons.append("complete spatial and temporal refinement histories are missing")
     if state["campaign"] == "M4-B":
         for arm, row in state["historical_forecast"]["arms"].items():
             arms[arm] = dict(timeout_s=row["timeout_s"], required_rss_bytes=row["conservative_worker_rss_bytes"],
@@ -251,7 +260,8 @@ def _verified_runtime(state):
         raise ValueError("campaign requires the same clean committed source and frozen runtime")
 
 
-def run_stage(stage, campaign, output, *, reference=None, registry=None, allocation=None):
+def run_stage(stage, campaign, output, *, reference=None, registry=None, allocation=None,
+              spatial_reference=None, temporal_reference=None):
     cfg, protocol = load_protocol()
     output.mkdir(parents=True,exist_ok=True)
     path = output/"manifest.json"
@@ -259,7 +269,8 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
         if stage=="preflight":
             if path.exists():
                 raise ValueError("existing preflight is retained")
-            state = preflight(campaign,reference,registry)
+            state = preflight(campaign,reference,registry,
+                              dict(spatial=spatial_reference,temporal=temporal_reference))
             state.update(attempts=[],charged_s=0.,allocation_sha256=None,created_utc=_utc(),
                          status="reference_blocked" if state["reference"] is None else "preflight_complete")
             _atomic(path,state)
@@ -308,7 +319,8 @@ def run_stage(stage, campaign, output, *, reference=None, registry=None, allocat
                     folder.mkdir()
                     if stage=="score":
                         job = dict(arm=arm, source_dir=str(output/cold[index]["dir"]), request_sha256=cold[index]["result_sha256"],
-                                   reference=state["reference"],campaign=campaign,protocol_sha256=protocol)
+                                   reference=state["reference"],refinement=state.get("refinement"),
+                                   campaign=campaign,protocol_sha256=protocol)
                     else:
                         job = dict(arm=arm,kind="cold" if stage=="run" else "profile",campaign=campaign,
                                    protocol_sha256=protocol,start=start,
@@ -364,7 +376,7 @@ def score_worker(path):
     grid = geometry(spec,cfg)
     if spec["protocol"]=="C":
         from physgraph.experiments.flow_m4_full import full_score
-        result,grid = full_score(grid,archive,source,run,cfg["full_interval_gates"])
+        result,grid = full_score(grid,archive,source,run,cfg["full_interval_gates"],job["refinement"])
     else:
         result,grid = stream_score(grid,archive,spool_for(grid,source,create=False),
                                     verify(source/run["archive"],run["sha256"]),run,original,screen,frames=native_frames)

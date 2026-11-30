@@ -1,10 +1,12 @@
 """Transactional natural-outlet BE/BDF2 convection experiments."""
+from functools import cached_property
 from time import perf_counter
 
 import numpy as np
 
 from physgraph.fem.coupled_oseen import PreparedCoupledOseen
 from physgraph.fem.prepared_bdf2 import implicit_flow_residual
+from physgraph.fem.mixed_correction_guess import CurrentCorrection, correction_identity, install_guess
 
 
 ARMS = ("O0", "P1", "N1", "Nstar", "P1_to_Nstar")
@@ -13,7 +15,7 @@ ARMS = ("O0", "P1", "N1", "Nstar", "P1_to_Nstar")
 class PreparedWakeStep(PreparedCoupledOseen):
     """Advance one physical time only after passing the arm's acceptance checks."""
 
-    def __init__(self, mesh, case, dt, arm, *, max_divergence=.02, forcing=None):
+    def __init__(self, mesh, case, dt, arm, *, max_divergence=.02, forcing=None, correction_initializer=None):
         from dolfinx import fem
         from dolfinx.fem import petsc
         import ufl
@@ -21,6 +23,9 @@ class PreparedWakeStep(PreparedCoupledOseen):
         if arm not in ARMS or not np.isfinite(max_divergence) or max_divergence <= 0.:
             raise ValueError("invalid convection arm or continuity limit")
         start = perf_counter()
+        if correction_initializer is not None and (arm not in ("N1","Nstar") or not callable(correction_initializer)):
+            raise ValueError("current correction initializer requires a Newton arm")
+        self.correction_initializer = correction_initializer
         self.arm = arm
         self.max_divergence = max_divergence
         self.uses_picard = arm in ("P1", "P1_to_Nstar")
@@ -36,6 +41,10 @@ class PreparedWakeStep(PreparedCoupledOseen):
             self.jacobian_form = self.layout.form(ufl.derivative(implicit,self.state))
             self.jacobian = petsc.create_matrix(self.jacobian_form)
         self.data_setup_s = perf_counter()-start
+
+    @cached_property
+    def correction_identity(self):
+        return correction_identity(self)
 
     def fields(self):
         u,p = super().fields()
@@ -73,21 +82,21 @@ class PreparedWakeStep(PreparedCoupledOseen):
         return dict(nonlinear_residual=combined,momentum_l2=float(momentum),
                     continuity_l2=float(np.linalg.norm(continuity)),weak_divergence=float(weak))
 
-    def _checked_solve(self,matrix,rhs,answer,fixed,prescribed,phase,refresh,assembly,kind):
+    def _checked_solve(self,matrix,rhs,answer,fixed,prescribed,phase,refresh,assembly,kind,*,initialize=None,retry_limit=1):
         records = self.last_attempt["linear"]
-        for retry in range(2):
+        for retry in range(retry_limit+1):
             before = len(records)
             start = perf_counter()
             try:
                 self._linear_trial(matrix,rhs,answer,fixed,prescribed,phase,refresh or retry>0,
-                                   assembly if retry==0 else 0.,records)
+                                   assembly if retry==0 else 0.,records,initialize=initialize)
             except RuntimeError as error:
                 if len(records)==before:
                     records.append(dict(error=str(error),failed_s=perf_counter()-start,
                                         preconditioner_switch=bool(refresh or retry or self.phase!=phase),
                                         assembly_s=assembly if retry==0 else 0.))
                 records[-1].update(kind=kind,retry=retry,status="failed")
-                if retry:
+                if retry==retry_limit:
                     raise
             else:
                 records[-1].update(kind=kind,retry=retry,status="accepted")
@@ -112,13 +121,22 @@ class PreparedWakeStep(PreparedCoupledOseen):
         self.state.x.array[:] = self.answer.array
         return self._read_residual()
 
-    def _newton(self,startup,refresh,before,tolerance):
+    def _newton(self,startup,refresh,before,tolerance,initializer,retry_limit):
         start = perf_counter()
         self.jacobian.zeroEntries()
         self.assemble_matrix(self.jacobian,self.jacobian_form,bcs=self.bcs)
         self.jacobian.assemble()
+        initialize = None
+        if initializer is not None:
+            telemetry = {}
+            self.last_attempt.setdefault("initializers",[]).append(telemetry)
+
+            def initialize(matrix,rhs,answer):
+                return install_guess(initializer,CurrentCorrection(self,matrix,rhs,answer),telemetry)
+
         self._checked_solve(self.jacobian,self.nonlinear_rhs,self.delta,self.fixed_mixed,0.,
-                            startup,refresh,perf_counter()-start,"newton")
+                            startup,refresh,perf_counter()-start,"newton",
+                            initialize=initialize,retry_limit=retry_limit)
         state = self.state.x.array
         initial = state.copy()
         for backtrack in range(13):
@@ -138,7 +156,7 @@ class PreparedWakeStep(PreparedCoupledOseen):
                 return metrics
         raise RuntimeError("nonlinear line search rejected all trials")
 
-    def _trial(self,startup,refresh):
+    def _trial(self,startup,refresh,initializer=None,retry_limit=1):
         if self.arm in ("O0","P1"):
             return self._oseen(startup,refresh),None
 
@@ -156,32 +174,53 @@ class PreparedWakeStep(PreparedCoupledOseen):
             metrics = self._oseen(startup,refresh)
             refresh = False
         if self.arm=="N1":
-            return self._newton(startup,refresh,initial,tolerance),None
+            return self._newton(startup,refresh,initial,tolerance,initializer,retry_limit),None
         for update in range(15):
             if metrics["nonlinear_residual"]<=tolerance:
                 return metrics,tolerance
-            metrics = self._newton(startup,refresh and update==0,metrics["nonlinear_residual"],tolerance)
+            metrics = self._newton(startup,refresh and update==0,metrics["nonlinear_residual"],tolerance,initializer,retry_limit)
         if metrics["nonlinear_residual"]<=tolerance:
             return metrics,tolerance
         raise RuntimeError("fully implicit Newton exceeded its correction budget")
 
+    def _accepted_trial(self,startup,refresh,initializer=None,retry_limit=1):
+        metrics,tolerance = self._trial(startup,refresh,initializer,retry_limit)
+        state = self.state.x.array
+        boundary = float(np.max(np.abs(state[self.fixed_mixed]-self.layout.velocity_bc.x.array[self.fixed])))
+        if (not np.isfinite(state).all() or boundary>1e-12
+                or metrics["weak_divergence"]>self.max_divergence):
+            raise RuntimeError("trial state failed finite, boundary or weak-continuity checks")
+        return metrics,tolerance,boundary
+
+    def _attempt_record(self,time):
+        return dict(arm=self.arm,time=time,step=self.step_number+1,linear=[],line_search=[],nonlinear_residual_s=0.)
+
     def step(self, *, refresh_preconditioner=False):
         start = perf_counter()
         time,startup = self._prepare_step()
-        record = self.last_attempt = dict(arm=self.arm,time=time,step=self.step_number+1,
-                                         linear=[],line_search=[],nonlinear_residual_s=0.)
+        record = self.last_attempt = self._attempt_record(time)
+        initializer = self.correction_initializer
         try:
-            metrics,tolerance = self._trial(startup,refresh_preconditioner)
-            state = self.state.x.array
-            boundary = float(np.max(np.abs(state[self.fixed_mixed]-self.layout.velocity_bc.x.array[self.fixed])))
-            if (not np.isfinite(state).all() or boundary>1e-12
-                    or metrics["weak_divergence"]>self.max_divergence):
-                raise RuntimeError("trial state failed finite, boundary or weak-continuity checks")
+            if initializer is None:
+                metrics,tolerance,boundary = self._accepted_trial(startup,refresh_preconditioner)
+            else:
+                try:
+                    metrics,tolerance,boundary = self._accepted_trial(startup,refresh_preconditioner,initializer,0)
+                except RuntimeError as error:
+                    record.update(status="failed",error=str(error))
+                    # _trial reconstructs its tentative iterate from the still accepted
+                    # history. Refactor and allow one deterministic attempt at this step.
+                    self.phase = None
+                    failed = record
+                    record = self.last_attempt = self._attempt_record(time)
+                    record["learned_attempt"] = failed
+                    metrics,tolerance,boundary = self._accepted_trial(startup,True,retry_limit=0)
         except RuntimeError as error:
             self.phase = None
             record.update(status="failed",error=str(error),integrator_s=perf_counter()-start)
             raise
 
+        state = self.state.x.array
         layout = self.layout
         layout.velocity.x.array[:] = state[self.velocity]
         layout.pressure.x.array[:] = state[self.pressure]
