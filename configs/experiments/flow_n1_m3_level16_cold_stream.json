@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "scope": "level16_bounded_cold_pair",
+  "sealed_revision": "fbbf1d46f1e4c4304a107aed283ac4b06fde5b94",
+  "sealed_source_sha256": "40c2cb6c4321df0bf3d6261a97a4572800d2a6218d3fbd29442f7b7d3ae6cd24",
+  "level8_gate_sha256": "7845b1cdad3f1177d23a6ab8cc8151c7dd1ea6f05fa8060887c7cbe0844eb6fe",
+  "physical_protocol_sha256": "7b91b2fca2340f5bbef64e974406469497680d112641b158de8aa198d4ee2802",
+  "diagnostic_profiles_sha256": "3e601911f6685b40881913fa488fc1909933128409129a74697b2d0a309c61bf",
+  "stopped_manifests_sha256": [
+    "2d95ba747c882f1c0ee4dbbb5c7e7f8596893cbe9492b25ded7f394db00ddd1d",
+    "5703a8f12a1f54c493ffc4c21ad028fef4addb0b268cc5da66747875b22b9a5a",
+    "7191b663414cfa625054e2bc3be6dc7f875f311cf79fa27c3678106da097af86"
+  ],
+  "phase_steps": [312, 400, 250, 270],
+  "pair_order": ["N1", "Nstar"],
+  "rest_check_cap_s": 45,
+  "assessment": "Use the nearest-phase central estimate and the existing slowest-phase envelope with a 15% margin. Apply observed full-schedule write and finalization costs separately from FE output time.",
+  "clock": "Fresh mesh, solver, evaluator, projection, integration, spool and official output/checkpoint publication. Reference reads and independent scoring use a separate process. Shared pre-warmed JIT cache."
+}

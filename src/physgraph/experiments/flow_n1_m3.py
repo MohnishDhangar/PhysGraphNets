@@ -100,6 +100,19 @@ def run_worker(job_path):
             raise ValueError("worker CPU affinity changed")
         if job["arm"] not in ("N1", "Nstar") or not 0 <= job["start"] < job["last"] <= 1232:
             raise ValueError("invalid worker arm or time interval")
+        if job.get("bounded_frames"):
+            from physgraph.experiments.flow_m3_cold import integrate
+
+            def mark(phase, at, measured_s=None):
+                _atomic(folder/"timing.json", dict(phase=phase,monotonic_s=at,measured_s=measured_s))
+
+            run = integrate(job,folder,mark)
+            if run["status"] == "completed":
+                _validate_steps(run,job,.005)
+            run.update(runtime=runtime,revision=source["code_revision"],source_sha256=source["source_sha256"],
+                       started_utc=job["started_utc"],finished_utc=_utc())
+            _atomic(folder/"request.json",run)
+            return 0
         archive = Path(job["archive"])
         profile_interval = None
         if job.get("profile_reference_only"):
@@ -243,7 +256,7 @@ def _collect_attempt(state, entry, folder, process_rc, elapsed, stop=None):
     entry["aggregate_charged_s"] = _used(state)
 
 
-def _worker(state, entry, folder, job, save, ceiling=None, lease_fd=None):
+def _worker(state, entry, folder, job, save, ceiling=None, lease_fd=None, observe=None):
     entry.update(dir=folder.name,pid=None,status="running",system_before=_system_sample(),
                  started_utc=_utc(),memory_ceiling_bytes=ceiling)
     state["attempts"].append(entry)
@@ -270,6 +283,8 @@ def _worker(state, entry, folder, job, save, ceiling=None, lease_fd=None):
                 stamp = _json(timer) if timer.is_file() else {}
                 now = perf_counter()
                 phase = stamp.get("phase")
+                if observe is not None:
+                    observe(process.pid,phase,ceiling)
                 if ceiling is not None:
                     peak_sampled_rss = max(peak_sampled_rss,_rss(process.pid))
                     if peak_sampled_rss > ceiling:
