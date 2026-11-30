@@ -36,7 +36,7 @@ def main():
     elif stage=="reference":
         result = generate_reference(**args)
         print(result["status"])
-        return 0 if result["status"]=="reference_complete" else 2
+        return 0 if result["status"] in ("reference_complete","calibration_complete") else 2
     elif stage=="training-smoke":
         result = fit(**args)
         print(result["status"])

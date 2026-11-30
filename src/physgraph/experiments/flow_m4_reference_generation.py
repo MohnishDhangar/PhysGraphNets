@@ -3,14 +3,23 @@ import resource
 from time import perf_counter
 
 from physgraph.experiments.cylinder_stream import run_streamed_cylinder
-from physgraph.experiments.flow_m4 import CPU_LOCK, _claim, _exec_worker
+from physgraph.experiments.flow_m4 import CPU_LOCK, _claim, _exec_worker, _worker_capacity
 from physgraph.experiments.flow_m4_workload import geometry, geometry_record, load_protocol
 from physgraph.experiments.flow_n1_m3 import _atomic, _exclusive, _json, _runtime
 from physgraph.io.manifest import environment_manifest
 from physgraph.profiling.flow_linear import file_sha256
 
 
-def _spec(config, target):
+STARTUP_STEPS = 32
+
+
+def _spec(config, target, scope="full"):
+    if scope == "startup":
+        if target not in ("M4-C-R1", "M4-C-R2"):
+            raise ValueError("startup reference calibration is restricted to the level-16 remeshes")
+        return config["campaigns"][target] | {"steps": STARTUP_STEPS}
+    if scope != "full":
+        raise ValueError("unknown reference scope")
     if target == "C-spatial":
         return config["campaigns"]["M4-D2"] | {"level":16}
     if target == "C-temporal":
@@ -24,14 +33,16 @@ def generate_reference(target, output, allocation):
     required = {"schema","id","target","protocol_sha256","authorization","cap_s","disk_budget_bytes",
                 "disk_reserve_bytes","minimum_worker_rss_bytes","chunk_steps","retry_limit",
                 "cost_estimate_s","cost_estimate_basis"}
-    if (set(raw)!=required or raw["schema"]!=1 or raw["target"]!=target or raw["protocol_sha256"]!=digest
+    scope = raw.get("scope", "full")
+    if (set(raw)-{"scope"}!=required or raw["schema"]!=1 or raw["target"]!=target or raw["protocol_sha256"]!=digest
             or not raw["authorization"].strip() or not raw["id"].replace("-","").isalnum()
             or raw["retry_limit"]!=0 or not raw["cost_estimate_basis"].strip()
             or any(type(raw[k]) is not int or raw[k]<=0 for k in ("cap_s","disk_budget_bytes",
                    "disk_reserve_bytes","minimum_worker_rss_bytes","chunk_steps","cost_estimate_s"))
-            or raw["cost_estimate_s"]>raw["cap_s"]):
+            or raw["cost_estimate_s"]>raw["cap_s"]
+            or (scope=="startup" and raw["chunk_steps"]!=STARTUP_STEPS)):
         raise ValueError("a separately written reference allocation and viable estimate are required")
-    spec = _spec(cfg,target)
+    spec = _spec(cfg,target,scope)
     grid = geometry(spec,cfg)
     mesh = geometry_record(grid)
     # Native u, p and uneliminated reactions, with a restart state at each segment.
@@ -44,7 +55,7 @@ def generate_reference(target, output, allocation):
     if source["git_dirty"] is not False:
         raise ValueError("commit reference-generation source before allocating compute")
     output.mkdir(parents=True,exist_ok=False)
-    state = dict(stage="reference",target=target,workload=spec,protocol_sha256=digest,
+    state = dict(stage="reference",target=target,scope=scope,workload=spec,protocol_sha256=digest,
                  allocation_sha256=file_sha256(allocation),written_authorization=raw,
                  source=source,mesh=mesh,required_disk_bytes=disk_required,charged_s=0.,
                  attempts=[],status="preflight")
@@ -52,17 +63,23 @@ def generate_reference(target, output, allocation):
         state["charged_s"] = sum(a["charged_s"] for a in state["attempts"])
         _atomic(output/"manifest.json",state)
     save()
+    budget = raw | {"aggregate_s":raw["cap_s"]}
+    arm = "independent_BDF2"
     with _exclusive(CPU_LOCK) as lease:
+        if _worker_capacity(output,raw["cap_s"],state,cfg,budget,"reference",arm,
+                            raw["minimum_worker_rss_bytes"]) is None:
+            save()
+            return state
         _claim("reference",output,state,raw)
         folder = output/"reference"
         folder.mkdir()
-        job = dict(arm="independent_BDF2", target=target, protocol_sha256=digest, mesh_sha256=mesh["mesh_sha256"],
+        job = dict(arm=arm, target=target, scope=scope, protocol_sha256=digest, mesh_sha256=mesh["mesh_sha256"],
                    runtime=_runtime(), revision=source["code_revision"], source_sha256=source["source_sha256"],
                    chunk_steps=raw["chunk_steps"])
         ok = _exec_worker(output,folder,job,raw["cap_s"],state,save,cfg,
-                          raw | {"aggregate_s":raw["cap_s"]},"reference",raw["minimum_worker_rss_bytes"],lease)
+                          budget,"reference",raw["minimum_worker_rss_bytes"],lease)
         if ok:
-            state["status"] = "reference_complete"
+            state["status"] = "calibration_complete" if scope=="startup" else "reference_complete"
             state["trajectory"] = str(folder/"native/trajectory")
         elif state["status"]!="resources_blocked":
             state["status"] = "reference_failed"
@@ -83,14 +100,18 @@ def reference_worker(path):
     constrain_worker(job)
     start = perf_counter()
     _atomic(path.parent/"timing.json",dict(phase="measured",monotonic_s=start))
-    spec = _spec(cfg,job["target"])
+    spec = _spec(cfg,job["target"],job["scope"])
     grid = geometry(spec,cfg)
     if geometry_record(grid)["mesh_sha256"]!=job["mesh_sha256"]:
         raise ValueError("reference mesh changed")
     record = run_streamed_cylinder(output=path.parent/"native",level=spec["level"],dt=grid.dt,
                                   final_time=grid.dt*grid.final,chunk_steps=job["chunk_steps"],
                                   external=True,linear_backend="mumps",mesh=grid.mesh,mesh_name=spec["mesh"])
-    independently_verified = all(record["metrics"]["checks"].values())
+    metrics = record["metrics"]
+    independently_verified = (all(metrics["checks"].values()) and metrics["archive"]["completed_steps"]==grid.final
+                              and metrics["fenicsx"]["steps_compared"]==grid.final)
     _atomic(path.parent/"request.json",dict(status="completed" if independently_verified else "failed",
-            request_s=perf_counter()-start,stages=record["metrics"]["timings_seconds"],linear={},
+            scope=job["scope"],solved_steps=metrics["archive"]["completed_steps"],
+            independently_compared_steps=metrics["fenicsx"]["steps_compared"],
+            request_s=perf_counter()-start,stages=metrics["timings_seconds"],linear={},
             peak_process_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024))
