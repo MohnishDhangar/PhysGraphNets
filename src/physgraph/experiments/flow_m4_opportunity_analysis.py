@@ -122,10 +122,11 @@ def _projection(state, registry, results, components, safeguards):
     coverage = len(fixed)==len(graph)==len(starts) and safeguards is not None
     rows = _json(Path(history["artifact_directory"])/"request.json")["per_step"]
     left = 0
-    phase_ksp = {}
+    per_phase_ksp = {}
     for start,n in steps.items():
-        phase_ksp[start] = sum(l["solve_s"] for row in rows[left:left+n] for l in row["linear"])
+        per_phase_ksp[start] = [sum(l["solve_s"] for l in row["linear"]) for row in rows[left:left+n]]
         left += n
+    phase_ksp = {start:sum(values) for start,values in per_phase_ksp.items()}
     output["historical_phase_ksp_s"] = phase_ksp
     table = {}
     for start,result in fixed.items():
@@ -159,6 +160,23 @@ def _projection(state, registry, results, components, safeguards):
     if graph:
         output["graph_window_ms"] = {start:1000*median(p["total_s"] for p in phases)
                                      for start,phases in graph_step_cost.items()}
+        # Assign each measured bin its quickest recorded inference; for gaps allow
+        # free guesses. The oracle eliminates a solve only on steps worth invoking.
+        minimum = {start:min(p["inference_s"] for p in phases) for start,phases in graph_step_cost.items()}
+        selective_saved = sum(max(0.,solve-minimum.get(start,0.))
+                              for start,solves in per_phase_ksp.items() for solve in solves)
+        fastest = min(minimum.values())
+        same_latency_saved = sum(max(0.,solve-fastest) for solves in per_phase_ksp.values() for solve in solves)
+        dense_inference_alone = sum(steps[s]*cost for s,cost in minimum.items())
+        output["partial_scenarios"] = dict(
+            covered_phase_min_inference_s=minimum,
+            dense_inference_cost_s_with_free_missing_phases=dense_inference_alone,
+            dense_zero_ksp_speedup_with_free_missing_phases=total/(nonksp+dense_inference_alone),
+            dense_ksp_removal_fraction_for_2x_with_free_missing_phases=(.5*total+dense_inference_alone)/ksp,
+            selective_max_saved_s_with_free_missing_phases=selective_saved,
+            selective_speedup_with_free_missing_phases=total/(total-selective_saved) if selective_saved<total else None,
+            selective_max_saved_s_at_fastest_observed_inference_all_steps=same_latency_saved,
+            selective_fraction_at_fastest_observed_inference_all_steps=same_latency_saved/total)
     if len(graph)==len(starts):
         costs = {start:[p["total_s"] for p in graph_step_cost[start]] for start in starts}
         central = median(graph_setup)+sum(steps[s]*median(costs[s]) for s in starts)
@@ -167,18 +185,16 @@ def _projection(state, registry, results, components, safeguards):
         oracle_times = {start: table[start]["oracle"]["solve_s"]/max(table[start]["default"]["solve_s"],1e-12)
                         for start in starts if start in fixed}
         remaining = sum(phase_ksp[start]*fraction for start,fraction in oracle_times.items())
-        reject_extra = sum(steps[start]*max(
-            0., (components[("graph",start)]["fallback_s"] -
-                 components[("fixed",start)]["baseline_without_fixed_diagnostics_s"] +
-                 components[("fixed",start)]["setup_s"] + components[("fixed",start)]["output_s"] +
-                 components[("fixed",start)]["serialization_s"])/state["protocol"]["steps"])
+        excess_advance = sum(steps[start]*mean(
+            gb["integrator_s"] - (fa["integrator_s"]-fa.get("diagnostic_s",0.))
+            for fa,gb in zip(fixed[start]["per_step"],graph[start]["per_step"],strict=True))
             for start in starts if start in fixed)
         output["graph_overhead_s"] = dict(central=central,lower=low,conservative=high)
         output["ideal_s"] = dict(central=nonksp+remaining+central, optimistic=nonksp+low,
                                  conservative=nonksp+remaining+high)
         output["measured_oracle_remaining_ksp_s"] = remaining
-        output["rejection_stress_s"] = total+central+reject_extra
-        output["rejection_additional_fallback_s"] = reject_extra
+        output["rejection_stress_s"] = total+median(graph_setup)+excess_advance
+        output["rejection_stress_additional_advance_s"] = excess_advance
         output["ideal_10pct_central"] = nonksp+remaining+central<=.9*total
         output["ideal_10pct_conservative"] = nonksp+remaining+high<=.9*total
         output["any_2x_with_observed_graph"] = nonksp+low<=.5*total
@@ -230,6 +246,8 @@ def analyze(output):
     levels = output/"registry.json"
     grid = _grid(cfg) if results else None
     archive = ROOT.parents[1]/"outputs/cylinder_full_qualification_20261112/level16_dt0.005/trajectory.npz"
+    if results:
+        verify(archive,ledger["reference"]["archive_sha256"])
     scores = _physics(grid, archive, results)
     comparisons = {}
     for (mode,start),(folder,r) in results.items():
