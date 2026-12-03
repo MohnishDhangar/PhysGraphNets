@@ -68,7 +68,7 @@ def test_airfoil_constant_pressure_gives_zero_resultant_and_moment():
     space = taylor_hood_space(airfoil_mesh(4,32,rotation_degrees=-8.))
     zero_u = np.zeros((len(space.points),2))
     pressure = np.full(len(space.mesh.nodes),3.)
-    loads = airfoil_loads(space, zero_u, pressure, chord=1., density=1., viscosity=.001,
+    loads = airfoil_loads(space, zero_u, pressure, chord=1., density=2., viscosity=.001,
                           freestream=1., quarter_chord=(-.25,0.))
     assert max(abs(loads[key]) for key in ('drag','lift','moment')) < 1e-14
     assert all(abs(row['cp']-6.) < 1e-14 for row in loads['pressure'])

@@ -19,7 +19,8 @@ def airfoil_loads(space, velocity, pressure, *, chord, density, viscosity, frees
     force = np.zeros(2)
     moment = 0.
     pressure_rows = []
-    scale = .5*density*freestream**2
+    pressure_scale = .5*freestream**2
+    scale = density*pressure_scale
     for facet in stokes_facets(mesh):
         if not facet.tag.startswith('airfoil_'):
             continue
@@ -31,12 +32,12 @@ def airfoil_loads(space, velocity, pressure, *, chord, density, viscosity, frees
         grad_u = np.einsum('ic,qij->qcj', velocity[space.cells[facet.cell]], basis_gradient)
         p = bary@pressure[tri]
         stress = density*viscosity*(grad_u+grad_u.transpose(0,2,1))
-        traction_body = p[:,None]*facet.normal-stress@facet.normal
+        traction_body = density*p[:,None]*facet.normal-stress@facet.normal
         positions = bary@x
         offset = positions-np.asarray(quarter_chord, dtype=float)
         force += facet.length*(weights@traction_body)
         moment += facet.length*(weights@(offset[:,0]*traction_body[:,1]-offset[:,1]*traction_body[:,0]))
-        pressure_rows.extend(dict(tag=facet.tag, xy=xy.tolist(), cp=float(value/scale))
+        pressure_rows.extend(dict(tag=facet.tag, xy=xy.tolist(), cp=float(value/pressure_scale))
                              for xy, value in zip(positions,p,strict=True))
     if not pressure_rows:
         raise ValueError('airfoil surface tags are missing')
