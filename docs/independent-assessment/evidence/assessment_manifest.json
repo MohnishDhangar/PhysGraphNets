@@ -1,0 +1,43 @@
+{
+  "scope": "Independent assessment; no CFD trajectories advanced",
+  "dossier_sha256": "8bf711bb58b5c68b204f0a7ac76ff50e46ace3e18c5838790c966d21b7121133",
+  "dossier_bytes": 137867,
+  "dossier_lines": 828,
+  "source_commit": "4ec8028fd3fad3883db24a9d2c2b954085a6dc57",
+  "resource_check": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "cpu_max": "200000 100000",
+    "memory_max": "8589934592",
+    "gpu_devices_observed": false
+  },
+  "replay_validation": {
+    "status": "completed",
+    "matrix_projection_matches": true,
+    "ng_rescore_matches": true,
+    "l32_scientific_quantities_match": true,
+    "timings_not_required_equal": true,
+    "actual_kaggle_test": false,
+    "gpu_test": false,
+    "solver_regression_suite_rerun": false
+  },
+  "files": {
+    "ASSESSMENT.md": "3e10e0f432df590c5f0aff0a15894111458f02601ec601586c1c3e8c82ba61d4",
+    "AUDIT.md": "e36abc3452b01c7632382fde10a862e3903170cdbe1898e8b75b8c516f9fe731",
+    "README.md": "b23dcfe947232738a65397939b5b00c4051c778a2ece0823bd8e5f1600d71f42",
+    "ROADMAP.md": "587573be8368862b65d1f86310a49536c2702518f57170a9722acad8d6c5a09e",
+    "STAGE3B_PLAN.md": "81ee073b5fd0a9067c4afd61e794a875c53f83d6d6bd6a3141f5d913917de377",
+    "STAGE3C_PLAN.md": "c13a003622a8bb99f24fb57f1a71e5dc1711e2b1fed673c44f8e521428c61dc0",
+    "evidence/diagnostic-results.json": "59069e9a39003d9c0d429120ab31525edfb2a6446c9dd6d27f91fc3203b23d47",
+    "evidence/l32-divergence-audit.json": "f4255fea628f59bc1d2c9366b6f4f9b2b2bc93e91a5b464c735ee01aca1a30ae",
+    "evidence/ng-independent-rescore.json": "483257a8165437fd7a465fa5b7d6a188d50a09774326c75461e4e6322a49fa7f",
+    "evidence/replay-environment.json": "64ddce4ff12ca21e56e04aafac4d36b2e9a59c716288404955dd97039f9fcb42",
+    "evidence/reproduce_checks.py": "9ac66d53eec5bd34b45d568a6d3b6578363b45a00bff13325bcdc639382f750e",
+    "evidence/stage2-integrity.json": "7843bbfa167656575c59cf63fafa03261a67ba8a1b074ada7df640d1e7658d53",
+    "evidence/stage3a-integrity.json": "0b6c5886b7a502ffd0afd06c75be1e6b80422cebde3e6f0967a53b7e3b9474fe"
+  }
+}

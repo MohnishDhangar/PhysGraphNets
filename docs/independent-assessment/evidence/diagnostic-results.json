@@ -1,0 +1,93 @@
+{
+  "scope": "algebra only, no new CFD trajectories",
+  "fixtures": [
+    {
+      "case": "step00001",
+      "shape": [
+        65061,
+        65061
+      ],
+      "rhs_norm": 0.00012136227337042105,
+      "residual_norm": 2.1297985539617592e-16,
+      "relative_rhs_residual": 1.7549099030645244e-12,
+      "scaled_max1_residual": 2.1297985539617592e-16,
+      "nonsymmetry": 4.867222074361255e-06,
+      "pressure_block_max": 0.0,
+      "stored_vector_keys": [
+        "rhs",
+        "reference",
+        "free"
+      ]
+    },
+    {
+      "case": "step01201",
+      "shape": [
+        65061,
+        65061
+      ],
+      "rhs_norm": 0.033405385492049286,
+      "residual_norm": 4.0865243299714545e-17,
+      "relative_rhs_residual": 1.223313028656435e-15,
+      "scaled_max1_residual": 4.0865243299714545e-17,
+      "nonsymmetry": 0.46657343554354075,
+      "pressure_block_max": 0.0,
+      "stored_vector_keys": [
+        "rhs",
+        "reference",
+        "free"
+      ]
+    }
+  ],
+  "projection": [
+    {
+      "perturbation": 0.0,
+      "rhs_norm": 4.4950777737731e-18,
+      "direct_change_max": 3.469446951953614e-17,
+      "status": "passed",
+      "max_direct_difference": 0.0,
+      "normalized_residual": 1.6716696260274888e-10,
+      "original_residual": 7.514284981047754e-28,
+      "iterations": 61
+    },
+    {
+      "perturbation": 1e-16,
+      "rhs_norm": 1.0174470989902855e-16,
+      "direct_change_max": 2.255140518769849e-16,
+      "status": "passed",
+      "max_direct_difference": 0.0,
+      "normalized_residual": 1.210588998349684e-10,
+      "original_residual": 1.2317102644404415e-26,
+      "iterations": 62
+    },
+    {
+      "perturbation": 1e-12,
+      "rhs_norm": 1.0109186651165235e-12,
+      "direct_change_max": 2.4044100044307015e-12,
+      "status": "passed",
+      "max_direct_difference": 1.6940658945086007e-21,
+      "normalized_residual": 1.20173026581827e-10,
+      "original_residual": 1.2148515561511303e-22,
+      "iterations": 62
+    },
+    {
+      "perturbation": 1e-08,
+      "rhs_norm": 1.0109180850244606e-08,
+      "direct_change_max": 2.4044284670926563e-08,
+      "status": "passed",
+      "max_direct_difference": 1.0408340855860843e-17,
+      "normalized_residual": 1.201729486889696e-10,
+      "original_residual": 1.214850071603959e-18,
+      "iterations": 62
+    },
+    {
+      "perturbation": 0.0001,
+      "rhs_norm": 0.00010109180849670039,
+      "direct_change_max": 0.00024044284686410705,
+      "status": "passed",
+      "max_direct_difference": 1.050574557903694e-13,
+      "normalized_residual": 1.2017296820265761e-10,
+      "original_residual": 1.2148502688023128e-14,
+      "iterations": 62
+    }
+  ]
+}

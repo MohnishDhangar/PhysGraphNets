@@ -1,0 +1,8 @@
+{
+  "source": "4ec8028fd3fad3883db24a9d2c2b954085a6dc57",
+  "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 16:50:00) [GCC 14.3.0]",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "stage3a_sha256": "5d7e63764bf4874fca839be160b62203b9cd56d483fbbb37587709033979b991",
+  "reference_sha256": "18c5fd9dbf5f34aec17c59b47bb41613d2d8168b4bc7b752863752d1081416a2"
+}

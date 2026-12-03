@@ -1,0 +1,21 @@
+{
+  "scope": "Retained step88 fields; no advance or projection solve",
+  "results": [
+    {
+      "case": "l32-5ms-native25-88",
+      "step": 88,
+      "dt": 0.005,
+      "rhs_norm": 3.52121502286767e-17,
+      "weak_divergence": 6.8155784300153e-15
+    },
+    {
+      "case": "l32-2p5ms-native25-88",
+      "step": 88,
+      "dt": 0.0025,
+      "rhs_norm": 1.749209799623747e-17,
+      "weak_divergence": 3.416311571770966e-15
+    }
+  ],
+  "wall_s": 7.90868921999936,
+  "peak_KiB": 690848
+}
