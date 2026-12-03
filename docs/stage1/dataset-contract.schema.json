@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhysGraph native P2/P1 trajectory contract",
+  "type": "object",
+  "required": ["case_id", "case_sha256", "geometry_id", "physical_family_id", "trajectory_group", "split", "mesh_sha256", "graph_mapping_id", "dt_s", "saved_every", "last_step", "origin", "physics", "discretization", "solver", "pressure", "diagnostics"],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "case_sha256": {"$ref": "#/$defs/sha256"},
+    "geometry_id": {"type": "string"},
+    "physical_family_id": {"type": "string"},
+    "trajectory_group": {"type": "string"},
+    "split": {"enum": ["train", "validation", "holdout", "reference", "diagnostic"]},
+    "mesh_sha256": {"$ref": "#/$defs/sha256"},
+    "graph_mapping_id": {"type": ["string", "null"]},
+    "origin": {"const": "from_rest"},
+    "dt_s": {"type": "number", "exclusiveMinimum": 0},
+    "saved_every": {"type": "integer", "minimum": 1},
+    "last_step": {"type": "integer", "minimum": 1},
+    "physics": {"type": "object", "required": ["density", "viscosity", "units", "boundary_conditions", "initial_velocity"]},
+    "discretization": {"type": "object", "required": ["velocity_basis", "pressure_basis", "quadrature", "time_integrator", "precision"]},
+    "solver": {"type": "object", "required": ["name", "version", "code_revision", "environment_sha256", "nonlinear_policy"]},
+    "pressure": {"type": "object", "required": ["datum", "availability"], "properties": {"availability": {"const": "positive_solved_steps"}}},
+    "diagnostics": {"type": "object", "required": ["force_convention", "phase_convention", "conservation_convention", "qualification_status"]}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

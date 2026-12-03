@@ -215,4 +215,5 @@ def run(spec, output):
         timings['serialization_s'] += perf_counter()-tick
     write_json(output/'ngsolve.json', dict(spec=spec, history=history, version=ng.__version__, rows=rows,
                native={name: file_sha256(path) for name, path in native.paths.items()}, timing=timings,
-               observed_task_threads=task_thread_peak, **_metadata(grid, started, [])))
+               observed_task_threads=task_thread_peak, ngsolve_program_sha256=file_sha256(__file__),
+               **_metadata(grid, started, [])))

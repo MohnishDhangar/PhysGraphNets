@@ -16,8 +16,32 @@ from physgraph.experiments.flow_m4_memory_forensics import effective_available, 
 MIB = 1024**2
 
 
+def _headroom(sample):
+    high = [group['memory.high']-group['memory.current'] for group in sample['cgroups']['groups'].values()
+            if isinstance(group.get('memory.high'), int) and isinstance(group.get('memory.current'), int)]
+    return min([effective_available(sample), *high])
+
+
+def _sensor(path):
+    try:
+        return int(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _stored(output):
+    total = 0
+    for path in output.rglob('*'):
+        try:
+            if path.is_file():
+                total += path.stat().st_size
+        except FileNotFoundError:
+            pass  # Temporary files can be renamed between enumeration and stat.
+    return total
+
+
 def refuse(sample, free_disk, memory_bytes, disk_bytes, reserve_bytes):
-    if effective_available(sample) < memory_bytes + reserve_bytes:
+    if _headroom(sample) < memory_bytes + reserve_bytes:
         return 'insufficient_memory_headroom'
     if free_disk < disk_bytes + 1024*MIB:
         return 'insufficient_disk_headroom'
@@ -35,21 +59,27 @@ def _tree(pid):
     return [sample['process'], *[row for child in set(sample['direct_children']) for row in _tree(int(child))]]
 
 
-def _monitor(processes, output, start, wall_s, memory_bytes, disk_bytes, reserve_bytes):
+def _monitor(processes, output, start, wall_s, memory_bytes, disk_bytes, reserve_bytes, cpus):
     peak = 0
+    temp = Path("/sys/class/hwmon").glob("*/name")
+    cpu_temps = [path.with_name("temp1_input") for path in temp
+                 if path.is_file() and path.read_text().strip() == "k10temp"]
     with (output/'telemetry.jsonl').open('x', buffering=1) as telemetry:
         while any(proc.poll() is None for proc in processes):
             usage = sum(row.get('VmRSS', 0) for proc in processes for row in _tree(proc.pid))
             high_water = max((snapshot(proc.pid)['process'].get('VmHWM', 0) for proc in processes), default=0)
             peak = max(peak, usage, high_water)
             host = snapshot(os.getpid())
-            available = effective_available(host)
-            stored = sum(path.stat().st_size for path in output.rglob('*') if path.is_file())
+            available = _headroom(host)
+            stored = _stored(output)
+            clocks = {cpu: _sensor(Path(f'/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_cur_freq')) for cpu in cpus}
             elapsed = perf_counter()-start
             telemetry.write(json.dumps(dict(elapsed_s=elapsed, aggregate_rss_bytes=usage,
                                             max_individual_hwm_bytes=high_water,
                                             available_bytes=available, output_bytes=stored,
-                                            swap_free_bytes=host['host'].get('SwapFree'))) + '\n')
+                                            swap_free_bytes=host['host'].get('SwapFree'),
+                                            cpu_frequency_khz=clocks,
+                                            cpu_temp_millicelsius=[_sensor(path) for path in cpu_temps])) + '\n')
             if peak > memory_bytes:
                 return peak, 'memory_cap'
             if available < reserve_bytes:
@@ -95,7 +125,7 @@ def run(spec, output):
                     processes.append(subprocess.Popen(argv, cwd=output, env=env, stdout=log,
                                                       stderr=subprocess.STDOUT, start_new_session=True))
                 peak, reason = _monitor(processes, output, started, caps['wall_s'], memory_bytes,
-                                        disk_bytes, reserve_bytes)
+                                        disk_bytes, reserve_bytes, sorted(set.union(*resources)))
         except BaseException as error:
             reason = f'{type(error).__name__}: {error}'
             raise
@@ -112,6 +142,6 @@ def run(spec, output):
             exits = [proc.returncode for proc in processes]
             write(output/'receipt.json', dict(reason=reason, exits=exits, wall_s=elapsed,
                   aggregate_sampled_peak_bytes=peak, initial=initial, final=snapshot(os.getpid()),
-                  cpu_s=final_usage.ru_utime+final_usage.ru_stime-child_usage.ru_utime-child_usage.ru_stime,
+                  cpu_s=max(0., final_usage.ru_utime+final_usage.ru_stime-child_usage.ru_utime-child_usage.ru_stime),
                   status='refused' if reason and not exits else 'failed' if reason or any(exits) else 'complete'))
     return not reason and all(exit_code == 0 for exit_code in exits)
