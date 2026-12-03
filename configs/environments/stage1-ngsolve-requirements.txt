@@ -1,0 +1,5 @@
+# Python 3.12 x86_64. NumPy/SciPy come from the pinned CPU base environment.
+ngsolve==6.2.2608
+netgen-mesher==6.2.2608
+netgen-occt==7.8.1
+ngsolve-openblas==0.3.33
