@@ -1,4 +1,5 @@
 """Bounded DFG experiments using the frozen integrator and output projection."""
+from functools import lru_cache
 import json
 from pathlib import Path
 import platform
@@ -45,11 +46,17 @@ def _seal(paths):
     return {path.name: file_sha256(path) for path in paths}
 
 
+@lru_cache(maxsize=1)
+def _revision():
+    return subprocess.check_output(
+        ['git', '-C', str(Path(__file__).resolve().parents[3]), 'rev-parse', 'HEAD'], text=True).strip()
+
+
 def _metadata(grid, started, phases):
     self_usage = resource.getrusage(resource.RUSAGE_SELF)
     return dict(python=platform.python_version(), rss_bytes=self_usage.ru_maxrss*1024,
                 cpu_s=self_usage.ru_utime+self_usage.ru_stime, wall_s=perf_counter()-started,
-                source=subprocess.check_output(['git', '-C', str(Path(__file__).resolve().parents[3]), 'rev-parse', 'HEAD'], text=True).strip(),
+                source=_revision(),
                 experiment_sha256=file_sha256(Path(__file__)), mesh=geometry_record(grid),
                 affinity=sorted(os.sched_getaffinity(0)),
                 thread_env={name: os.environ.get(name) for name in
@@ -83,6 +90,7 @@ def _restore(grid, spec):
 
 def integrate(spec, directory, *, deferred):
     started = perf_counter()
+    _revision()
     grid = geometry(spec)
     phases = []
 
@@ -118,6 +126,8 @@ def integrate(spec, directory, *, deferred):
 
 def postprocess(spec, directory, *, projector_factory=PrescribedTraceVelocityProjection):
     started = perf_counter()
+    # Capture provenance before allocating factors so a fork cannot inflate summed RSS.
+    _revision()
     grid = geometry(spec)
     integrated = json.loads((directory/'integration.json').read_text())
     if (integrated['spec'] != spec or integrated['mode'] != 'integration'
@@ -189,6 +199,7 @@ def setup_only(spec, directory):
     from physgraph.fem.nonlinear_wake import PreparedWakeStep
 
     started = perf_counter()
+    _revision()
     directory.mkdir()
     grid = geometry(spec)
     solver = PreparedWakeStep(grid.mesh, grid.case, grid.dt, spec['arm'])
