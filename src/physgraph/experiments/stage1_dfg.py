@@ -22,6 +22,7 @@ from physgraph.io.flow_archive import _save
 from physgraph.mesh.cylinder_flow import cylinder_flow_mesh
 from physgraph.physics.cylinder_flow import CylinderFlowCase
 from physgraph.profiling.flow_linear import file_sha256
+from physgraph.profiling.stage3a_thread_time import ThreadTime
 
 
 def write_json(path, value):
@@ -98,20 +99,24 @@ def integrate(spec, directory, *, deferred):
     indices = list(range(spec['start']+1, spec['last']+1))
     raw = _spool(directory, grid, 'native')
     outputs = raw if deferred else _spool(directory, grid, 'projected')
+    measurement = ThreadTime() if spec.get('thread_phase_accounting') else None
     summary = _request(grid, spec['arm'], spec['start'], spec['last'], indices, [], screen,
                        directory/'fields.npz', max_seconds=spec['wall_s'], frame_spool=outputs,
                        step_archive=None if deferred else raw, setup_start=started, memory_event=phase,
-                       seeded_profile=bool(spec['start']), defer_profile_output=deferred)
+                       seeded_profile=bool(spec['start']), defer_profile_output=deferred,
+                       configure_solver=None if measurement is None else measurement.install)
     identity = dict(spec=spec, mode='integration' if deferred else 'integrated',
                     **_metadata(grid, started, phases))
     identity.update(summary=summary, native=_seal(raw.paths.values()))
+    if measurement is not None:
+        identity['phase_thread_time'] = measurement.rows
     if not deferred:
         identity.update(projected=_seal(outputs.paths.values()))
     write_json(directory/'integration.json', identity)
     return summary['status'] == 'completed'
 
 
-def postprocess(spec, directory):
+def postprocess(spec, directory, *, projector_factory=PrescribedTraceVelocityProjection):
     started = perf_counter()
     grid = geometry(spec)
     integrated = json.loads((directory/'integration.json').read_text())
@@ -127,26 +132,37 @@ def postprocess(spec, directory):
     observer = CylinderLift(grid.space, grid.case)
     phases.append(dict(name='field_observer_ready', elapsed_s=perf_counter()-started,
                        peak_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024))
-    projector = PrescribedTraceVelocityProjection(observer.monitor.ops,
-                                                   np.concatenate(list(observer.monitor.fixed.values())))
+    projector = projector_factory(observer.monitor.ops, np.concatenate(list(observer.monitor.fixed.values())))
     phases.append(dict(name='output_projection_ready', elapsed_s=perf_counter()-started,
                        peak_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024))
     spool = _spool(directory, grid, 'projected')
     rows, traces = [], []
+    timing = dict(projection_s=0., diagnostics_s=0., serialization_s=0.)
+    iterations = []
     for (index, u, p), native in zip(raw.frames(indices), integrated['summary']['rows'], strict=True):
         time = index*grid.dt
         if native['time'] != time:
             raise ValueError('native chronology mismatch')
+        tick = perf_counter()
         velocity = projector.project(u)
+        timing['projection_s'] += perf_counter()-tick
+        if hasattr(projector, 'iterations'):
+            iterations.append(dict(step=index, iterations=projector.iterations,
+                                   true_residual=projector.true_residual))
+        tick = perf_counter()
         row, trace = observer.row(time, velocity, p)
         row['internal_weak_divergence'] = native['internal_weak_divergence']
         rows.append(row)
         traces.append(trace)
+        timing['diagnostics_s'] += perf_counter()-tick
+        tick = perf_counter()
         spool.append(velocity, p)
+        timing['serialization_s'] += perf_counter()-tick
     _save(directory/'projected_fields.npz', times=np.asarray(indices)*grid.dt,
           theta=observer.theta, cylinder_pressure=np.asarray(traces),
           field_times=np.asarray([], dtype=float), velocity=np.asarray([]), pressure=np.asarray([]))
-    write_json(directory/'postprocess.json', dict(projected=_seal(spool.paths.values()), rows=rows,
+    write_json(directory/'postprocess.json', dict(projected=_seal(spool.paths.values()), rows=rows, timing=timing,
+                                                  projection_iterations=iterations,
                                                   **_metadata(grid, started, phases)))
     return True
 

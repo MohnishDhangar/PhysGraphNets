@@ -59,7 +59,7 @@ def _tree(pid):
     return [sample['process'], *[row for child in set(sample['direct_children']) for row in _tree(int(child))]]
 
 
-def _monitor(processes, output, start, wall_s, memory_bytes, disk_bytes, reserve_bytes, cpus):
+def _monitor(processes, output, start, wall_s, memory_bytes, disk_bytes, reserve_bytes, cpus, external):
     peak = 0
     temp = Path("/sys/class/hwmon").glob("*/name")
     cpu_temps = [path.with_name("temp1_input") for path in temp
@@ -71,13 +71,15 @@ def _monitor(processes, output, start, wall_s, memory_bytes, disk_bytes, reserve
             peak = max(peak, usage, high_water)
             host = snapshot(os.getpid())
             available = _headroom(host)
-            stored = _stored(output)
+            stored = _stored(output) + sum(_stored(path) for path in external)
             clocks = {cpu: _sensor(Path(f'/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_cur_freq')) for cpu in cpus}
             elapsed = perf_counter()-start
             telemetry.write(json.dumps(dict(elapsed_s=elapsed, aggregate_rss_bytes=usage,
                                             max_individual_hwm_bytes=high_water,
                                             available_bytes=available, output_bytes=stored,
                                             swap_free_bytes=host['host'].get('SwapFree'),
+                                            cgroup_memory={group: {k: values.get(k) for k in ('memory.current','memory.peak')}
+                                                           for group,values in host['cgroups']['groups'].items()},
                                             cpu_frequency_khz=clocks,
                                             cpu_temp_millicelsius=[_sensor(path) for path in cpu_temps])) + '\n')
             if peak > memory_bytes:
@@ -90,6 +92,16 @@ def _monitor(processes, output, start, wall_s, memory_bytes, disk_bytes, reserve
                 return peak, 'wall_cap'
             sleep(.1)
     return peak, None
+
+
+def _validate_output_dirs(output, external):
+    """Count external phase outputs once and on the admitted scratch device."""
+    roots = [output.resolve(), *external]
+    device = output.stat().st_dev
+    for index, path in enumerate(roots):
+        if (not path.is_dir() or path.stat().st_dev != device
+                or any(path.is_relative_to(other) or other.is_relative_to(path) for other in roots[:index])):
+            raise ValueError('output trees must be disjoint directories on one scratch device')
 
 
 def run(spec, output):
@@ -105,6 +117,8 @@ def run(spec, output):
     memory_bytes, disk_bytes = caps['rss_mib']*MIB, caps['disk_mib']*MIB
     reserve_bytes = max(caps.get('reserve_mib', 1024), 1024)*MIB
     output.mkdir(parents=True)
+    external = [Path(path).resolve(strict=True) for path in spec.get('additional_output_dirs', [])]
+    _validate_output_dirs(output, external)
     write(output/'launch.json', spec)
     child_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     with ExitStack() as stack:
@@ -125,7 +139,7 @@ def run(spec, output):
                     processes.append(subprocess.Popen(argv, cwd=output, env=env, stdout=log,
                                                       stderr=subprocess.STDOUT, start_new_session=True))
                 peak, reason = _monitor(processes, output, started, caps['wall_s'], memory_bytes,
-                                        disk_bytes, reserve_bytes, sorted(set.union(*resources)))
+                                        disk_bytes, reserve_bytes, sorted(set.union(*resources)), external)
         except BaseException as error:
             reason = f'{type(error).__name__}: {error}'
             raise

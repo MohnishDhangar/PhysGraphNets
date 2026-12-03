@@ -38,6 +38,8 @@ def probe_spmv(matrix, vector, *, repeats=30, device=0):
     sparse = ct.CDLL(str(sparse_path))
     ptr, integer, size = ct.c_void_p, ct.c_int, ct.c_size_t
     init = _bind(hip, 'hipInit', [ct.c_uint])
+    runtime_version = _bind(hip, 'hipRuntimeGetVersion', [ct.POINTER(integer)])
+    driver_version = _bind(hip, 'hipDriverGetVersion', [ct.POINTER(integer)])
     select = _bind(hip, 'hipSetDevice', [integer])
     name = _bind(hip, 'hipDeviceGetName', [ptr, integer, integer])
     pci = _bind(hip, 'hipDeviceGetPCIBusId', [ptr, integer, integer])
@@ -54,6 +56,8 @@ def probe_spmv(matrix, vector, *, repeats=30, device=0):
                ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr])
     start = perf_counter()
     init(0); select(device)
+    runtime, driver = integer(), integer()
+    runtime_version(ct.byref(runtime)); driver_version(ct.byref(driver))
     gpu_name, bus = ct.create_string_buffer(256), ct.create_string_buffer(256)
     name(gpu_name, 256, device); pci(bus, 256, device)
     available, total = size(), size()
@@ -77,6 +81,11 @@ def probe_spmv(matrix, vector, *, repeats=30, device=0):
         def upload():
             for array, allocation in zip(host, allocations):
                 copy(allocation, array.ctypes.data, array.nbytes, 1)
+        def upload_matrix():
+            for array, allocation in zip(host[:3], allocations[:3], strict=True):
+                copy(allocation, array.ctypes.data, array.nbytes, 1)
+        def upload_vector():
+            copy(allocations[3], host[3].ctypes.data, host[3].nbytes, 1)
         def compute():
             data, row, col, x, y = allocations
             mv(handle, 111, *a.shape, a.nnz, ct.byref(alpha), descr,
@@ -97,7 +106,39 @@ def probe_spmv(matrix, vector, *, repeats=30, device=0):
             residual = max(residual, float(np.linalg.norm(host[-1]-reference)/max(1.,np.linalg.norm(reference))))
             tick = perf_counter(); a @ vector; cpu.append(perf_counter()-tick)
             sample_memory()
+        phases = dict(matrix_csr_upload_s=[], matrix_values_update_s=[],
+                      vector_upload_s=[], vector_download_s=[])
+        scaled = host[0]*1.0001
+        for _ in range(repeats):
+            tick = perf_counter(); upload_matrix(); sync()
+            phases['matrix_csr_upload_s'].append(perf_counter()-tick)
+            tick = perf_counter(); upload_vector(); sync()
+            phases['vector_upload_s'].append(perf_counter()-tick)
+            tick = perf_counter()
+            copy(allocations[0], scaled.ctypes.data, scaled.nbytes, 1)
+            sync()
+            phases['matrix_values_update_s'].append(perf_counter()-tick)
+            compute()
+            tick = perf_counter(); download(); sync()
+            phases['vector_download_s'].append(perf_counter()-tick)
+            error = max(error,float(np.max(np.abs(host[-1]-1.0001*reference))))
+        batches = []
+        for count in (1,8,32,128):
+            gpu_runs, cpu_runs = [], []
+            for _ in range(5):
+                tick = perf_counter(); upload_matrix(); upload_vector()
+                for _ in range(count):
+                    compute()
+                download(); sync()
+                gpu_runs.append(perf_counter()-tick)
+                tick = perf_counter()
+                for _ in range(count):
+                    a@vector
+                cpu_runs.append(perf_counter()-tick)
+            batches.append(dict(applications=count,gpu_s=gpu_runs,cpu_s=cpu_runs))
+        error = max(error,float(np.max(np.abs(host[-1]-reference))))
         return dict(device_name=gpu_name.value.decode(), pci_bus=bus.value.decode(),
+            hip_runtime_version=runtime.value, hip_driver_version=driver.value,
             reported_vram_bytes=total.value, precision='float64', shape=list(a.shape), nnz=a.nnz,
             passed=bool(np.isfinite(host[-1]).all() and error<=1e-10 and residual<=1e-10),
             max_absolute_error=error, relative_error=residual, cold_setup_compute_seconds=cold,
@@ -105,6 +146,7 @@ def probe_spmv(matrix, vector, *, repeats=30, device=0):
             gpu_transfer_inclusive_median_seconds=float(np.median(transferred)),
             cpu_spmv_median_seconds=float(np.median(cpu)), repeats=repeats,
             resident_seconds=resident, transfer_inclusive_seconds=transferred, cpu_seconds=cpu,
+            transfer_phases=phases, matrix_reuse_batches=batches,
             explicit_device_allocation_peak_bytes=sum(array.nbytes for array in host),
             sampled_device_used_peak_bytes=max(observations), initial_device_used_bytes=observations[0],
             memory_method='hipMemGetInfo at allocation and synchronized iteration boundaries; device-wide sampled use includes other processes and may miss library transient peaks; explicit allocation peak excludes library/context allocations',

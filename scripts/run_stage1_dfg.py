@@ -21,7 +21,7 @@ def main():
         return 0 if postprocess(spec, args.output) else 1
     if args.mode == 'setup':
         return 0 if setup_only(spec, args.output) else 1
-    args.output.mkdir()
+    args.output.mkdir(parents=True)
     return 0 if integrate(spec, args.output, deferred=args.mode == 'integration') else 1
 
 
