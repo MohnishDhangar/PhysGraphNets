@@ -1,0 +1,120 @@
+"""Campaign-level coverage, controlled comparisons and throughput accounting."""
+from pathlib import Path
+import time
+from uuid import uuid4
+
+import numpy as np
+
+from physgraph.evaluation.flow_wake_lift import phase_metrics
+
+from . import resources
+from .airfoil import stationarity
+from .scoring import compare_sealed
+from .seals import digest, publish, read, safe_file, verify
+
+
+def coverage(paths, prior):
+    ledger=[]
+    preceding=None
+    contract=None
+    rows=[]
+    airfoil=[]
+    for root in paths:
+        m=verify(root)
+        if contract is not None and contract!=m['contract']:
+            raise ValueError('coverage ledger mixes numerical contracts')
+        contract=m['contract']
+        if preceding:
+            if m['accepted'][0]!=preceding['last']+1 or m['parent']['checkpoint_sha256']!=preceding['checkpoint_sha256']:
+                raise ValueError('coverage has a discontinuity or incompatible ancestry')
+        elif m['parent'] and m['parent']['step']!=m['accepted'][0]-1:
+            raise ValueError('invalid initial ancestry')
+        checkpoint=safe_file(root,m['checkpoint'])
+        preceding=dict(first=m['accepted'][0],last=m['accepted'][1],
+                       checkpoint_sha256=digest(checkpoint),complete_sha256=digest(root/'COMPLETE.json'))
+        ledger.append(preceding)
+        if (root/'score.json').exists():
+            rows.extend(read(root/'score.json')['rows'])
+        if contract['family']=='airfoil':
+            import json
+            airfoil.extend(json.loads(line) for line in (root/'request/steps.jsonl').read_text().splitlines())
+    late=[x for x in rows if x['time_ns']>=6*10**9]
+    events={}
+    if len(late)>=3:
+        for key,scale in [('lift',1.),('drag',1.),('pressure_difference',1.)]:
+            events[key]=phase_metrics([r['time_ns']/10**9 for r in late],[r['reference'][key] for r in late],
+                                      [r['candidate'][key] for r in late],scale)
+    result=dict(contract=contract, preceding_witnesses=prior, segments=ledger,late_wake_unshifted=events,
+                scored_time_count=len(rows),completed_to_step=ledger[-1]['last'] if ledger else None)
+    if airfoil:
+        result['airfoil_stationarity']=stationarity(airfoil)
+        result['airfoil_milestones']={str(t):next((r for r in airfoil if abs(r['diagnostics']['time_s']-t)<1e-12),None)
+                                     for t in (4,10,20,40)}
+    return result
+
+
+def benchmark(campaign):
+    """Predeclared diagnostic L8 replicas, scored inside the timed process."""
+    profile=campaign.config['benchmark']
+    group=campaign.root/f"benchmark-{uuid4().hex[:8]}"
+    group.mkdir()
+    settings=dict(level=8,dt=.005,arm='N1')
+    prior=verify(Path(profile['calibration_segment']))
+    if (prior['contract']['configuration']!=settings or prior['calibration']['venue']!=campaign.venue):
+        raise ValueError('benchmark needs a matched local venue calibration')
+    from .campaign import MODULE,MIB
+    measured=prior['calibration']
+    steps=prior['accepted'][1]-prior['accepted'][0]+1
+    budget=max(60,1.5*1600/steps*measured['wall_s']+2*measured['score_s']+30)
+    profiles=((1,1),(1,2),(2,1))
+    receipts=[]
+    for repeat in range(profile.get('repeats',1)):
+        for count,threads in profiles[repeat%3:]+profiles[:repeat%3]:
+            tag=f'{repeat+1}-{count}x{threads}'
+            work=group/tag
+            work.mkdir()
+            job=campaign.job(dict(family='dfg', settings=settings,last=1600,checkpoint_every=128,
+                                  integrated=True,reference_level=8,wall=budget))
+            options=work/'job.json'
+            publish(options,job)
+            paths=[work/f'case-{i}' for i in range(count)]
+            jobs=[(campaign.cpus[i*threads:(i+1)*threads],
+                   [campaign.py,'-m',MODULE,'complete-case',options,path],campaign.env)
+                   for i,path in enumerate(paths)]
+            if any(len(cpus)!=threads for cpus,_,_ in jobs):
+                jobs=[([],argv,env) for _,argv,env in jobs]
+            started=time.monotonic()
+            limits=dict(ram=count*850*MIB,wall=budget,bytes=count*650*MIB,reserve=campaign.reserve,
+                        deadline=campaign.deadline,export=campaign.export,output=campaign.output_limit)
+            receipt=resources.run(jobs,work/'group',campaign.root,limits)
+            accepted=0
+            for path, code in zip(paths,receipt['exits']):
+                if code==0 and (path/'ready.json').exists():
+                    campaign.finish(path)
+                    verify(path)
+                    accepted+=1
+            wall=time.monotonic()-started
+            receipts.append(dict(tag=tag,status=receipt['status'],reason=receipt['reason'],
+                accepted=accepted,attempted=count,wall_s=wall,cpu_hours=receipt['cpu_s']/3600,
+                provisioned_cpu_hours=receipt['provisioned_cpu_s']/3600,
+                aggregate_peak_bytes=receipt['peak_sampled_pss_or_rss_bytes'],
+                scoring_inclusive_trajectories_per_hour=3600*accepted/wall,
+                request_s=[read(p/'solve_time.json')['wall_s'] for p in paths if (p/'solve_time.json').exists()]))
+            publish(work/'summary.json',receipts[-1])
+    publish(group/'THROUGHPUT.json',dict(results=receipts,replicates=profile.get('repeats',1)))
+    print(group)
+
+
+def execute(campaign,mode):
+    config=campaign.config
+    if mode=='throughput':
+        benchmark(campaign)
+    elif mode=='compare':
+        spec=config['comparison']
+        report=compare_sealed(Path(spec['candidate']),Path(spec['reference']),spec['intent'],spec.get('kind','projected'))
+        publish(campaign.root/'COMPARISON.json',report)
+    else:
+        paths=list(map(Path,config['segments']))
+        family=verify(paths[0])['contract']['family']
+        priors=read(campaign.bundle/'inputs/coverage.json')
+        publish(campaign.root/'COVERAGE.json',coverage(paths,priors.get(family)))

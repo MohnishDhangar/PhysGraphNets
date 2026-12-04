@@ -33,11 +33,26 @@ def write_json(path, value):
 
 
 def geometry(spec):
-    if (type(spec['level']) is not int or spec['level'] < 1 or spec['dt'] not in (.005, .0025)
+    if (type(spec['level']) is not int or spec['level'] < 1 or spec['dt'] not in (.005, .0025, .00125)
             or not 0 <= spec.get('start', 0) < spec['last'] <= round(8/spec['dt'])):
         raise ValueError('invalid DFG mesh level or physical-time window')
     case = CylinderFlowCase()
-    mesh = cylinder_flow_mesh(case, spec['level'])
+    variant = spec.get('mesh', 'original')
+    if variant == 'original':
+        mesh = cylinder_flow_mesh(case, spec['level'])
+    else:
+        from physgraph.experiments.flow_m4_workload import load_protocol
+        from physgraph.mesh.cylinder_flow_remesh import cylinder_flow_remesh
+
+        mesh = cylinder_flow_remesh(case, spec['level'], **load_protocol()[0]['remeshes'][variant])
+    refinements = spec.get('refinements', 0)
+    if type(refinements) is not int or not 0 <= refinements <= 2:
+        raise ValueError('use zero to two controlled uniform refinements')
+    if refinements:
+        from physgraph.experiments.stage3b.geometry import refine
+
+        for _ in range(refinements):
+            mesh = refine(mesh)
     return SimpleNamespace(case=case, mesh=mesh, space=taylor_hood_space(mesh),
                            dt=spec['dt'], final=spec['last'], wake_ids=[round(5.5/spec['dt'])])
 
@@ -88,7 +103,7 @@ def _restore(grid, spec):
         grid.p = {spec['start']: data['pressure']}
 
 
-def integrate(spec, directory, *, deferred):
+def integrate(spec, directory, *, deferred, step_observer=None):
     started = perf_counter()
     _revision()
     grid = geometry(spec)
@@ -112,6 +127,7 @@ def integrate(spec, directory, *, deferred):
                        directory/'fields.npz', max_seconds=spec['wall_s'], frame_spool=outputs,
                        step_archive=None if deferred else raw, setup_start=started, memory_event=phase,
                        seeded_profile=bool(spec['start']), defer_profile_output=deferred,
+                       step_observer=step_observer,
                        configure_solver=None if measurement is None else measurement.install)
     identity = dict(spec=spec, mode='integration' if deferred else 'integrated',
                     **_metadata(grid, started, phases))

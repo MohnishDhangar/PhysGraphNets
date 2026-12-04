@@ -72,18 +72,23 @@ def archived_witness(stage2, output):
     write_json(output, records)
 
 
-def advance(mesh_directory, angle, output, *, last, history=None, history_sha256=None, arm='Nstar'):
+def advance(mesh_directory, angle, output, *, last, history=None, history_sha256=None,
+            arm='Nstar', dt=.02, horizon=40, checkpoint_every=4, on_checkpoint=None,
+            diagnostic=None, mesh_override=None):
     from physgraph.fem.nonlinear_wake import PreparedWakeStep
     import subprocess
     import sys
     import time
 
-    if not 1 <= last <= 2000:
-        raise ValueError('expected positive steps with the frozen 0.02 step')
+    from decimal import Decimal
+
+    if (dt not in (.02, .01, .005) or not np.isfinite(horizon) or horizon <= 0
+            or Decimal(str(horizon)) % Decimal(str(dt)) != 0
+            or not 1 <= last <= round(horizon/dt) or checkpoint_every < 1):
+        raise ValueError('invalid airfoil timestep, horizon or checkpoint cadence')
     output.mkdir(parents=True)
     begun = time.perf_counter()
-    mesh = load_mesh(mesh_directory, angle)
-    dt = .02
+    mesh = load_mesh(mesh_directory, angle) if mesh_override is None else mesh_override
     identity = dict(mesh_sha256=mesh_fingerprint(mesh), dt=dt, arm=arm, angle=angle)
     case = RampedAirfoilFlow(.001,1.,4.)
     solver = PreparedWakeStep(mesh, case, dt, arm)
@@ -113,7 +118,7 @@ def advance(mesh_directory, angle, output, *, last, history=None, history_sha256
             ['git','-C',str(Path(__file__).resolve().parents[3]),'rev-parse','HEAD'],text=True).strip()))
     for step in range(start+1,last+1):
         tick = time.perf_counter()
-        record = solver.step(refresh_preconditioner=(step-1)%4==0)
+        record = solver.step(refresh_preconditioner=(step-1)%round(.08/dt)==0)
         u,p = solver.fields()
         metrics = boundary.evaluate(u,step*dt)
         if not all(np.isfinite(field).all() for field in (u,p)):
@@ -122,12 +127,16 @@ def advance(mesh_directory, angle, output, *, last, history=None, history_sha256
             raise ValueError('airfoil trace or conservation diagnostic failed')
         load = airfoil_loads(solver.space,u,p,chord=1.,density=1.,viscosity=.001,
                              freestream=1.,quarter_chord=center)
+        if diagnostic is not None:
+            load.update(diagnostic(solver.space,u,p))
         spool.append(u,p)
-        if step%4==0 or step==last:
+        if step%checkpoint_every==0 or step==last:
             older = solver.layout.older.x.array.reshape(-1,2)[solver.layout.velocity_to_canonical]
             checkpoint = output/f'step_{step:04d}.npz'
             _save(checkpoint, velocity=u, older=older, pressure=p, step=step, **identity)
             checkpoints[checkpoint.name] = file_sha256(checkpoint)
+            if on_checkpoint is not None:
+                on_checkpoint(checkpoint, step)
         with (output/'steps.jsonl').open('a') as stream:
             stream.write(json.dumps(dict(step=step, advance_s=time.perf_counter()-tick,
                 solve=record, diagnostics=metrics, load=load,
