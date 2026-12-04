@@ -118,3 +118,39 @@ def execute(campaign,mode):
         family=verify(paths[0])['contract']['family']
         priors=read(campaign.bundle/'inputs/coverage.json')
         publish(campaign.root/'COVERAGE.json',coverage(paths,priors.get(family)))
+
+
+def symmetry(original,reflection):
+    """Check native reflection and load parity on chronologically matched 0° runs."""
+    from .geometry import reflect_airfoil
+    from .scoring import aligned, spool_frames
+    from physgraph.experiments.stage3a_airfoil import load_mesh
+    from physgraph.fem.stokes import taylor_hood_space
+    from types import SimpleNamespace
+    import json
+
+    manifests=[verify(p) for p in (original,reflection)]
+    specifications=[m['contract']['configuration'] for m in manifests]
+    if (any(m['contract']['family']!='airfoil' for m in manifests)
+            or specifications[0]!=dict(angle=0,dt=.02,arm='Nstar')
+            or specifications[1]!=specifications[0]|{'reflected':True}
+            or manifests[0]['accepted']!=manifests[1]['accepted']
+            or not all(m['accepted'][0]==1 for m in manifests)):
+        raise ValueError('require matched from-rest 0° original and reflected controls')
+    # Reflection preserves the node and edge identities; solver canonical fields use the same ordering.
+    job=read(original/'job.json')
+    mesh=load_mesh(Path(job['meshes']),0)
+    grid=(SimpleNamespace(mesh=m,space=taylor_hood_space(m),dt=.02) for m in (mesh,reflect_airfoil(mesh)))
+    streams=[spool_frames(root,g,m['accepted'],'native')
+             for root,g,m in zip((original,reflection),grid,manifests,strict=True)]
+    err=dict(velocity=0.,pressure=0.,lift=0.,drag=0.,moment=0.)
+    for (_,u,p),(_,v,q) in aligned(*map(iter,streams)):
+        err['velocity']=max(err['velocity'],float(np.max(np.abs(u*[1,-1]-v))))
+        err['pressure']=max(err['pressure'],float(np.max(np.abs(p-q))))
+    rows=[list(map(json.loads,(p/'request/steps.jsonl').read_text().splitlines())) for p in (original,reflection)]
+    for a,b in zip(*rows,strict=True):
+        for k,sign in [('lift',-1),('drag',1),('moment',-1)]:
+            err[k]=max(err[k],abs(a['load'][k]-sign*b['load'][k]))
+    return dict(status='pass' if max(err.values())<=1e-8 else 'failed',max_absolute_error=err,
+                source_segments=[digest(p/'COMPLETE.json') for p in (original,reflection)],
+                accepted=manifests[0]['accepted'], acceptance=1e-8)

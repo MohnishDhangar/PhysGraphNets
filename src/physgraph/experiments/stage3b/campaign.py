@@ -53,7 +53,7 @@ class Campaign:
         values=dict(ram=cap*MIB,wall=wall,bytes=size,reserve=self.reserve,deadline=self.deadline,
                     export=self.export,output=self.output_limit)
         argv=[python,'-m',MODULE,action,config,attempt]
-        return resources.run([(self.cpus[:cores],argv,self.env)],attempt/action,self.root,values)
+        return resources.run([(self.cpus[:cores],argv,self.env|{'PATH':str(python.parent)+':'+os.environ['PATH']})],attempt/action,self.root,values)
 
     def gate(self):
         if not self.config.get('gate'):
@@ -189,7 +189,8 @@ class Campaign:
             files={p.relative_to(self.root).as_posix():record(p)
                    for a in paths.values() for p in a.rglob('*') if p.is_file()}
             pointer=dict(venue=self.venue, attempts=names,files=files, versions=versions,
-                         status='save_and_reattach_required',source_commit=self.revision())
+                         status='save_and_reattach_required',source_commit=self.revision(),
+                         session_id=self.config.get('session_id'))
             publish(persistence/'PERSISTENCE_EXPORT.json',pointer)
             return persistence
         attached=Path(self.config['persistence_input']).resolve()
@@ -199,6 +200,9 @@ class Campaign:
         for name,expected in pointer['files'].items():
             if record(safe_file(attached,name))!=expected:
                 raise ValueError(f'changed saved notebook artifact {name}')
+        if self.venue=='kaggle' and (not attached.is_relative_to(Path('/kaggle/input'))
+                or not self.config.get('session_id') or pointer['session_id']==self.config['session_id']):
+            raise ValueError('restore requires a saved input mounted in a fresh notebook session')
         control=attached/pointer['attempts']['control']
         interrupted=attached/pointer['attempts']['interrupted']
         verify(control)
@@ -221,6 +225,54 @@ class Campaign:
             resources=resources.inspect(self.root,deadline=self.deadline,output_limit=self.output_limit)))
         return persistence
 
+    def chain(self, entry):
+        family=entry['family']
+        if family=='airfoil':
+            self.airflow()
+            if self.venue=='kaggle':
+                proof=read(Path(self.config['airfoil_symmetry']))
+                if proof['status']!='pass':
+                    raise ValueError('attach the passed reflected zero-incidence control first')
+                if entry['settings']['angle']==8:
+                    zero=verify(Path(self.config['airfoil_zero_post_ramp']))
+                    c=zero['contract']
+                    if c['family']!='airfoil' or c['configuration']['angle']!=0 or zero['accepted'][1]*c['dt_ns']<=4*10**9:
+                        raise ValueError('qualify a zero-incidence segment beyond the ramp first')
+        planned=entry.get('target',entry['last'])
+        steps=int(entry.get('steps_per_segment',16 if family=='ng' else 24))
+        limit=int(entry.get('segments_per_session',1))
+        previous=entry.get('parent_segment')
+        completed=[]
+        for _ in range(limit):
+            job=self.job(entry)
+            if job['last']>planned:
+                raise ValueError('segment endpoint exceeds campaign target')
+            path=self.execute(entry)
+            print(path,flush=True)
+            if not (path/'COMPLETE.json').is_file():
+                raise SystemExit(2)
+            completed.append(path)
+            if job['last']==planned:
+                break
+            next_stop=min(planned,job['last']+steps)
+            if family=='airfoil':
+                milestones=[round(t/job['settings']['dt']) for t in (4,10,20,40)]
+                next_stop=min([next_stop]+[i for i in milestones if job['last']<i<=next_stop])
+            if time.time()+self.export+60>=self.deadline:
+                break
+            entry={k:v for k,v in entry.items() if k not in ('seed_id','history','start','wall_s')}
+            entry |= dict(parent_segment=str(path),calibration_segment=str(path),last=next_stop)
+        if completed:
+            from .analysis import coverage
+            paths=[Path(x) for x in self.config.get('ancestor_segments',[])]
+            if previous and not paths:
+                paths=[Path(previous)]
+            prior=read(self.bundle/'inputs/coverage.json').get(family)
+            summary=coverage(paths+completed,prior)
+            summary['target_step']=planned
+            summary['resume_from']=str(completed[-1].relative_to(self.root))
+            publish(self.root/f'CHAIN-{uuid4().hex[:8]}.json',summary)
+
     def airflow(self):
         proof=self.root/'NACA_CONTROL.json'
         if proof.exists():
@@ -234,7 +286,7 @@ class Campaign:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=('prepare','restore','segment','compare','throughput','coverage'))
+    parser.add_argument('mode',choices=('prepare','restore','segment','compare','throughput','coverage','symmetry'))
     parser.add_argument('config',type=Path)
     args=parser.parse_args()
     config=read(args.config)
@@ -245,13 +297,18 @@ def main():
             print(campaign.persistence(args.mode))
             return
         campaign.gate()
-        if args.mode=='segment':
-            if config['job']['family']=='airfoil':
-                campaign.airflow()
-            path=campaign.execute(config['job'])
-            print(path)
-            if not (path/'COMPLETE.json').exists():
+        if args.mode=='symmetry':
+            from .analysis import symmetry
+            campaign.airflow()
+            common=dict(family='airfoil',last=8,checkpoint_every=4)
+            settings=dict(angle=0,dt=.02,arm='Nstar')
+            paths=[campaign.execute(common|dict(settings=s)) for s in (settings,settings|dict(reflected=True))]
+            evidence=symmetry(*paths)
+            publish(campaign.root/'NACA_SYMMETRY.json',evidence)
+            if evidence['status']!='pass':
                 raise SystemExit(2)
+        elif args.mode=='segment':
+            campaign.chain(config['job'])
         else:
             from .analysis import execute
             execute(campaign,args.mode)
