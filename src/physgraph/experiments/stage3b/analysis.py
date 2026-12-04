@@ -111,8 +111,15 @@ def execute(campaign,mode):
         benchmark(campaign)
     elif mode=='compare':
         spec=config['comparison']
-        report=compare_sealed(Path(spec['candidate']),Path(spec['reference']),spec['intent'],spec.get('kind','projected'))
-        publish(campaign.root/'COMPARISON.json',report)
+        output=campaign.root/f'compare-{uuid4().hex[:8]}'
+        output.mkdir()
+        options=output/'job.json'
+        publish(options,dict(comparison=spec,meshes=str(campaign.stage2/'results/runs/graded-naca')))
+        receipt=campaign.receipt('compare','dfg',options,output,cap=spec.get('ram_mib',3200),
+                                  wall=spec.get('wall_s',400),size=128*2**20)
+        if receipt['status']!='complete':
+            raise SystemExit(2)
+        print(output/'COMPARISON.json')
     else:
         paths=list(map(Path,config['segments']))
         family=verify(paths[0])['contract']['family']
@@ -154,3 +161,62 @@ def symmetry(original,reflection):
     return dict(status='pass' if max(err.values())<=1e-8 else 'failed',max_absolute_error=err,
                 source_segments=[digest(p/'COMPLETE.json') for p in (original,reflection)],
                 accepted=manifests[0]['accepted'], acceptance=1e-8)
+
+
+def airfoil_compare(left_root,right_root,intent,mesh_dir):
+    """Unshifted native FE and signed load comparison on common airfoil times."""
+    import json
+    from types import SimpleNamespace
+    from physgraph.experiments.stage3a_airfoil import load_mesh
+    from physgraph.fem.flow_transfer import field_mass
+    from physgraph.fem.stokes import taylor_hood_space
+    from .geometry import refine
+    from .scoring import Overlay,aligned,spool_frames,clock_ns
+
+    manifests=[verify(path) for path in (left_root,right_root)]
+    a,b=[m['contract'] for m in manifests]
+    if (a['family']!=b['family'] or a['family']!='airfoil' or a['physical']!=b['physical']
+            or a['configuration'].get('reflected') or b['configuration'].get('reflected')):
+        raise ValueError('airfoil convergence requires the same physical airfoil and incidence')
+    matched_mesh=a['mesh_sha256']==b['mesh_sha256']
+    if ((intent=='temporal' and (not matched_mesh or a['dt_ns']==b['dt_ns']))
+            or (intent=='spatial' and (matched_mesh or a['dt_ns']!=b['dt_ns']))
+            or (intent=='nonlinear' and (not matched_mesh or a['dt_ns']!=b['dt_ns']))):
+        raise ValueError('uncontrolled airfoil comparison')
+    grids=[]
+    for manifest in manifests:
+        c=manifest['contract']['configuration']
+        mesh=load_mesh(mesh_dir,c['angle'])
+        for _ in range(c.get('refinements',0)):
+            mesh=refine(mesh)
+        grids.append(SimpleNamespace(mesh=mesh,space=taylor_hood_space(mesh),dt=c['dt']))
+    mass=[field_mass(grids[0].space,k) for k in (2,1)] if matched_mesh else None
+    overlay=None if matched_mesh else Overlay(*(grid.space for grid in grids))
+    if overlay and not overlay.same_domain:
+        raise ValueError('airfoil fixed-domain spatial control changed the polygon')
+    streams=[]
+    loads=[]
+    for path,m,g in zip((left_root,right_root),manifests,grids,strict=True):
+        streams.append(spool_frames(path,g,m['accepted'],'native'))
+        samples=[json.loads(line) for line in (path/'request/steps.jsonl').read_text().splitlines()]
+        loads.append({r['step']*clock_ns(g.dt):r['load'] for r in samples})
+    rows=[]
+    for (stamp,u,p),(_,v,q) in aligned(*map(iter,streams)):
+        fields=[]
+        for k,(x,y) in enumerate(((u,v),(p,q))):
+            e=overlay.energy(k,x,y)[0] if overlay else float(np.sum((x-y)*(mass[k]@(x-y))))
+            fields.append(float(np.sqrt(e)))
+        signed={k:loads[0][stamp][k]-loads[1][stamp][k] for k in ('lift','drag','moment')}
+        rows.append(dict(time_ns=stamp,velocity_l2=fields[0],pressure_l2=fields[1],signed_difference=signed))
+    if not rows:
+        raise ValueError('no shared airfoil times')
+    return dict(intent=intent,force_estimator='airfoil-symmetric-stress/v1',rows=rows,
+                scientific_gate='open pending justified absolute coefficient floors')
+
+
+def compare_worker(spec,mesh_dir):
+    left,right=map(Path,(spec['candidate'],spec['reference']))
+    a=verify(left)
+    if a['contract']['family']=='airfoil':
+        return airfoil_compare(left,right,spec['intent'],mesh_dir)
+    return compare_sealed(left,right,spec['intent'],spec.get('kind','projected'))

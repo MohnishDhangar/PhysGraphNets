@@ -18,9 +18,9 @@ from physgraph.fem.stokes import taylor_hood_space
 from physgraph.io.flow_archive import _load, _save
 
 from .airfoil import AirfoilDiagnostics, sign_control, stationarity
-from .geometry import reflect_airfoil, signed_areas
+from .geometry import refine, reflect_airfoil, signed_areas
 from .scoring import LIMITS, against_archive, clock_ns, outlet, spool_frames
-from .seals import complete, digest, publish, read, record, seal_checkpoint, verify_checkpoint
+from .seals import digest, publish, read, seal_checkpoint, verify_checkpoint
 
 SOURCE=Path(__file__).resolve().parents[4]
 NG_REV='ebb92db825fe3554f1beed4d9545e0ad9b2bfe23'
@@ -63,6 +63,10 @@ def setup(job):
             if angle!=0:
                 raise ValueError('reflection control is defined for zero incidence')
             mesh=reflect_airfoil(mesh)
+        if not 0 <= settings.get('refinements',0) <= 2:
+            raise ValueError('airfoil maximum two nested refinements')
+        for _ in range(settings.get('refinements',0)):
+            mesh=refine(mesh)
         space=taylor_hood_space(mesh)
         physical=dict(case='naca0012/graded-stage2',angle=angle,density=1.,viscosity=.001,
                       ramp=4.,freestream=1.,chord=1.,incidence='clockwise',quarter_chord='rotated (-.25,0)')
@@ -262,6 +266,9 @@ def main():
         root.mkdir(parents=True)
         solve(job,root)
         finalize(job,root)
+    elif action=='compare':
+        from .analysis import compare_worker
+        publish(root/'COMPARISON.json',compare_worker(job['comparison'],Path(job['meshes'])))
     elif action=='airfoil-control':
         publish(root/'sign_control.json',sign_control(load_mesh(Path(job['meshes']),0)))
     else:

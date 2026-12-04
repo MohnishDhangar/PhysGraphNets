@@ -1,4 +1,3 @@
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -18,7 +17,7 @@ def test_frozen_dt_extensions():
 
 
 def test_overlay_integrates_quadratic_nonmatching_fields():
-    a,b=[geometry(dict(level=1,dt=.005,last=2,refinements=n)) for n in (0,1)]
+    a,b=[geometry(dict(level=2,dt=.005,last=2,refinements=n)) for n in (0,1)]
     overlay=Overlay(a.space,b.space)
     assert overlay.same_domain
     def poly(points):
