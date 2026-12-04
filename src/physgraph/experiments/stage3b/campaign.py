@@ -84,6 +84,8 @@ class Campaign:
         settings=job['settings']
         job.setdefault('checkpoint_every',4 if family=='ng' else 32)
         job.setdefault('start',0)
+        if family=='airfoil':
+            job.setdefault('horizon',40.)
         if job.get('seed_id'):
             seed=self.seed_index[job['seed_id']]
             job.update(seed=seed,history=str(safe_file(self.stage3a,seed['member'])),start=seed['step'])
@@ -124,7 +126,9 @@ class Campaign:
                 raise ValueError('calibrate the selected physical/numerical arm first')
             measured=prior['calibration']
             length=prior['accepted'][1]-prior['accepted'][0]+1
-            bound=max(20.,1.5*steps/length*measured['wall_s']+1.5*measured['score_s']+10)
+            measured_rate=max(measured['wall_s']/length,measured.get('seconds_per_step_upper',0))
+            job['previous_seconds_per_step']=measured_rate
+            bound=max(20.,1.5*steps*measured_rate+1.5*(measured['score_s']+measured.get('seal_s',0))+10)
         else:
             if steps> (16 if family=='ng' else 32):
                 raise ValueError('attach a measured completed segment before expanding the job')
@@ -303,6 +307,8 @@ def main():
             common=dict(family='airfoil',last=8,checkpoint_every=4)
             settings=dict(angle=0,dt=.02,arm='Nstar')
             paths=[campaign.execute(common|dict(settings=s)) for s in (settings,settings|dict(reflected=True))]
+            if any(not (path/'COMPLETE.json').is_file() for path in paths):
+                raise SystemExit('symmetry worker incomplete; see the two retained attempt receipts')
             evidence=symmetry(*paths)
             publish(campaign.root/'NACA_SYMMETRY.json',evidence)
             if evidence['status']!='pass':

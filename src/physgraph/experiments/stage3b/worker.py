@@ -242,7 +242,10 @@ def finalize(job,root):
     verify_checkpoint(path,last,contract)
     runtime=read(root/'solve_time.json')['wall_s']
     phases=[read(root/name/'receipt.json')['wall_s'] for name in ('solve','post') if (root/name/'receipt.json').exists()]
-    calibration=dict(wall_s=max(runtime,sum(phases)),score_s=time.monotonic()-begun,
+    phase_wall=max(runtime,sum(phases))
+    calibration=dict(wall_s=phase_wall,score_s=time.monotonic()-begun,
+                     seconds_per_step_upper=max(job.get('previous_seconds_per_step',0),
+                                                phase_wall/(last-first+1)),
                      solver_environment=read(root/'solver_environment.json'),venue=job['venue'])
     publish(root/"ready.json",dict(first=first,last=last,checkpoint=str(path.relative_to(root)),
                                    spools=spools,calibration=calibration))

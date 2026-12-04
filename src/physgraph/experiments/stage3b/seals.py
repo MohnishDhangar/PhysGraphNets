@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+from time import monotonic
 from pathlib import Path
 
 
@@ -61,6 +62,7 @@ def safe_file(root, name):
 
 
 def complete(root, contract, parent, first, last, checkpoint, spools, calibration):
+    started = monotonic()
     files = {}
     for path in sorted(root.rglob('*')):
         if path.is_file():
@@ -71,7 +73,7 @@ def complete(root, contract, parent, first, last, checkpoint, spools, calibratio
             files[path.relative_to(root).as_posix()] = record(path)
     publish(root/'COMPLETE.json', dict(schema=1, contract=contract, parent=parent,
             accepted=[first,last], checkpoint=checkpoint.relative_to(root).as_posix(),
-            spools=spools, files=files, calibration=calibration))
+            spools=spools, files=files, calibration=calibration|dict(seal_s=monotonic()-started)))
 
 
 def verify(root):
