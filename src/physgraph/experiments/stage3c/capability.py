@@ -79,6 +79,14 @@ def probe():
                     factor_type=type(solver.factor).__module__,probe="FP64 CSR/SpMV and Schur triangular application")
     except Exception as exc:
         data["gpu_reason"] = f"{type(exc).__name__}: {exc}"
+    if data["gpu_ready"]:
+        # Linux resolves SONAME symlinks in maps. Capture the selected stack
+        # in the receipt/reuse identity, including host-provided libraries.
+        prefixes = ("libcuda", "libcublas", "libcusparse", "libcusolver", "libnv", "libcurand", "libcufft")
+        data["cuda_loaded_libraries"] = sorted({
+            row.split()[-1] for row in (textfile("/proc/self/maps") or "").splitlines()
+            if Path(row.split()[-1]).name.startswith(prefixes)
+        })
     data["probe_context_and_smoke_s"] = perf_counter()-start
     return data
 
