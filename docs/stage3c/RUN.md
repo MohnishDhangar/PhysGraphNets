@@ -4,7 +4,7 @@
 
 1. Download the notebook from the feature branch. Create a Kaggle notebook, choose **File → Import Notebook** and select the downloaded `.ipynb`. [Stage3C_Kaggle_GPU.ipynb](../../notebooks/Stage3C_Kaggle_GPU.ipynb)
 2. In Settings select an available NVIDIA GPU and enable Internet. Choose **Run All**. Online mode requires zero attachments. The notebook downloads the pinned code and both original release files, and verifies their hashes.
-3. Read the first cell to see the actual allocation. The later probe exercises FP64 sparse matrix multiplication and a Schur factor application. A CUDA import or a GPU name alone is insufficient. The notebook uses a Python 3.11–3.13 Linux environment, pip with the `--python` option, and CUDA 12-compatible driver/runtime libraries supplied by the host. The numerical wheel versions are pinned. CPU direct replay uses SuperLU and additionally MUMPS where the active environment provides it.
+3. Read the first cell to see the actual allocation. The later probe exercises FP64 sparse matrix multiplication and a Schur factor application. A CUDA import or a GPU name alone is insufficient. The notebook uses a Python 3.11–3.13 Linux environment, pip with the `--python` option, and a host NVIDIA driver compatible with CUDA 12. The setup searches host and isolated NVIDIA library directories and tests real FP64 sparse operations. If a user-space library is missing, it installs the pinned 12.6 stack once and repeats the probe. A failed second probe saves a diagnostic ZIP and stops before replay. The numerical wheel versions are pinned. CPU direct replay uses SuperLU and additionally MUMPS where the active environment provides it.
 4. Choose **Save Version → Save & Run All**. On the saved version's **Output** tab, open `stage3c-results` and download **PhysGraphNets_Stage3C_Results.zip**. Return that ZIP, including any blocked or failed receipts. A successful notebook exit means the experiment was recorded. Inspect each receipt's status for numerical acceptance.
 5. If the session ends, attach the previous saved output to a fresh instance of the same notebook. It can also find a previously attached results ZIP. Stage receipts are atomic. Compatible passed tasks are eligible for reuse. A different GPU UUID, CPU allocation, library or numerical source fingerprint triggers a fresh comparison. Recovery is at the fixture/track boundary. A session lost before Kaggle saved its output must repeat its unsaved tasks.
 
@@ -14,12 +14,12 @@ Attach the original three ZIP files below as a Kaggle dataset. If Kaggle expands
 
 - `PhysGraphNets_Stage3A_Handoff.zip` supplies the matrices and native fields. [Stage 3A release](https://github.com/MohnishDhangar/PhysGraphNets/releases/tag/stage-3a-handoff)
 - `PhysGraphNets_Stage3C_Analysis_Inputs.zip` supplies the scored Stage 3B evidence. [Stage 3B analysis release](https://github.com/MohnishDhangar/PhysGraphNets/releases/tag/Stage-3C-Analysis-Input)
-- `Stage3C_Runtime.zip` contains the pinned source tree and wheel requirements. [Download the runtime](https://raw.githubusercontent.com/MohnishDhangar/PhysGraphNets/6308970e654f7bd04310f5ed903fdb6e39b56338/docs/stage3c/Stage3C_Runtime.zip)
+- `Stage3C_Runtime.zip` contains the pinned source tree and wheel requirements. [Download the runtime](https://raw.githubusercontent.com/MohnishDhangar/PhysGraphNets/c9a25e001357097ff4b3eaabaf517c45c14929b0/docs/stage3c/Stage3C_Runtime.zip)
 
-Include a folder named `stage3c-wheels` in the dataset. On Linux x86-64 with the same Python minor version as the Kaggle kernel, populate it with the command below. CUDA driver/system libraries must still be present on the GPU machine.
+Include a folder named `stage3c-wheels` in the dataset. On Linux x86-64 with the same Python minor version as the Kaggle kernel, populate it with the command below. The NVIDIA driver must still be present on the GPU machine. Include both requirements files when building the offline wheelhouse.
 
 ```bash
-python -m pip download --only-binary=:all: -d stage3c-wheels -r configs/environments/stage3c-kaggle-cuda12.txt
+python -m pip download --only-binary=:all: -d stage3c-wheels -r configs/environments/stage3c-kaggle-cuda12.txt -r configs/environments/stage3c-cuda12-libraries.txt
 ```
 
 ## Shell entry points
