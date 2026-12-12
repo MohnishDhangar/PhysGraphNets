@@ -1,14 +1,25 @@
 {
-  "completed": ["F32-H1 from rest", "R32-H1 from rest", "four unshifted comparisons"],
-  "status": "CONDITIONAL_NOT_LAUNCHED",
-  "priority": ["late wake velocity", "full near-body velocity", "ordered lift zero crossings"],
+  "completed": [
+    "F32-H1 from rest",
+    "R32-H1 from rest",
+    "four unshifted comparisons"
+  ],
+  "status": "W_MESHES_VERIFIED_PILOTS_BLOCKED",
+  "priority": [
+    "late wake velocity",
+    "full near-body velocity",
+    "ordered lift zero crossings"
+  ],
   "frozen": {
     "physics": "same resolved ellipse problem",
     "clock_s": 0.00125,
     "arm": "N1",
     "horizon_s": 8,
     "initial": "rest",
-    "parent_layouts": ["F32-H1", "R32-H1"],
+    "parent_layouts": [
+      "F32-H1",
+      "R32-H1"
+    ],
     "boundary": "same 32 physical chords",
     "comparison": "both changes and independent pair at the same clocks and probes",
     "screen": "PHASE_B_EXPERIMENT_PROTOCOL.md"
@@ -19,13 +30,26 @@
     "first_gate": "Validate paired meshes, angles, overlap, geometry, polynomial moments, digests and operator memory. Then pilot 64 steps each, serially.",
     "basis": "The wake carries about 64 percent of squared late velocity changes on both paths. This does not identify a cause.",
     "cost": "Budget 3 min per 64-step pilot, one worker, 1.8 GiB peak ceiling subject to preflight. H1 baseline about 2 CPU wall hours per pair. Allocate at most 4 hours and 2 GB for the pair pending pilot measurements. These are spending limits, not cost predictions.",
-    "decision": "Compare both changes to H1, the new pair, probe fits and wall diagnostics. If changes exceed screens or the two paths disagree, retain FAILED or INCONCLUSIVE as appropriate. A small wake-only response does not clear wall bias."
+    "decision": "Compare both changes to H1, the new pair, probe fits and wall diagnostics. If changes exceed screens or the two paths disagree, retain FAILED or INCONCLUSIVE as appropriate. A small wake-only response does not clear wall bias.",
+    "execution": {
+      "mesh": "controls/mesh-W.json",
+      "protocol": "controls/PROTOCOL.md",
+      "preflight": "controls/preflight-W.json",
+      "worker": "BLOCKED",
+      "reason": "insufficient available RAM for W preflight",
+      "required_available_GiB": 2.7,
+      "measured_available_KiB": 2651956,
+      "accepted_steps": 0,
+      "production": "NOT_TESTED",
+      "spatial_response": "NOT_TESTED"
+    }
   },
   "second": {
     "condition": "First intervention leaves significant near-body, lift or wake uncertainty.",
     "proposal": "Return to H1. Change only the near-body and separation region inside radius 0.11 m, with a recorded transition. Keep the physical chords, independent layouts and far-wake spacing.",
     "cost": "Same pilot and spending gates. Compare incremental benefit per measured wall second.",
-    "stop_rule": "After two unsuccessful targeted interventions on an output, reassess the method or reduce scope before further compute."
+    "stop_rule": "After two unsuccessful targeted interventions on an output, reassess the method or reduce scope before further compute.",
+    "execution": "Conditional on W. Only manufactured mesh fixtures tested."
   },
   "other_controls": [
     "Only after selecting a candidate, test 2.5 ms on that mesh against 1.25 ms. Use measured startup for cost.",

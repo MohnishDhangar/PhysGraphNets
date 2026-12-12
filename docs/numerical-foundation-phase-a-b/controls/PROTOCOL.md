@@ -21,3 +21,50 @@ The [original spending decision](../outstanding_experiments.json) allows at most
 ### Preflight amendment before any solve
 
 The small A-layout body fixture gave an edge ratio of 14.71 after a one-edge transition split (the B-layout fixture gave 15.19). The 12 limit rejected it. Promote only offending transition cells to complete splits and recompute their neighbors until the quality gate holds. Retain the requirement that protected cells be untouched. Both fixture tests then passed and the two W mesh files remained byte-identical to their initial versions, with zero promotions. A failed regression of the new seal check also caught a test using the wrong step count. The corrected fixture exercises the full 200 entries. The numerical screens were unchanged.
+
+## Mesh admission for W
+
+The [two geometric witnesses](mesh-W.json) retain the same 64 collinear child edges of the original 32 physical chords, the same external boundary elements and every cell touching a boundary vertex. Each parent area discrepancy is below 7.73×10⁻¹⁹ m². The maximum monomial defect is 7.11×10⁻¹⁵. Both changes in the manufactured load vector were zero at the reported precision. Any fluid response must be measured separately.
+
+| Target | Selected H1 cells | Transition cells | New triangles | Mixed scalars | Minimum angle |
+|---|---:|---:|---:|---:|---:|
+| F32-H1-W | 4,063 | 215 | 40,060 | 180,840 | 6.21° |
+| R32-H1-W | 4,054 | 218 | 40,076 | 180,912 | 6.29° |
+
+![Wake split and transition from the two generated meshes](mesh-W.png)
+
+## Reproduction
+
+Start from the [original setup](../REPRODUCTION.md) and both completed H1 jobs. Reuse the actual H1 archives if available. Keep the original paired verdict and use a separate directory for controls. These commands are for the local Linux serial CPU environment. The notebooks remain scoped to the original H1 pair.
+
+```bash
+D=docs/numerical-foundation-phase-a-b
+C=outputs/controls
+mkdir -p "$C"
+python -m physgraph.foundation.controls prepare W --out "$C"
+python "$D/controls/mesh_figure.py" outputs "$C/mesh-W.json" "$C/mesh-W.png"
+python -m physgraph.foundation.controls preflight W --out "$C"
+```
+
+Check both mesh hashes against mesh-W.json. Continue only on READY. Every pilot or production invocation repeats the resource check. New launches retain unique preflight and timing records under outputs/control-logs. On a machine with other active applications, leave additional memory above the lower limit.
+
+```bash
+python -m physgraph.foundation.controls pilot W --job F32-H1-W --out "$C"
+python -m physgraph.foundation.controls pilot W --job R32-H1-W --out "$C"
+python -m physgraph.foundation.controls measure-pilot W --out "$C"
+```
+
+Do not re-run an already complete pilot. Check budget-W.json for both startup forecasts and every guard. Proceed sequentially only when the forecast fits. Each continuation reads the permanent pilot and its own subsequent chain. Use an earlier absolute --until value divisible by 32 to limit a session, then repeat with a later target on the same files. An early VERSION_COMPLETE with unspent budget may be resumed. Never admit a partial endpoint as a completed comparison.
+
+```bash
+python -m physgraph.foundation.controls run W --job F32-H1-W --until 6400 --out "$C"
+python -m physgraph.foundation.controls run W --job R32-H1-W --until 6400 --out "$C"
+python -m physgraph.foundation.controls measure-full W --out "$C"
+python -m physgraph.foundation.controls compare W --baseline "$D" --out "$C/W"
+```
+
+The control comparison uses the original H1 histories, checked by their tips against verified.json. A different H1 reproduction can have identical fields but different timestamps and seal digests. Rebaseline explicitly in a new investigation if needed. Do not edit the published baseline to bypass this check. The B geometry template is unit tested but has no production pins pending a decision on W.
+
+## Measured local admission decision
+
+The [post-rehearsal preflight](preflight-W.json) at 0e90254 recorded 2,651,956 KiB available (2.53 GiB) on a 7.09 GiB machine, below the 2.7 GiB start limit. A previous development check recorded 2,215,256 KiB. Disk and spending checks passed. No factorization was started, no steps were accepted, and no W timing, convergence or cost-per-solution estimate can be inferred. The limit leaves about 0.9 GiB of headroom at the 1.8 GiB tree ceiling. H1 peaks are insufficient evidence for the larger sparse factors. Retry the same checks only with sufficient free RAM. The resource decision leaves numerical behavior untested.

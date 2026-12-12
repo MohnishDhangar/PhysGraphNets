@@ -8,46 +8,34 @@
     "equal_except_for_recorded_process_memory": {
       "F": {
         "local_peak_KiB": 873988,
-        "offline_peak_KiB": 864240
+        "offline_peak_KiB": 853892
       },
       "R": {
         "local_peak_KiB": 953604,
-        "offline_peak_KiB": 941692
+        "offline_peak_KiB": 932868
       },
       "layout": {
         "local_peak_KiB": 787152,
-        "offline_peak_KiB": 791700
+        "offline_peak_KiB": 784616
       },
       "refined": {
         "local_peak_KiB": 1139740,
-        "offline_peak_KiB": 1110848
+        "offline_peak_KiB": 1093956
       }
     }
   },
-  "kaggle": "NOT_TESTED",
+  "finalization_step": 6400,
+  "hosted_kaggle": "NOT_TESTED",
+  "manifest_pin": "64e0d7d469d13103b02d42b2d957861bbeeae6ab39355bb910eee031f4a88023",
+  "new_steps": 0,
   "notebooks": {
-    "00_validate_environment_and_inputs.ipynb": "ff35e6ab6efd48402389a366a2e7d8883b3a417e2cfa5806f0c82a05ba8e500b",
-    "01_refined_ellipse_trajectory_cpu.ipynb": "a7b776213506e683771db2f26909839b4513dee805e0ebd856e9a6145d177ce4",
-    "02_refined_ellipse_spatial_comparison.ipynb": "c699326605e94b46383ec93f7a26f443c8fcf02fb88bd4c9b252d739fb606fc5"
+    "00_validate_environment_and_inputs.ipynb": "4b4b569d13d3ec6fff90b536ed5e49ed2ed984ca1cec1eb952c4a3ce303cac9f",
+    "01_refined_ellipse_trajectory_cpu.ipynb": "dcf2a9cd040cda858caabefde6c692c8149bdcb0e2133ce57a9b7cad5b96d770",
+    "02_refined_ellipse_spatial_comparison.ipynb": "3c4c5d9bbbc4e8ccff3522598c4fc48d5fc401a253f522687b831193fe79fec5"
   },
-  "resume": {
-    "byte_identical_files": {
-      "field.npz": "d5396fc8cf83d068d04d9ae86d76553c5da7033134fa4ae24722d442d4cd84df",
-      "older.npz": "2c2691fff1817c3228c1661c57c82593cde8460111ad0171621afcd49209c61a"
-    },
-    "duplicate_prefix": false,
-    "first": 65,
-    "job": "F32-H1",
-    "last": 96,
-    "seconds_budget": 800,
-    "status": "VERSION_COMPLETE"
-  },
-  "schema": "nbformat 4 and code AST",
-  "validate": {
-    "config": "9e48a0c1e6da4424f55d76bd9ee9a801a902a8495c56cf7145db319e62ef1826",
-    "job": "F32-H1",
-    "tip": "a9d113c209f1fc93879cd9ff1b36b140dfd1a91f4fa181ed9cd1886de314c4cc",
-    "verified_step": 64
-  },
-  "venue": "Local Linux offline ZIPs with substituted input and working mounts"
+  "repaired_seal": "byte-identical",
+  "runtime": "a7b0b4c2bcbd0fbf63c82128e6b7d7c864a84d249f9d62c0c0289cd22d77891b",
+  "study": "3ee523fe1e45f8e5907d71687b971ebcc13e6eddebb3c763e4acc0c0737fe18b",
+  "validation_step": 64,
+  "venue": "local Linux with substituted mounts"
 }

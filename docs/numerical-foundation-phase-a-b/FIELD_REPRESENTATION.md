@@ -13,7 +13,7 @@ The executable [audit.py](audit.py) is the exact fenced calculation from roadmap
 | F32 | 0.01535635 | 0.03774439 | 22.94715 | 1.6354×10⁻⁸ | 6,16,28 | 809 / 3,511 |
 | R32 | 0.01586871 | 0.03123076 | 7.32337 | 1.6348×10⁻⁸ | 6,15,28 | 804 / 3,512 |
 
-Reconstructed native forces match within 4.0×10⁻¹⁵. FP32 shifts were under 0.0005 ms, yet all 400 rounded states violated weak continuity, including after restoring prescribed DOFs. Maxima after trace repair were about 1.13×10⁻⁶. Keep only FP64 restart and certification. No reusable reduced-precision product is authorized. The graph distances measure nearest vertices, whereas scientific probes use full P2 interpolation. They are distinct questions. The analysis does not train or benchmark a neural processor.
+Reconstructed native forces match within 4.0×10⁻¹⁵. FP32 shifts were under 0.0005 ms, yet all 400 rounded states violated weak continuity, including after restoring prescribed DOFs. Maxima after trace repair were about 1.13×10⁻⁶. Keep only FP64 restart and certification. Restrict reduced-precision copies to isolated diagnostics. The graph distances measure nearest vertices, whereas scientific probes use full P2 interpolation. They are distinct questions. The analysis does not train or benchmark a neural processor.
 
 ## Standalone export check
 

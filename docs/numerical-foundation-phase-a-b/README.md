@@ -2,9 +2,11 @@
 
 **Complete experiment, mixed numerical outcome.** Refinement reduced the independent layouts' worst lift timing discrepancy from 24.44 to 4.57 ms. The individual paths still moved by up to 35.91 ms. Both exceeded the loose near-body and late wake velocity limits. Retain the FP64 teacher and all four layouts. Hold supervised learning and arbitrary query-mesh delivery.
 
-Start with the [28 decisions](EXECUTIVE_SUMMARY.md), [four-way results](PHASE_B_RESULTS.md) and [output eligibility](NUMERICAL_ELIGIBILITY.md). The two H1 trajectories were executed locally on CPU. No cloud hardware or neural acceleration is claimed.
+Start with the [delivery audit](DELIVERY_AUDIT.md), [28 decisions](EXECUTIVE_SUMMARY.md), [four-way results](PHASE_B_RESULTS.md) and [output eligibility](NUMERICAL_ELIGIBILITY.md). The two H1 trajectories were executed locally on CPU. No cloud hardware or neural acceleration is claimed.
 
 ![Measured comparisons relative to the loose screen](figures/screens.png)
+
+The [compact verifier](verify_delivery.py) checks source identity, resolved clocks and output decisions with only the Python standard library and Git. See [reproduction](REPRODUCTION.md) for the commands.
 
 ## Research record
 
@@ -12,6 +14,7 @@ Start with the [28 decisions](EXECUTIVE_SUMMARY.md), [four-way results](PHASE_B_
 |---|---|---|
 | Source and teacher | [Provenance](SOURCE_PROVENANCE.md), [equations](NUMERICAL_FORMULATION.md) | [Intake](source_manifest.json), [environment](environment.json) |
 | Historical controls | [Consolidation](PHASE_A_CONSOLIDATION.md), [regression](REGRESSION_RESULTS.md) | [DFG](dfg.csv), [earlier clocks](earlier.json), [transfer](historical_transfer.json), [Full replay](qualification_results.json), [tests](regression.json) |
+| Delivery review | [Scope and remaining work](DELIVERY_AUDIT.md), [conditional controls](controls/PROTOCOL.md) | [Code pins](delivery_manifest.json), [field export](field_export_audit.json), [completion recovery](recovery_rehearsal.json) |
 | Native fields | [Representation](FIELD_REPRESENTATION.md), [recovery](RESTART_AND_RECOVERY.md) | [Graph and precision audit](replay.txt), [prefix witness](checkpoint_validation.json) |
 | Fixed geometry | [Refinement and figures](MESH_REFINEMENT.md) | [Mesh identifiers, maps and quality](mesh_manifest.json) |
 | Phase B controls | [Protocol](PHASE_B_EXPERIMENT_PROTOCOL.md), [original freeze](qualification_protocol.json) | [Run manifest](experiment_manifest.json), [F configuration](F32-H1-resolved.json), [R configuration](R32-H1-resolved.json), [checks](verified.json) |

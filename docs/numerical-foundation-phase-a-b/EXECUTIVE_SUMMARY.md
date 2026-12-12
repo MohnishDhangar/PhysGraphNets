@@ -26,7 +26,7 @@
 | 16 | Is a smaller timestep necessary? | **No current justification.** The largest spatial changes outweigh the measured F32 timestep response. Retain 1.25 ms during spatial diagnosis. |
 | 17 | Is further boundary refinement needed? | **INCONCLUSIVE.** Chord subdivision did not change the physical boundary. Curvature bias is unidentified. |
 | 18 | Must a true 64-facet geometry be qualified? | **Separate study needed for a curved-ellipse claim.** A genuine 64-point resampling is a useful control. Its sufficiency is NOT_TESTED. |
-| 19 | Is targeted refinement preferable? | **NOT_TESTED.** A controlled wake intervention offers diagnostic value. Cost superiority requires a paired pilot and solve. |
+| 19 | Is targeted refinement preferable? | **NOT_TESTED.** Both [wake meshes](controls/PROTOCOL.md) passed geometric checks. Pilot admission was BLOCKED by available memory. Cost superiority requires a paired pilot and solve. |
 | 20 | What can be supervised? | **None cleared for training.** Bulk pressure and moment are strict spatial candidates. Bulk velocity, regional pressures, drag and lift RMS are loose candidates. |
 | 21 | What remains unsuitable? | **Failed or unresolved.** Wake and near-body velocity, lift timing, wake timing, unqualified deliveries and unrestricted geometry outputs. |
 | 22 | Arbitrary query transfer? | **FAILED.** Q32 and V32 drag remain near 0.044 versus 0.020. H1 delivery is NOT_TESTED. |

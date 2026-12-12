@@ -1,0 +1,93 @@
+{
+  "F32-H1": {
+    "receipts": {
+      "F32-H1-2304.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 826160,
+        "wall_s": 480.88950002799993
+      },
+      "F32-H1-3200.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 829280,
+        "wall_s": 463.40258300200003
+      },
+      "F32-H1-4096.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 828968,
+        "wall_s": 458.6547707589998
+      },
+      "F32-H1-4992.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 826388,
+        "wall_s": 494.1780932500001
+      },
+      "F32-H1-5888.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 825892,
+        "wall_s": 475.6539911099999
+      },
+      "F32-H1-6400.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 830024,
+        "wall_s": 322.42176293800003
+      },
+      "F32-H1-pilot.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 826280,
+        "wall_s": 41.56153112499999
+      }
+    },
+    "versions": {
+      "full": "d1110ef0fc4950a3ef26cf9f1bf15e14abe402726ae653680a954371b03a7cce",
+      "pilot": "dfc9383e7b1d902caa394391041a770f5a455e40c4f7dc261c88fb148c55bbf4"
+    }
+  },
+  "R32-H1": {
+    "receipts": {
+      "R32-H1-1856.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 834376,
+        "wall_s": 485.75692706300015
+      },
+      "R32-H1-2752.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 835668,
+        "wall_s": 483.7603061279997
+      },
+      "R32-H1-3648.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 836060,
+        "wall_s": 479.44791022699974
+      },
+      "R32-H1-4544.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 850800,
+        "wall_s": 515.312405574
+      },
+      "R32-H1-5440.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 835380,
+        "wall_s": 528.087713252
+      },
+      "R32-H1-6400.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 835392,
+        "wall_s": 582.8036648830002
+      },
+      "R32-H1-960.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 834544,
+        "wall_s": 470.1269900030002
+      },
+      "R32-H1-pilot.json": {
+        "exit_code": 0,
+        "process_tree_peak_KiB": 836068,
+        "wall_s": 41.06103091400007
+      }
+    },
+    "versions": {
+      "full": "9bd16945a6b90b56bcb4db5d304c9bbcd6990a4565daf00d2f9d1f06677da93e",
+      "pilot": "a8c388d25ba2485adf7125ca3d31fbdf8f15cfe035449e93ecd8c40c793222ea"
+    }
+  }
+}

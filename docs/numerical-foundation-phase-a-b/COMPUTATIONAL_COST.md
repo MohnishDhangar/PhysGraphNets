@@ -62,14 +62,14 @@ The local comparison took 165.56 s wall with a recorded peak 1,139,740 KiB (1.08
 
 The [byte ledger](storage.json) uses decimal MB below. The parent directory includes mixed fields, history and metadata. The H1 directory includes sealed blocks and attempt records, with mesh and graph stored outside once. Each segment uses its current field directly for restart. The previous physical velocity occupies its own file. Dense scalar diagnostics and solver audit records remain separate. The four private version ZIPs contain disjoint blocks, a short version manifest and checksums. The authoritative graph can be regenerated from the mesh. The comparison cache is temporary. Static graph topology and figure rasters do not enter field files.
 
-| Mesh | Raw FP64 primary | Hypothetical FP32 | Compressed states incl history | Native directory | Compressed graph |
+| Mesh | Raw FP64 primary | FP32 payload | Compressed states incl history | Native directory | Compressed graph |
 |---|---:|---:|---:|---:|---:|
 | F32 | 50.194 | 25.097 | 89.451 | 94.034 | 0.628 |
 | R32 | 50.208 | 25.104 | 89.484 | 94.069 | 0.628 |
 | F32-H1 | 199.862 | 99.931 | 356.667 | 360.774 | 2.297 |
 | R32-H1 | 199.920 | 99.960 | 356.778 | 360.884 | 2.298 |
 
-H1 field-only NPZ totals are 188.626 and 188.684 MB. Previous velocities take 168.041 and 168.094 MB. Complete blocks occupy 1.706–1.824 MB. Transport totals 357.944 and 358.060 MB per trajectory. Recompressing an NPZ archive saves little. The Full archive is 281.748 MB and expands to 298.237 MB. Both H1 jobs expand to an additional 721.873 MB including inventories. Allow room for scratch, graphs, duplicates while packaging, environment deployment and retained evidence. Check free space before a large campaign.
+The [standalone audit](field_export_audit.json) later measured these FP32 payload sizes plus a 128-byte NumPy header per time series. All derived states failed the weak limit. The storage scenario below excludes duplicate derived products. H1 field-only NPZ totals are 188.626 and 188.684 MB. Previous velocities take 168.041 and 168.094 MB. Complete blocks occupy 1.706–1.824 MB. Transport totals 357.944 and 358.060 MB per trajectory. Recompressing an NPZ archive saves little. The Full archive is 281.748 MB and expands to 298.237 MB. Both H1 jobs expand to an additional 721.873 MB including inventories. Allow room for scratch, graphs, duplicates while packaging, environment deployment and retained evidence. Check free space before a large campaign.
 
 Use 0.364645 GB per layout for a conservative *within-study* scenario with checkpoint history, graph and mesh at the larger observed size. The following allowances are assumptions. No campaign has been generated. Different geometries and timesteps may require different sizes.
 

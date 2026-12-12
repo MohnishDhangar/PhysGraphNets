@@ -1,12 +1,12 @@
 {
   "python": "3.12.13",
-  "numerical_checkout": "3fc4177d6dfdb23d316053842a1ba2388fcf22f5",
+  "numerical_checkout": "0e90254a5da679b943975a449b65272a5da025f2",
   "pytest": {
     "command": "python -m pytest -q",
-    "passed": 610,
+    "passed": 628,
     "failed": 0,
     "skipped": 10,
-    "seconds": 145.29,
+    "seconds": 133.48,
     "exit_code": 0,
     "skips": [
       "SKIPPED [1] tests/test_fenicsx_comparison.py:30: this test exercises the missing-dependency path",
@@ -58,5 +58,22 @@
         "absolute_h1_seminorm": 0.10897542352056583
       }
     ]
+  },
+  "historical": {
+    "numerical_checkout": "3fc4177d6dfdb23d316053842a1ba2388fcf22f5",
+    "pytest": {
+      "command": "python -m pytest -q",
+      "passed": 610,
+      "failed": 0,
+      "skipped": 10,
+      "seconds": 145.29,
+      "exit_code": 0,
+      "skips": [
+        "SKIPPED [1] tests/test_fenicsx_comparison.py:30: this test exercises the missing-dependency path",
+        "SKIPPED [8] tests/test_rocm_flow.py:14: explicit real GPU test run required",
+        "SKIPPED [1] tests/test_rocm_refactor.py:17: explicit real GPU test run required"
+      ]
+    },
+    "demo_identical": true
   }
 }

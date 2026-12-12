@@ -15,3 +15,4 @@
 - Freeze two 1.25 ms N1 red splits and the path-aware screen. Pilot sequentially. Retain both prefixes. Select local CPU after the measured pilots.
 - Continue F32-H1 from the last valid block following interruption. During R32-H1 execution add independent wall and region checks to diagnose the marginal parent near-body result. Keep all original screens.
 - After closing the matrix derive common-change bounds. Preserve negative decisions. Defer new simulations and training pending focused controls specified in [the follow-up record](outstanding_experiments.json).
+- Audit the gaps after publication. Add verified standalone export, terminal recovery and stricter offline input handling. Reproduce the four comparisons using expanded and ZIP inputs. Prepare both conditional W meshes and retain the [measured resource gate](controls/preflight-W.json) before any new sparse solve.
