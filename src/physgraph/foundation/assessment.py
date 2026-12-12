@@ -11,6 +11,8 @@ from .events import context, late_summary
 from .mixed import pack, topology, unpack
 from .records import DT, LIMITS, PROBES, identity, publish, read, require
 from .scoring import Series, compare, historical, screen
+from .regions import sensitivity
+from .secondary import wall, wall_rms, window_fits
 from .trajectory import chain, configuration, resolve, state
 
 PAIRS = dict(layout=('R32','F32'),F=('F32-H1','F32'),R=('R32-H1','R32'),
@@ -138,6 +140,7 @@ def matrix(archive,work,meshes,roots,spec,out):
         runs[job] = historical(work/'native'/(job+'-1p25ms'))
         fine = job+'-H1'
         runs[fine] = trajectory(fine,meshes/fine/'mesh.msh',roots[fine],spec)
+    walls = {k:wall(v) for k,v in runs.items()}
     scores = {}
     for name,(left,right) in PAIRS.items():
         print('Scoring',left,right,flush=True)
@@ -145,6 +148,9 @@ def matrix(archive,work,meshes,roots,spec,out):
             a = cached(runs[left],Path(tmp)/'left')
             b = cached(runs[right],Path(tmp)/'right')
             scores[name] = compare(a,b,block=3500)
+            scores[name]['region_witness'] = sensitivity(a,b)
+            scores[name]['wall_rms'] = wall_rms(walls[left],walls[right])
+            scores[name]['probe_sensitivity'] = window_fits(a,b)
             scores[name]['event_context'] = context(a,b,scores[name]['dense'])
             scores[name]['late_dense_summary'] = late_summary(a,b)
             if name in ('F','R'):

@@ -12,3 +12,12 @@ Adopt the [archived freeze](qualification_protocol.json) for the parent control 
 ## Conditional work
 
 Only after the complete matrix, use the least expensive comparison capable of separating the observed failure mechanisms. A targeted pair needs a newly frozen region and an independent counterpart. Require a timestep control before selecting 2.5 ms on H1. A 0.625 ms job needs evidence that the remaining temporal uncertainty matters. A true 64-sample boundary changes the domain. A third level needs pilot memory and timing first. Stop after two unsuccessful targeted follow-ups on an output. Reassess the method or narrow the envelope.
+
+## Secondary numerical checks
+
+These checks extend diagnosis without changing any admissibility screen. They were specified during R32-H1 production, after observing the coarse near-body margin and the first F32-H1 history.
+
+1. Integrate parent-child bulk errors again using exact P2 and P1 local mass matrices on children. Require absolute agreement within 10⁻¹¹ per returned time.
+2. For each layout reconstruct the affine pressure trace and Cartesian velocity normal derivative from the unique fluid-side polynomial. Sample on the same physical half chords with two Gauss points each. Require position and weight agreement to 10⁻¹³, and all three loads to 10⁻¹¹. Save perimeter-averaged RMS differences in m²/s² and s⁻¹. A constant-pressure solid rotation test checks nonzero torque independently.
+3. Integrate the wake rectangle on composite two-point Gauss panels with 180 × 50 and 360 × 100 sites. For the disk, on each original chord let b(s) interpolate the endpoints relative to the center and integrate x = center + r b(s), r from 1 to 0.11 / |b|. The area factor for ds dr is r times the absolute endpoint determinant. Use 8 then 16 Gauss sites per chord with 48 then 96 composite radial sites. Verify the polygon-subtracted area to 10⁻¹³ m² and locate the points in their native triangles using a trapezoid map. This tests sensitivity to sampled mask edges. The product rule crosses element boundaries and is an estimate. A pass that changes at the denser rule warrants further investigation.
+4. Repeat probe fits on the alternate frozen time intervals, for primary-only and dense clocks and with nonnegative gain plus bias. At a dense reference lift root record candidate minus reference lift and the linear timing estimate −ΔCₗ / slope. These may expose local slope sensitivity or scaling effects. Neither a fitted lag nor the linearized timing replaces a measured crossing.

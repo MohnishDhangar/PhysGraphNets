@@ -2,6 +2,8 @@
 
 A verified 2D finite-element (FEM) foundation for a physics-informed graph neural PDE solver. Reference solvers and evidence come first; PINN and GNN models are then checked against them. The Python package is `physgraph`, running on CPU in float64.
 
+See the [numerical foundation A and B report](docs/numerical-foundation-phase-a-b/) for the transient channel teacher, fixed-polygon ellipse experiment, verification, and output-specific limits.
+
 ## How it works
 
 - **FEM reference:** Linear (P1) triangles solve `-div(k grad u) + c u = f` with Dirichlet or mixed boundaries on square, annulus, rectangle-with-cylinder and airfoil-exterior meshes. Stokes and Navier–Stokes use P2/P1 elements.

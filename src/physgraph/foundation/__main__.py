@@ -10,7 +10,7 @@ from .trajectory import resolve, configuration, chain
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('task',choices=['replay','prepare','matrix','figures','notebooks',
-                                  'package','verify','fixtures'])
+                                  'package','verify','fixtures','report'])
     p.add_argument('--work',type=Path,default=Path('outputs'))
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--archive',type=Path)
@@ -23,6 +23,9 @@ def main():
     roots = {job:[work/'pilot'/job,work/'full'/job] for job in jobs}
     if a.task=='notebooks':
         notebooks.build(work)
+    elif a.task=='report':
+        from .report import report
+        report(a.archive,work,out)
     elif a.task=='fixtures':
         geometry.fixtures(a.tool,work/'fixtures',out)
     elif a.task=='replay':

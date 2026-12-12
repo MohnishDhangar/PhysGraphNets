@@ -211,3 +211,45 @@ def test_contour_polynomials(tmp_path):
     assert np.isfinite(panel[2,2]).all()
     assert panel[2,2,2]==pytest.approx(.22)
     assert panel[2,8,3]==pytest.approx(.06,abs=1e-12)
+
+
+def test_cartesian_wall_quadrature_and_nonzero_moment(tmp_path):
+    from physgraph.foundation.secondary import wall, wall_rms
+    from physgraph.foundation.scoring import Series
+
+    a = small(tmp_path)
+    child = tmp_path/'child.msh'
+    write_mesh(refine(a.mesh),a.case,child)
+    b = Domain(HalfSegments(SPEC,dt=DT),child)
+
+    def rotation(d,amplitude):
+        x,y = (d.space.points-d.case.center).T
+        u = amplitude*np.column_stack((-y,x))
+        p = np.full(len(d.mesh.nodes),amplitude)
+        sample = d.diag.evaluate(u,p,0)
+        area = -d.quality['boundary_signed_areas'][0]
+        torque = 2*amplitude*d.case.density*d.case.viscosity*area
+        assert sample['moment']==pytest.approx(torque/d.case.force_scale/d.case.scales[1],abs=1e-12)
+        series = Series(d,[sample],[],{},lambda j:dict(velocity=u,pressure=p))
+        return wall(series)
+
+    first,second = rotation(a,1.),rotation(b,3.)
+    # Extend the prescribed time-constant traces through all three windows.
+    def repeat(data):
+        return (*data[:2],np.repeat(data[2],200,axis=0))
+    scores = wall_rms(repeat(first),repeat(second))
+    for row in scores.values():
+        assert row['normal_derivative_per_s']==pytest.approx(2.,abs=1e-12)
+        assert row['pressure_m2_s2']==pytest.approx(2.,abs=1e-12)
+
+
+def test_region_geometry_and_polynomial_values(tmp_path):
+    from physgraph.foundation.regions import rules, maps
+    d = small(tmp_path)
+    for name,xy,w in rules(d.case,1):
+        area = .72*.2 if name=='wake' else np.pi*.11**2+d.quality['boundary_signed_areas'][0]
+        assert abs(w.sum()-area)<1e-13
+        q,p = maps(d.space,xy)
+        x,y = d.space.points.T
+        np.testing.assert_allclose(q@(x*y),xy[:,0]*xy[:,1],atol=1e-13,rtol=0)
+        np.testing.assert_allclose(p@d.mesh.nodes,xy,atol=1e-13,rtol=0)
