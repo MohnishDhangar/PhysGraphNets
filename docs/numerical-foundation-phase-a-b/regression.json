@@ -1,0 +1,62 @@
+{
+  "python": "3.12.13",
+  "numerical_checkout": "3fc4177d6dfdb23d316053842a1ba2388fcf22f5",
+  "pytest": {
+    "command": "python -m pytest -q",
+    "passed": 610,
+    "failed": 0,
+    "skipped": 10,
+    "seconds": 145.29,
+    "exit_code": 0,
+    "skips": [
+      "SKIPPED [1] tests/test_fenicsx_comparison.py:30: this test exercises the missing-dependency path",
+      "SKIPPED [8] tests/test_rocm_flow.py:14: explicit real GPU test run required",
+      "SKIPPED [1] tests/test_rocm_refactor.py:17: explicit real GPU test run required"
+    ]
+  },
+  "demo": {
+    "command": "python scripts/mesh_convergence.py --sizes 8 16 32",
+    "exit_code": 0,
+    "rows": [
+      {
+        "case": "sine",
+        "nx": 8,
+        "ny": 8,
+        "nodes": 81,
+        "triangles": 128,
+        "relative_residual": 1.52037649843782e-15,
+        "relative_l2": 0.04221224286671444,
+        "relative_h1_seminorm": 0.19437752943742945,
+        "max_nodal_error": 0.012692898198476188,
+        "absolute_l2": 0.021106121433357224,
+        "absolute_h1_seminorm": 0.43179830454946533
+      },
+      {
+        "case": "sine",
+        "nx": 16,
+        "ny": 16,
+        "nodes": 289,
+        "triangles": 512,
+        "relative_residual": 6.780381998417373e-15,
+        "relative_l2": 0.01075142323803093,
+        "relative_h1_seminorm": 0.09792575656796468,
+        "max_nodal_error": 0.0032028504475010156,
+        "absolute_l2": 0.005375711619015465,
+        "absolute_h1_seminorm": 0.21753633653103002
+      },
+      {
+        "case": "sine",
+        "nx": 32,
+        "ny": 32,
+        "nodes": 1089,
+        "triangles": 2048,
+        "relative_residual": 3.065915158450949e-14,
+        "relative_l2": 0.002700655199167745,
+        "relative_h1_seminorm": 0.0490561759278482,
+        "max_nodal_error": 0.000802570576356243,
+        "absolute_l2": 0.0013503275995838733,
+        "absolute_h1_seminorm": 0.10897542352056583
+      }
+    ]
+  }
+}

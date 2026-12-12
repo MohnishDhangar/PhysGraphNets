@@ -1,0 +1,53 @@
+{
+  "compare": {
+    "byte_identical": [
+      "verified.json",
+      "convergence_summary.csv",
+      "numerical_eligibility.csv"
+    ],
+    "equal_except_for_recorded_process_memory": {
+      "F": {
+        "local_peak_KiB": 873988,
+        "offline_peak_KiB": 864240
+      },
+      "R": {
+        "local_peak_KiB": 953604,
+        "offline_peak_KiB": 941692
+      },
+      "layout": {
+        "local_peak_KiB": 787152,
+        "offline_peak_KiB": 791700
+      },
+      "refined": {
+        "local_peak_KiB": 1139740,
+        "offline_peak_KiB": 1110848
+      }
+    }
+  },
+  "kaggle": "NOT_TESTED",
+  "notebooks": {
+    "00_validate_environment_and_inputs.ipynb": "ff35e6ab6efd48402389a366a2e7d8883b3a417e2cfa5806f0c82a05ba8e500b",
+    "01_refined_ellipse_trajectory_cpu.ipynb": "a7b776213506e683771db2f26909839b4513dee805e0ebd856e9a6145d177ce4",
+    "02_refined_ellipse_spatial_comparison.ipynb": "c699326605e94b46383ec93f7a26f443c8fcf02fb88bd4c9b252d739fb606fc5"
+  },
+  "resume": {
+    "byte_identical_files": {
+      "field.npz": "d5396fc8cf83d068d04d9ae86d76553c5da7033134fa4ae24722d442d4cd84df",
+      "older.npz": "2c2691fff1817c3228c1661c57c82593cde8460111ad0171621afcd49209c61a"
+    },
+    "duplicate_prefix": false,
+    "first": 65,
+    "job": "F32-H1",
+    "last": 96,
+    "seconds_budget": 800,
+    "status": "VERSION_COMPLETE"
+  },
+  "schema": "nbformat 4 and code AST",
+  "validate": {
+    "config": "9e48a0c1e6da4424f55d76bd9ee9a801a902a8495c56cf7145db319e62ef1826",
+    "job": "F32-H1",
+    "tip": "a9d113c209f1fc93879cd9ff1b36b140dfd1a91f4fa181ed9cd1886de314c4cc",
+    "verified_step": 64
+  },
+  "venue": "Local Linux offline ZIPs with substituted input and working mounts"
+}

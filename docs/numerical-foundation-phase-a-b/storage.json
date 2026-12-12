@@ -1,0 +1,89 @@
+{
+  "Full": {
+    "bytes": 281748075,
+    "expanded_bytes": 298237435,
+    "sha256": "7ee94921f5f90c821146111fa70cbc5f5a5368f901b84b2830985f5eca247e70"
+  },
+  "jobs": {
+    "F32": {
+      "compressed_states": 89450974,
+      "directory_bytes": 94033653,
+      "fp32_estimate_bytes": 25096800,
+      "graph_bytes": 627528,
+      "raw_primary_bytes": 50193600
+    },
+    "F32-H1": {
+      "archive": {
+        "full": {
+          "bytes": 354546077,
+          "expanded_bytes": 357452773,
+          "sha256": "d1110ef0fc4950a3ef26cf9f1bf15e14abe402726ae653680a954371b03a7cce"
+        },
+        "pilot": {
+          "bytes": 3398110,
+          "expanded_bytes": 3428073,
+          "sha256": "dfc9383e7b1d902caa394391041a770f5a455e40c4f7dc261c88fb148c55bbf4"
+        }
+      },
+      "directory_bytes": 360773668,
+      "field_compressed": 188626195,
+      "fp32_estimate_bytes": 99931200,
+      "graph_bytes": 2297248,
+      "history_compressed": 168041235,
+      "max_checkpoint_bytes": 1823423,
+      "mesh_bytes": 1462277,
+      "min_checkpoint_bytes": 1705973,
+      "raw_primary_bytes": 199862400,
+      "transport_bytes": 357944187
+    },
+    "R32": {
+      "compressed_states": 89484198,
+      "directory_bytes": 94068864,
+      "fp32_estimate_bytes": 25104000,
+      "graph_bytes": 628039,
+      "raw_primary_bytes": 50208000
+    },
+    "R32-H1": {
+      "archive": {
+        "full": {
+          "bytes": 354657684,
+          "expanded_bytes": 357559656,
+          "sha256": "9bd16945a6b90b56bcb4db5d304c9bbcd6990a4565daf00d2f9d1f06677da93e"
+        },
+        "pilot": {
+          "bytes": 3402080,
+          "expanded_bytes": 3432018,
+          "sha256": "a8c388d25ba2485adf7125ca3d31fbdf8f15cfe035449e93ecd8c40c793222ea"
+        }
+      },
+      "directory_bytes": 360884375,
+      "field_compressed": 188684177,
+      "fp32_estimate_bytes": 99960000,
+      "graph_bytes": 2298059,
+      "history_compressed": 168094318,
+      "max_checkpoint_bytes": 1824003,
+      "mesh_bytes": 1462649,
+      "min_checkpoint_bytes": 1707971,
+      "raw_primary_bytes": 199920000,
+      "transport_bytes": 358059764
+    }
+  },
+  "matrix_peak_KiB": 1139740,
+  "max_temporary_field_bytes": 399782400,
+  "scenarios": {
+    "480": {
+      "failed_10pct_bytes": 17502963984,
+      "layout_20pct_bytes": 35005927968,
+      "primary_bytes": 175029639840,
+      "qualification_4extra_bytes": 1458580332,
+      "time_controls_10pct_bytes": 17502963984
+    },
+    "60": {
+      "failed_10pct_bytes": 2187870498,
+      "layout_20pct_bytes": 4375740996,
+      "primary_bytes": 21878704980,
+      "qualification_4extra_bytes": 1458580332,
+      "time_controls_10pct_bytes": 2187870498
+    }
+  }
+}

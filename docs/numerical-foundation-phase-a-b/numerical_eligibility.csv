@@ -1,0 +1,15 @@
+quantity,status,scope
+bulk.velocity,QUALIFIED_LOOSE,paired spatial screen at 1.25 ms only
+wake.velocity,FAILED,paired spatial screen at 1.25 ms only
+near_body.velocity,FAILED,paired spatial screen at 1.25 ms only
+bulk.pressure,QUALIFIED_STRICT,paired spatial screen at 1.25 ms only
+wake.pressure,QUALIFIED_LOOSE,paired spatial screen at 1.25 ms only
+near_body.pressure,QUALIFIED_LOOSE,paired spatial screen at 1.25 ms only
+drag,QUALIFIED_LOOSE,paired spatial screen at 1.25 ms only
+lift,QUALIFIED_LOOSE,paired spatial screen at 1.25 ms only
+moment,QUALIFIED_STRICT,paired spatial screen at 1.25 ms only
+lift.timing,FAILED,paired spatial screen at 1.25 ms only
+wake.timing,INCONCLUSIVE,no frozen probe timing tolerance
+conservation,QUALIFIED_STRICT,returned states only
+native-field supervision,BLOCKED,"geometry, clock and learning gates open"
+query-mesh delivery,FAILED,"historical Q32/V32, H1 transfer NOT_TESTED"

@@ -1,0 +1,37 @@
+{
+  "completed": ["F32-H1 from rest", "R32-H1 from rest", "four unshifted comparisons"],
+  "status": "CONDITIONAL_NOT_LAUNCHED",
+  "priority": ["late wake velocity", "full near-body velocity", "ordered lift zero crossings"],
+  "frozen": {
+    "physics": "same resolved ellipse problem",
+    "clock_s": 0.00125,
+    "arm": "N1",
+    "horizon_s": 8,
+    "initial": "rest",
+    "parent_layouts": ["F32-H1", "R32-H1"],
+    "boundary": "same 32 physical chords",
+    "comparison": "both changes and independent pair at the same clocks and probes",
+    "screen": "PHASE_B_EXPERIMENT_PROTOCOL.md"
+  },
+  "next": {
+    "purpose": "Discriminate downstream propagation sensitivity from near-wall sensitivity.",
+    "proposal": "One additional local h/2 split on each H1 inside 0.35 < x < 1 and 0.10 < y < 0.30 m. Freeze the cell selection and document the required conforming transition. Reject any change to body, inlet and outlet cells.",
+    "first_gate": "Validate paired meshes, angles, overlap, geometry, polynomial moments, digests and operator memory. Then pilot 64 steps each, serially.",
+    "basis": "The wake carries about 64 percent of squared late velocity changes on both paths. This does not identify a cause.",
+    "cost": "Budget 3 min per 64-step pilot, one worker, 1.8 GiB peak ceiling subject to preflight. H1 baseline about 2 CPU wall hours per pair. Allocate at most 4 hours and 2 GB for the pair pending pilot measurements. These are spending limits, not cost predictions.",
+    "decision": "Compare both changes to H1, the new pair, probe fits and wall diagnostics. If changes exceed screens or the two paths disagree, retain FAILED or INCONCLUSIVE as appropriate. A small wake-only response does not clear wall bias."
+  },
+  "second": {
+    "condition": "First intervention leaves significant near-body, lift or wake uncertainty.",
+    "proposal": "Return to H1. Change only the near-body and separation region inside radius 0.11 m, with a recorded transition. Keep the physical chords, independent layouts and far-wake spacing.",
+    "cost": "Same pilot and spending gates. Compare incremental benefit per measured wall second.",
+    "stop_rule": "After two unsuccessful targeted interventions on an output, reassess the method or reduce scope before further compute."
+  },
+  "other_controls": [
+    "Only after selecting a candidate, test 2.5 ms on that mesh against 1.25 ms. Use measured startup for cost.",
+    "0.625 ms needs a material time uncertainty signal. No automatic step halving.",
+    "True 64-chord sampling changes the domain. Require a separate boundary study before claiming the analytic ellipse.",
+    "Uniform H2 needs new memory and cost measurements. Two levels do not establish an order.",
+    "Require an independent field and delivery test before application claims. Keep NACA and sharp-corner cases separate."
+  ]
+}

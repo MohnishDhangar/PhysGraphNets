@@ -46,3 +46,29 @@ These private ZIP digests refer to the local build. Packaging dates and a differ
 | ab-study.zip | 50556af5d671e917ca24a26ffe90fc6cbf98d2af22eded180288e2895dd2906e |
 
 Local production completed both trajectories. For an independent rescore attach the two pilot ZIPs and the two full ZIPs listed in [storage.json](storage.json) directly to 02 alongside the three required private datasets. The full ZIPs start at step 65. A single full ZIP per trajectory will fail the chain check.
+
+## Local execution of the three notebook launchers
+
+[Recorded checks](notebook_validation.json) used a new isolated offline runtime per invocation with only the two mount paths replaced by local equivalents. The notebooks passed nbformat validation and all code cells parsed. The following reproduction uses the existing completed jobs and keeps a separate test version.
+
+1. Attach study, runtime and F32-H1-pilot.zip to 00. Its returned step must be 64 with the original prefix tip.
+2. With those same attachments use 01, JOB F32-H1, RESUME True, STOP_AT 96, SESSION_SECONDS 800. Inspect the result ZIP. The exported segment must be 00096 alone. Compare both NPZ members as bytes with their counterparts in the original F32-H1-full.zip. They were identical. An initial external test tried to subtract the string checksum fields. Byte comparison and separate array comparisons corrected that test on the same result. Never attach this test branch alongside the production chain.
+3. Use a fresh private version of 02 with the four production ZIPs, Full, study and runtime. Both CSVs and verified.json matched the local production comparison byte for byte. The four comparison JSON objects were equal after removing the peak_process_KiB counter from each. These checks exercised the ZIP route in Linux. Expanded Kaggle mounts, hosted hardware and session expiry were not exercised.
+
+To check structure on a machine with nbformat available, and to compare an exported test version, run the following from the branch root after setting VERSION to the test result ZIP. The test uses the private files from the same machine and runtime build. Different compressors may require comparing decoded FP64 arrays instead of NPZ byte streams.
+
+```bash
+python - <<'PY'
+from pathlib import Path
+import ast, nbformat
+for file in Path('notebooks/numerical-foundation').glob('*.ipynb'):
+    nb = nbformat.read(file, 4)
+    nbformat.validate(nb)
+    for cell in nb.cells:
+        if cell.cell_type == 'code':
+            ast.parse(cell.source)
+PY
+for name in field.npz older.npz; do
+  cmp <(unzip -p "$VERSION" "segment-00096/$name") <(unzip -p outputs/private-exports/F32-H1-full.zip "segment-00096/$name")
+done
+```

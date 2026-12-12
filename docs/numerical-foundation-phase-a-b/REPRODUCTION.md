@@ -58,7 +58,7 @@ python -m physgraph.foundation report --archive "$Z" --work "$W" --out "$O"
 (cd "$O" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
 ```
 
-The report command regenerates the experiment manifest, local storage measurements, resolved configurations and lift event table after packaging. The matrix produces the unshifted CSVs and four JSON score records. Figures use the current and archived native states. Integrity seals include timings, so their hashes can differ between independent executions. Compare numerical arrays and clocked diagnostics with explicit tolerances. Never concatenate by filename alone.
+The report command regenerates the experiment manifest, local storage measurements, resolved configurations, shared-change bounds and lift event table after packaging. The matrix produces the unshifted CSVs and four JSON score records. Figures use the current and archived native states. Integrity seals include timings, so their hashes can differ between independent executions. Compare numerical arrays and clocked diagnostics with explicit tolerances. Never concatenate by filename alone.
 
 ## Optional historical and geometry checks
 
