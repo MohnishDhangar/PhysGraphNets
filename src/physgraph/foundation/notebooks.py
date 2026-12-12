@@ -24,8 +24,8 @@ def build(root):
     with zipfile.ZipFile(path) as z:
         pin = hashlib.sha256(z.read('ab-study.json')).hexdigest()
     for task,name in zip(('validate','run','compare'),NAMES,strict=True):
-        intro = dict(validate='Check the CPU environment and selected mesh. Attaching previous versions also validates their continuity.',
-           run='Advance exactly one chosen trajectory. Set RESUME to True only with a verified prefix. Attach every earlier disjoint output for that job. Each version returns only new steps.',
+        intro = dict(validate='Check the CPU environment and selected mesh. Attaching previous versions also validates their continuity. Select only one layout. If last_verified is 6400 and sealed is false, use 01 with RESUME enabled and STOP_AT 6400 to finalize.',
+           run='Advance exactly one chosen trajectory. Set RESUME to True only with a verified prefix. Attach every earlier disjoint output for that job. Each version returns only new steps. If all 6400 steps are present but the seal is missing, set STOP_AT 6400 and enable RESUME. Attach the returned seal-only ZIP with the original versions for scoring.',
            compare='Score both complete histories. Attach all versions for both layouts plus the original Full archive. Both jobs must end at 6,400. No time stepping.')[task]
         config = """# Change only this cell. SESSION_SECONDS means the remaining safe wall time.
 JOB = 'F32-H1'  # F32-H1 or R32-H1, ignored for comparison

@@ -9,7 +9,7 @@ from .assessment import matrix
 from .monitor import monitor
 from .records import identity,publish,read,require,resources
 from .trajectory import configuration,resolve
-from .recovery import chain
+from .recovery import chain,execute
 from .transport import result
 
 
@@ -59,7 +59,7 @@ def main():
     config = configuration(d,job)
     job_id = identity(config)
     prior = roots[job]
-    require(not a.prior or prior,'attached checkpoints all belong to another job')
+    require(len(prior)==len(a.prior),'attached checkpoints for a different job, check JOB')
     paths,tip,_,_ = chain(d,config,prior)
     print(dict(job=job,mesh=config['mesh_sha256'],config=job_id,expected_steps=6400,
                last_verified=len(paths)*32,tip=tip,resources=resources()),flush=True)
@@ -74,9 +74,14 @@ def main():
     require(bool(paths)==a.resume,'choose RESUME according to verified prefix')
     unsealed = len(paths)*32 == a.until == 6400 and not any((p/'complete.json').exists() for p in prior)
     require(len(paths)*32<a.until or unsealed,'already at requested endpoint')
-    del d
     root = a.work/job
     root.mkdir()
+    if unsealed:
+        # This is a metadata-only repair after full validation. No factorization worker.
+        print(execute(d,job,root,prior=prior,until=a.until,seconds=a.seconds),flush=True)
+        result(root,a.export)
+        return
+    del d
     os.environ['AB_FLOOR_BYTES']=str(int(a.reserve_gb*1e9))
     budget = int(a.seconds-(monotonic()-start))
     require(budget>180,'insufficient session time')
