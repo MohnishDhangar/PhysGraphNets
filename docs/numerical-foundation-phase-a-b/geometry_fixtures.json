@@ -1,0 +1,152 @@
+{
+  "concave": {
+    "geo": "47bfa968d91687cb0fa8bb5178e41954d8ad97eb1f493ea46a53077d0021e04c",
+    "mesh": "9ebf3f27ed467a1d7918cb5227bae35506b44cb7cdf655be95a0fe275915b887",
+    "outline": "0f28cb19d8c166de6277095d3976a67736f8c34ea7b629aec81b551c132bb234",
+    "p2": 6481,
+    "polygon": "af07afd2680f6434e52b00346caa6ba6f51ea24d95ce1a95010ae8cb83361944",
+    "quality": {
+      "area": 0.8936000000000001,
+      "boundary_by_tag": {
+        "inlet": {
+          "edges": 11,
+          "length": 0.41,
+          "max_edge": 0.04512612835709895,
+          "min_edge": 0.03385240342842699
+        },
+        "obstacle": {
+          "edges": 52,
+          "length": 0.44,
+          "max_edge": 0.008571428571428619,
+          "min_edge": 0.00799999999999998
+        },
+        "right": {
+          "edges": 9,
+          "length": 0.41,
+          "max_edge": 0.045555555555694294,
+          "min_edge": 0.04555555555541971
+        },
+        "wall": {
+          "edges": 91,
+          "length": 4.4,
+          "max_edge": 0.04991562233775887,
+          "min_edge": 0.0384205747617726
+        }
+      },
+      "boundary_loops": 2,
+      "boundary_signed_areas": [
+        -0.0084,
+        0.902
+      ],
+      "euler_characteristic": 0,
+      "holes": 1,
+      "max_edge": 0.06448204261689358,
+      "min_angle_degrees": 31.297186407972724,
+      "min_area": 1.3039767090871375e-05,
+      "min_scaled_quality": 0.7278609055574773,
+      "nodes": 1661,
+      "scope": "generated-mesh topology and quality; global geometric overlap not certified",
+      "triangles": 3159
+    }
+  },
+  "rotated": {
+    "geo": "97f52606f5221ec23c47a61d6cba2adf68160635aa98731f278daaca643b92ca",
+    "mesh": "5e42ec18cad8c02ae8a6b59868d808d0b0e172972f2fe21559ea2f994d8e0d3a",
+    "outline": "ca413bf287284d8be53cda2dd901be529ed4d932b66f4428a4cf3d5cdeecea4b",
+    "p2": 5136,
+    "polygon": "c225e32bbf8c59c457587400eeed05932bfc05cc0f9b78b805dee7c472512bfe",
+    "quality": {
+      "area": 0.8924000000000001,
+      "boundary_by_tag": {
+        "inlet": {
+          "edges": 10,
+          "length": 0.41,
+          "max_edge": 0.05403489463665079,
+          "min_edge": 0.03353316571302992
+        },
+        "obstacle": {
+          "edges": 46,
+          "length": 0.4000000000000001,
+          "max_edge": 0.008888888888889012,
+          "min_edge": 0.00857142857142848
+        },
+        "right": {
+          "edges": 7,
+          "length": 0.41,
+          "max_edge": 0.05857142857160996,
+          "min_edge": 0.05857142857125497
+        },
+        "wall": {
+          "edges": 85,
+          "length": 4.4,
+          "max_edge": 0.06795159764701708,
+          "min_edge": 0.0358701752398988
+        }
+      },
+      "boundary_loops": 2,
+      "boundary_signed_areas": [
+        -0.009600000000000003,
+        0.9019999999999999
+      ],
+      "euler_characteristic": 0,
+      "holes": 1,
+      "max_edge": 0.09256219577512181,
+      "min_angle_degrees": 31.795841922921532,
+      "min_area": 2.3727089656835824e-05,
+      "min_scaled_quality": 0.6809040347037197,
+      "nodes": 1321,
+      "scope": "generated-mesh topology and quality; global geometric overlap not certified",
+      "triangles": 2494
+    }
+  },
+  "rounded": {
+    "geo": "f8607f00d501d49122b40dc5583a1524fcd086c61f3da36340d9999d46649ff9",
+    "mesh": "df99672fa16c2c8de6ae74ec7188803d5136a116afa9f493baf10a970e1a05e2",
+    "outline": "2ab135750e571c7fb563ac8cff8011b1a90d0838b14d5930bd1ab091db87e6aa",
+    "p2": 6504,
+    "polygon": "92781e45ffae84cc8d00f65124154980030e4de8115e52ac519e3d8738b39cca",
+    "quality": {
+      "area": 0.8878111698217428,
+      "boundary_by_tag": {
+        "inlet": {
+          "edges": 11,
+          "length": 0.41,
+          "max_edge": 0.04669380465933548,
+          "min_edge": 0.03275657636128321
+        },
+        "obstacle": {
+          "edges": 40,
+          "length": 0.4616433545677415,
+          "max_edge": 0.019000000000000017,
+          "min_edge": 0.0058527096604837755
+        },
+        "right": {
+          "edges": 9,
+          "length": 0.41,
+          "max_edge": 0.045555555555694294,
+          "min_edge": 0.04555555555541971
+        },
+        "wall": {
+          "edges": 92,
+          "length": 4.4,
+          "max_edge": 0.04961454036710533,
+          "min_edge": 0.03842338914855062
+        }
+      },
+      "boundary_loops": 2,
+      "boundary_signed_areas": [
+        -0.014188830178257162,
+        0.9019999999999999
+      ],
+      "euler_characteristic": 0,
+      "holes": 1,
+      "max_edge": 0.06704191291630728,
+      "min_angle_degrees": 25.134312574862616,
+      "min_area": 1.0320601699693702e-05,
+      "min_scaled_quality": 0.6214720445545485,
+      "nodes": 1664,
+      "scope": "generated-mesh topology and quality; global geometric overlap not certified",
+      "triangles": 3176
+    }
+  }
+}

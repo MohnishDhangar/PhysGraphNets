@@ -1,5 +1,6 @@
 """Admit only the exact Full archive and indexed native histories."""
 import json
+import shutil
 import zipfile
 from pathlib import Path
 import numpy as np
@@ -14,6 +15,25 @@ INDEX = {'F32-2p5ms':'F32-temporal/inputs/qualification','F32-1p25ms':'F32-tempo
 
 
 def extract(archive, root):
+    archive = Path(archive)
+    require(root.name=='native','expected a native directory')
+    if archive.is_dir():
+        pins = {'F32-2p5ms':'d741fdbd2d34b352eb84ec1c3356ff2028aa6ab1558d6060951f5db21104c5c1',
+                'F32-1p25ms':'485d1865d2ea2599560f0d1cb466c23c23895df98703b509064ec0a85d6424f1',
+                'R32-1p25ms':'136a8c181fcfdc3ecbe575b46f77d3dc6ee10ba01d5640b87d94ef23cca88136'}
+        for name,folder in INDEX.items():
+            index = archive/folder/'review/native-index.jsonl'
+            require(digest(index)==pins[name], 'expanded input index mismatch')
+            rows = index.read_text().splitlines()
+            (root/name).mkdir(exist_ok=True,parents=True)
+            for entry in map(json.loads,rows):
+                src,dst = archive/'native'/entry['path'],root/entry['path']
+                require(digest(src)==entry['sha256'], 'expanded member mismatch')
+                if not dst.exists():
+                    shutil.copyfile(src,dst)
+                require(digest(dst)==entry['sha256'],'scratch conflict')
+            require(len(list((root/name).iterdir()))==len(rows),'unexpected native files')
+        return
     require(digest(archive)==ARCHIVE, 'expected the exact Full archive')
     with zipfile.ZipFile(archive) as z:
         for name, folder in INDEX.items():
@@ -28,9 +48,15 @@ def extract(archive, root):
 
 
 def admit(root):
-    dt = .0025 if root.name=='F32-2p5ms' else DT
+    dt = {'F32-5ms':.005,'F32-2p5ms':.0025}.get(root.name,DT)
+    if root.name=='F32-5ms':
+        index = root.parent/'review/native-index.jsonl'
+        require(digest(index)=='45bb4a29d71c49b504a49b14f1ad154351b2f9274eaabfe3c6a697528daa7e29',
+                'unverified 5 ms index')
+        for entry in map(json.loads,index.read_text().splitlines()):
+            require(digest(root.parent/entry['path'])==entry['sha256'],'5 ms member')
     layout = root.name[:3]
-    require(root.name in INDEX and digest(root/'mesh.msh')==PARENTS[layout], 'mesh identity')
+    require((root.name in INDEX or root.name=='F32-5ms') and digest(root/'mesh.msh')==PARENTS[layout], 'mesh identity')
     d,c = open_run(root)
     require(c==d.contract and d.case.dt==dt and d.case.arm=='N1' and c['physical']==PHYSICS
             and d.case.cadence==.04 and d.case.duration==8, 'effective clock or physical contract')
