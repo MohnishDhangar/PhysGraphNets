@@ -6,18 +6,19 @@ from .lag import fit
 from .records import PROBES, require
 
 
-def wall(series):
+def wall(series,divisions=64):
     """Compare the fluid-side P1 pressure and linear normal derivative by chord.
 
-    Evaluate every layout at two Gauss points on each of the same 64 half
-    chords. The quadrature is exact for their squared affine differences.
+    Evaluate every layout at two Gauss points on each of the same physical
+    subsegments. The quadrature is exact for their squared affine differences.
     """
     d = series.domain
     audit = TractionAudit(d.space,d.case)
     v = audit.vertices
     n = len(v)
-    require(n in (32,64),'unexpected wall for the ellipse diagnostic')
-    count = 64//n
+    require(n in (32,64,128) and divisions in (64,128) and divisions%n==0,
+            'unexpected wall for the ellipse diagnostic')
+    count = divisions//n
     q,w = np.polynomial.legendre.leggauss(2)
     q = ((np.arange(count)[:,None]+(q+1)/2)/count).ravel()
     # Recover linear traces from independent Cartesian evaluations on the

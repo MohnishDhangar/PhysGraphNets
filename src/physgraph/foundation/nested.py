@@ -7,9 +7,19 @@ from physgraph.fem.stokes import p2_basis
 from .records import require
 
 
-def bulk(child,parent):
+def bulk(child,parent,*,owner=None):
     p,h = parent.domain.space,child.domain.space
-    require(np.array_equal(h.mesh.nodes,p.points),'incompatible refinement')
+    if owner is None:
+        require(np.array_equal(h.mesh.nodes,p.points),'incompatible refinement')
+    else:
+        require(len(owner)==len(h.cells) and np.min(owner)>=0 and np.max(owner)<len(p.cells),
+                'incompatible cell ownership')
+        allowed = p.points[p.cells[owner]]
+        sites = h.mesh.nodes[h.mesh.triangles]
+        require(all((allowed == xy[:,None,:]).all(axis=2).any(axis=1).all()
+                    for xy in sites.transpose(1,0,2)),'vertex outside nesting')
+        total = np.bincount(owner,weights=signed_areas(h.mesh),minlength=len(p.cells))
+        require(np.max(abs(total-signed_areas(p.mesh)))<1e-15,'incomplete child area')
     area = signed_areas(h.mesh)
     q,w = triangle_rule(4)
     phi = p2_basis(q,np.zeros((3,2)))[0]

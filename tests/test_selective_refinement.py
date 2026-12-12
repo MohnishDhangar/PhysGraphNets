@@ -48,5 +48,47 @@ def test_local_splits_reproduce_polynomials(tmp_path,arm):
     proof = check(h1,child,witness,arm)
     assert proof['transition']>0
     assert proof['selected']<len(h1.mesh.triangles)//2
+    from physgraph.foundation.nested import bulk
+    from physgraph.foundation.scoring import Series
+    from physgraph.foundation.secondary import wall,wall_rms
+    def fixture(d,offset):
+        x,y=d.space.points.T
+        u=np.column_stack((x*y+offset,y*y))
+        p=d.mesh.nodes@[2.,-3.]+offset
+        return Series(d,[dict(time=.04,**d.diag.evaluate(u,p,.04))],[],{},
+                      lambda j:dict(velocity=u,pressure=p))
+    a,b=fixture(child,1),fixture(h1,0)
+    np.testing.assert_allclose(bulk(a,b,owner=witness['parent_cell']),[[1.,1.]],atol=1e-13,rtol=0)
+    def trace(s):
+        x,w,v=wall(s,128)
+        return x,w,np.repeat(v,200,axis=0)
+    scores=wall_rms(trace(a),trace(b))
+    assert scores['full']['pressure_m2_s2']==pytest.approx(1.)
+    assert scores['full']['normal_derivative_per_s']<1e-11
     with pytest.raises(ValueError,match='wrong region'):
         check(h1,child,witness,'B' if arm=='W' else 'W')
+
+
+def test_control_registration_and_budget_guards(tmp_path,monkeypatch):
+    from physgraph.foundation import budget
+    from physgraph.foundation.records import digest
+    from physgraph.foundation.selective import resolve
+    for job in budget.jobs('W'):
+        folder=tmp_path/job
+        folder.mkdir()
+        path=folder/'mesh.msh'
+        path.write_text('incorrect mesh')
+        with pytest.raises(ValueError,match='mesh conflict'):
+            resolve(job,path,SPEC)
+        monkeypatch.setitem(budget.CONTROL_MESHES,job,digest(path))
+    monkeypatch.setattr(budget,'revision',lambda:dict(checkout='test'))
+    monkeypatch.setattr(budget,'resources',lambda:dict(memory_KiB={'MemAvailable':2100000},
+                                                        disk_free_bytes=31_000_000_000))
+    assert budget.audit(tmp_path,'W')['status']=='BLOCKED'
+    with pytest.raises(ValueError,match='resource gate'):
+        budget.launch(tmp_path,'W','F32-H1-W','pilot',64)
+    monkeypatch.setattr(budget,'resources',lambda:dict(memory_KiB={'MemAvailable':3100000},
+                                                        disk_free_bytes=31_000_000_000))
+    assert budget.audit(tmp_path,'W')['status']=='READY'
+    with pytest.raises(ValueError,match='need both'):
+        budget.launch(tmp_path,'W','R32-H1-W','full',6400)

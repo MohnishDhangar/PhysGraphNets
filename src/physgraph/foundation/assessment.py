@@ -109,7 +109,7 @@ def changes(values,key):
     return row
 
 
-def summary(scores,out):
+def summary(scores,out,scope='paired spatial screen at 1.25 ms only'):
     entries = []
     for window in ('full','startup','late'):
         for k in scores['layout']['rms'][window]:
@@ -124,7 +124,7 @@ def summary(scores,out):
         rows = [r for r in entries if r['quantity']==q]
         verdict = max((r['decision'] for r in rows),key=['QUALIFIED_STRICT','QUALIFIED_LOOSE',
                                                         'INCONCLUSIVE','FAILED'].index)
-        eligibility.append(dict(quantity=q,status=verdict,scope='paired spatial screen at 1.25 ms only'))
+        eligibility.append(dict(quantity=q,status=verdict,scope=scope))
     for q,v,note in [('wake.timing','INCONCLUSIVE','no frozen probe timing tolerance'),
                      ('conservation','QUALIFIED_STRICT','returned states only'),
                      ('native-field supervision','BLOCKED','geometry, clock and learning gates open'),
@@ -132,6 +132,29 @@ def summary(scores,out):
         eligibility.append(dict(quantity=q,status=v,scope=note))
     table(out/'numerical_eligibility.csv',eligibility)
     return entries
+
+
+def pair_score(left,right,wall_left,wall_right,work,*,nested=False,owner=None):
+    """One unshifted score, with an independent mass witness on nested pairs."""
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        a = cached(left,Path(tmp)/'left')
+        b = cached(right,Path(tmp)/'right')
+        score = compare(a,b,block=3500)
+        score['region_witness'] = sensitivity(a,b)
+        score['wall_rms'] = wall_rms(wall_left,wall_right)
+        score['probe_sensitivity'] = window_fits(a,b)
+        score['event_context'] = context(a,b,score['dense'])
+        score['late_dense_summary'] = late_summary(a,b)
+        if nested:
+            from .nested import bulk
+            witness = bulk(a,b,owner=owner)
+            tested = np.array([[r['bulk.velocity'],r['bulk.pressure']]
+                               for r in score['history']])
+            max_diff = np.max(abs(witness-tested),axis=0)
+            require(max(max_diff)<1e-11,'nested or overlay error')
+            score['nested_max_abs'] = max_diff.tolist()
+        del a,b
+    return score
 
 
 def matrix(archive,work,meshes,roots,spec,out):
@@ -146,24 +169,8 @@ def matrix(archive,work,meshes,roots,spec,out):
     scores = {}
     for name,(left,right) in PAIRS.items():
         print('Scoring',left,right,flush=True)
-        with tempfile.TemporaryDirectory(dir=work) as tmp:
-            a = cached(runs[left],Path(tmp)/'left')
-            b = cached(runs[right],Path(tmp)/'right')
-            scores[name] = compare(a,b,block=3500)
-            scores[name]['region_witness'] = sensitivity(a,b)
-            scores[name]['wall_rms'] = wall_rms(walls[left],walls[right])
-            scores[name]['probe_sensitivity'] = window_fits(a,b)
-            scores[name]['event_context'] = context(a,b,scores[name]['dense'])
-            scores[name]['late_dense_summary'] = late_summary(a,b)
-            if name in ('F','R'):
-                from .nested import bulk
-                witness = bulk(a,b)
-                tested = np.array([[r['bulk.velocity'],r['bulk.pressure']]
-                                   for r in scores[name]['history']])
-                max_diff = np.max(abs(witness-tested),axis=0)
-                require(max(max_diff)<1e-11,'nested or overlay error')
-                scores[name]['nested_max_abs'] = max_diff.tolist()
-            del a,b
+        scores[name] = pair_score(runs[left],runs[right],walls[left],walls[right],work,
+                                  nested=name in ('F','R'))
         if name=='layout':
             require(abs(scores[name]['rms']['late']['wake.velocity']-.004281150263583639)<1e-12,
                     'tiled control discrepancy')

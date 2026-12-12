@@ -19,7 +19,7 @@ def tree_kib(pid):
         tree_kib(p) for p in children)
 
 
-def monitor(log,command):
+def monitor(log,command,*,max_tree_kib=2**60,max_wall_s=float("inf")):
     tick = monotonic()
     peak = 0
     with log.open('w') as f, subprocess.Popen(command,stdout=f,stderr=subprocess.STDOUT) as p:
@@ -33,9 +33,9 @@ def monitor(log,command):
                 pos = stream.tell()
             available = int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])
             pressure = pressure+1 if available < int(os.getenv('AB_MIN_KIB','1150000')) else 0
-            if (pressure>20 or peak>int(os.getenv('AB_MAX_TREE_KIB',str(2**60)))
+            if (pressure>20 or peak>max_tree_kib or monotonic()-tick>=max_wall_s
                     or shutil.disk_usage('.').free < int(os.getenv('AB_FLOOR_BYTES','25000000000'))):
-                print('Stopping for memory or disk reserve',flush=True)
+                print('Stopping for elapsed time, memory or disk reserve',flush=True)
                 p.terminate()
             sleep(.25)
         print(log.read_text()[pos:],end='',flush=True)
