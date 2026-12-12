@@ -1,0 +1,24 @@
+{
+  "F32-H1": {
+    "checks": {
+      "conflicting seal": "REJECTED",
+      "duplicate seal": "REJECTED",
+      "missing completion": "REJECTED"
+    },
+    "new_steps": 0,
+    "preserved_pending": true,
+    "terminal_sha256": "90efe502811f2b7621a0708fc831431c7ad491d0bdef09554c51c590c58a0be0",
+    "tip": "a56a1ee768696e4175857c42655d1a1e30ce82607540b4b4546b2af14d852327"
+  },
+  "R32-H1": {
+    "checks": {
+      "conflicting seal": "REJECTED",
+      "duplicate seal": "REJECTED",
+      "missing completion": "REJECTED"
+    },
+    "new_steps": 0,
+    "preserved_pending": true,
+    "terminal_sha256": "353098f3b4440ed89609b1c1c3e82b951311aaaa750953bff811b67009c4b19f",
+    "tip": "5d9ef340a083b6024028f8e8eda7ed3bde5ea3b12498d58da322c29e349c1c8e"
+  }
+}

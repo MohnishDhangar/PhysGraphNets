@@ -4,13 +4,14 @@ from pathlib import Path
 
 from . import archive, assessment, geometry, meshes, notebooks, resources, scoring, transport
 from .records import read
-from .trajectory import resolve, configuration, chain
+from .trajectory import resolve, configuration
+from .recovery import chain
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('task',choices=['replay','prepare','matrix','figures','notebooks',
-                                  'package','verify','fixtures','report'])
+                                  'package','verify','fixtures','report','rehearse'])
     p.add_argument('--work',type=Path,default=Path('outputs'))
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--archive',type=Path)
@@ -23,6 +24,9 @@ def main():
     roots = {job:[work/'pilot'/job,work/'full'/job] for job in jobs}
     if a.task=='notebooks':
         notebooks.build(work)
+    elif a.task=='rehearse':
+        from .rehearsal import rehearse
+        rehearse(work,spec,out)
     elif a.task=='report':
         from .report import report
         report(a.archive,work,out)

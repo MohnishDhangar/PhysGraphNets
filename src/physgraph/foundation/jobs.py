@@ -8,7 +8,8 @@ from time import monotonic
 from .assessment import matrix
 from .monitor import monitor
 from .records import identity,publish,read,require,resources
-from .trajectory import configuration,resolve,chain
+from .trajectory import configuration,resolve
+from .recovery import chain
 from .transport import result
 
 
@@ -65,11 +66,14 @@ def main():
     if a.task=='validate':
         output = a.work/'validation'
         output.mkdir()
-        publish(output/'validation.json',dict(job=job,config=job_id,tip=tip,environment=resources()))
+        publish(output/'validation.json',dict(job=job,config=job_id,tip=tip,environment=resources(),
+                                             last_verified=len(paths)*32,
+                                             sealed=any((p/'complete.json').exists() for p in prior)))
         result(output,a.export)
         return
     require(bool(paths)==a.resume,'choose RESUME according to verified prefix')
-    require(len(paths)*32<a.until,'already at requested endpoint')
+    unsealed = len(paths)*32 == a.until == 6400 and not any((p/'complete.json').exists() for p in prior)
+    require(len(paths)*32<a.until or unsealed,'already at requested endpoint')
     del d
     root = a.work/job
     root.mkdir()

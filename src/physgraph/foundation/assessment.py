@@ -13,7 +13,8 @@ from .records import DT, LIMITS, PROBES, identity, publish, read, require
 from .scoring import Series, compare, historical, screen
 from .regions import sensitivity
 from .secondary import wall, wall_rms, window_fits
-from .trajectory import chain, configuration, resolve, state
+from .trajectory import configuration, resolve, state
+from .recovery import chain
 
 PAIRS = dict(layout=('R32','F32'),F=('F32-H1','F32'),R=('R32-H1','R32'),
              refined=('R32-H1','F32-H1'))

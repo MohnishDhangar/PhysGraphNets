@@ -4,7 +4,8 @@ from pathlib import Path
 from time import perf_counter
 
 from .records import resources, require
-from .trajectory import execute, resolve, MESHES
+from .trajectory import resolve, MESHES
+from .recovery import execute
 
 
 def main():
