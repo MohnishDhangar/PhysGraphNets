@@ -14,6 +14,7 @@ import uuid
 
 from physgraph.experiments.stage3b.seals import sync_directory
 from . import trajectory as worker
+from .build import launcher
 from .records import (DT, STEPS, STRIDE, PROBES, digest, identity, publish,
                       read, require, resources)
 
@@ -27,6 +28,8 @@ def check_versions(roots, run_id, paths, tip, *, complete=False):
     require(last <= STEPS and tips[last] == tip, 'wrong last digest')
     seals = []
     for root in roots:
+        for item in root.glob('launcher-*.json'):
+            require(read(item)['run_id']==run_id,'wrong launcher identity')
         seal = root/'complete.json'
         if seal.exists():
             seals.append(seal)
@@ -128,6 +131,8 @@ def execute(d, job, root, *, prior=(), until=STEPS, seconds=3600, setup=0.):
             chain(d, config, roots, complete=True)
             publish(root/'finalization.json', dict(**record, new_steps=0, wall_s=perf_counter()-started))
             return record
+        publish(root/('launcher-'+uuid.uuid4().hex+'.json'),
+                dict(run_id=run_id,job=job,parent=tip,first=step+1,until=until,**launcher()))
         preflight = perf_counter()-started
         require(seconds > preflight, 'insufficient validation budget')
         return worker.execute(d, job, root, prior=prior, until=until,

@@ -13,7 +13,7 @@ def tree_kib(pid):
     try:
         status = (proc/'status').read_text()
         children = (proc/'task'/str(pid)/'children').read_text().split()
-    except FileNotFoundError:
+    except (FileNotFoundError,ProcessLookupError):
         return 0
     return sum(int(row.split()[1]) for row in status.splitlines() if row.startswith('VmRSS:')) + sum(
         tree_kib(p) for p in children)
@@ -33,7 +33,8 @@ def monitor(log,command):
                 pos = stream.tell()
             available = int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])
             pressure = pressure+1 if available < int(os.getenv('AB_MIN_KIB','1150000')) else 0
-            if pressure>20 or shutil.disk_usage('.').free < int(os.getenv('AB_FLOOR_BYTES','25000000000')):
+            if (pressure>20 or peak>int(os.getenv('AB_MAX_TREE_KIB',str(2**60)))
+                    or shutil.disk_usage('.').free < int(os.getenv('AB_FLOOR_BYTES','25000000000'))):
                 print('Stopping for memory or disk reserve',flush=True)
                 p.terminate()
             sleep(.25)

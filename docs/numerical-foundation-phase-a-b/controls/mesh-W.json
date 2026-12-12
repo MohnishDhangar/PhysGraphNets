@@ -1,0 +1,210 @@
+{
+  "F32-H1-W": {
+    "area": 0.890762797451871,
+    "boundary_by_tag": {
+      "inlet": {
+        "edges": 16,
+        "length": 0.41,
+        "max_edge": 0.02562500000000001,
+        "min_edge": 0.025624999999999953
+      },
+      "obstacle": {
+        "edges": 64,
+        "length": 0.3857761294039464,
+        "max_edge": 0.007039660243110134,
+        "min_edge": 0.004926067026783475
+      },
+      "right": {
+        "edges": 16,
+        "length": 0.41,
+        "max_edge": 0.02562500000000001,
+        "min_edge": 0.025624999999999953
+      },
+      "wall": {
+        "edges": 132,
+        "length": 4.4,
+        "max_edge": 0.03333333333333366,
+        "min_edge": 0.033333333333333215
+      }
+    },
+    "boundary_loops": 2,
+    "boundary_signed_areas": [
+      -0.011237202548128987,
+      0.902
+    ],
+    "changed_extents_m": [
+      [
+        0.3387493136938356,
+        0.0874801878045113
+      ],
+      [
+        1.0110296874371463,
+        0.30861885736348527
+      ]
+    ],
+    "dofs": 180840,
+    "edges": 60204,
+    "euler_characteristic": 0,
+    "field_bytes": 1446720,
+    "generation_s": 0.4316597239994735,
+    "graph_bytes": 3276914,
+    "graph_sha256": "337ce46c5e7c6a52a753bf1349aec2e151b7a8e819b8ddbc68cff091b5e37e1c",
+    "histogram": [
+      23354,
+      191,
+      24,
+      4063
+    ],
+    "holes": 1,
+    "independent_error": 4.996003610813204e-16,
+    "keys": {
+      "case": "ellipse",
+      "dof": "f1a967e4c0addbe2dd9f3a8d3e5340d0ec0591e6dd86e3d945c2b807b9545986",
+      "geometry": "95c22d28c9afb2dbc3813fe6d314f6316c747c8775f9a5dcca2de0908194aeea",
+      "mesh": "2f2f99c9d785e36df61db72d65fe746d512cadc2f71adacf09ffa78214f29600",
+      "physical": "049e3d9ab08ecaec4b169b6058dd019a3f9c0ea2c4bfecc6a9de2d243d379dc0",
+      "polygon": "5d5a288ab80a0bb7d26ae72d694e11f17c20b1cf3f68ec6f3c845c779986c543"
+    },
+    "load_change_max": 0.0,
+    "manufactured_loads": [
+      -0.44903861382323473,
+      0.6746816409896649,
+      -0.0008989762038503005
+    ],
+    "map_sha256": "2ba373c0195aa0ac5878e8363c5a0742a87c8b25ffd946e95b15a184065b4aa2",
+    "max_cell_edge_ratio": 5.909118020084825,
+    "max_edge": 0.03333333333333366,
+    "mesh_sha256": "3c849afe775215c67a43fa378e02e60986450c0ea81acc4593c01816bcf7ca0e",
+    "min_angle_degrees": 6.213415328517034,
+    "min_area": 3.078771685042297e-06,
+    "min_scaled_quality": 0.1669141080510354,
+    "monomial_max": {
+      "1": 8.881784197001252e-16,
+      "2": 7.105427357601002e-15
+    },
+    "nodes": 20144,
+    "obstacle_area": 0.011237202548128987,
+    "p2": 80348,
+    "parent_area_max": 7.047314121155779e-19,
+    "parent_sha256": "06c187e5de53a0590b42c79cedad2ec0e626eb301a935af2ec4e09c815e54322",
+    "promoted": 0,
+    "scope": "generated-mesh topology and quality; global geometric overlap not certified",
+    "selected": 4063,
+    "transition": 215,
+    "triangles": 40060,
+    "wake_max_edge_m": [
+      0.0036696675330593295,
+      0.005335482572123694,
+      0.013170554897623277
+    ],
+    "wall_normal_height_m": [
+      0.001207492860581061,
+      0.0012342160245038892,
+      0.0012499917960120328
+    ]
+  },
+  "R32-H1-W": {
+    "area": 0.890762797451871,
+    "boundary_by_tag": {
+      "inlet": {
+        "edges": 16,
+        "length": 0.41,
+        "max_edge": 0.02562500000000001,
+        "min_edge": 0.025624999999999953
+      },
+      "obstacle": {
+        "edges": 64,
+        "length": 0.3857761294039464,
+        "max_edge": 0.007039660243110134,
+        "min_edge": 0.004926067026783475
+      },
+      "right": {
+        "edges": 16,
+        "length": 0.41,
+        "max_edge": 0.02562500000000001,
+        "min_edge": 0.025624999999999953
+      },
+      "wall": {
+        "edges": 132,
+        "length": 4.4,
+        "max_edge": 0.03333333333333366,
+        "min_edge": 0.033333333333333215
+      }
+    },
+    "boundary_loops": 2,
+    "boundary_signed_areas": [
+      -0.011237202548128987,
+      0.902
+    ],
+    "changed_extents_m": [
+      [
+        0.3388373390813666,
+        0.08767881629169078
+      ],
+      [
+        1.010042589503494,
+        0.3082098938961607
+      ]
+    ],
+    "dofs": 180912,
+    "edges": 60228,
+    "euler_characteristic": 0,
+    "field_bytes": 1447296,
+    "generation_s": 0.4428860360003455,
+    "graph_bytes": 3278986,
+    "graph_sha256": "8a1a26799a06ca00da090169a1132af3c07f7dba3c23c6bf57983b1129cfc8ff",
+    "histogram": [
+      23368,
+      162,
+      56,
+      4054
+    ],
+    "holes": 1,
+    "independent_error": 4.440892098500626e-16,
+    "keys": {
+      "case": "ellipse",
+      "dof": "954e142555651bf73306471aa59f5cf35150d4e2d4cf3e8476702239a06fb456",
+      "geometry": "95c22d28c9afb2dbc3813fe6d314f6316c747c8775f9a5dcca2de0908194aeea",
+      "mesh": "75f5b9024bd2480e5b0e643781454ba714c28ceb5696d63942bc6a1982b55fac",
+      "physical": "049e3d9ab08ecaec4b169b6058dd019a3f9c0ea2c4bfecc6a9de2d243d379dc0",
+      "polygon": "5d5a288ab80a0bb7d26ae72d694e11f17c20b1cf3f68ec6f3c845c779986c543"
+    },
+    "load_change_max": 0.0,
+    "manufactured_loads": [
+      -0.4490386138232347,
+      0.6746816409896648,
+      -0.0008989762038503005
+    ],
+    "map_sha256": "381a433a35093f123f23182f7927c7990884a0a36b69fe6e3fc6a4e27dc78fb7",
+    "max_cell_edge_ratio": 5.909118020084825,
+    "max_edge": 0.03333333333333366,
+    "mesh_sha256": "f4604803ef98b71f41c1181262531892fe780bed9fdbdcca3fd3e70be6295b8d",
+    "min_angle_degrees": 6.293858814502965,
+    "min_area": 3.078771685042297e-06,
+    "min_scaled_quality": 0.15938789963154543,
+    "monomial_max": {
+      "1": 1.5543122344752192e-15,
+      "2": 7.105427357601002e-15
+    },
+    "nodes": 20152,
+    "obstacle_area": 0.011237202548128987,
+    "p2": 80380,
+    "parent_area_max": 7.724940478959219e-19,
+    "parent_sha256": "0a57ae4be80dfd856387fdda69278834c9d4d18ebea542c71e9c737220207545",
+    "promoted": 0,
+    "scope": "generated-mesh topology and quality; global geometric overlap not certified",
+    "selected": 4054,
+    "transition": 218,
+    "triangles": 40076,
+    "wake_max_edge_m": [
+      0.003913031101549789,
+      0.005402788506530743,
+      0.012889211963882484
+    ],
+    "wall_normal_height_m": [
+      0.001207492860581061,
+      0.0012342160245038892,
+      0.0012499917960120328
+    ]
+  }
+}

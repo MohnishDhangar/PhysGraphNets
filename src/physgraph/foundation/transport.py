@@ -1,6 +1,7 @@
 """Portable checksummed transport. A notebook version is a disjoint delta."""
 import json
 import os
+import tempfile
 import zipfile
 from pathlib import Path
 from .records import digest, identity, require
@@ -45,4 +46,9 @@ def study(meshes,dest):
     for job in ('R32-H1','F32-H1'):
         paths[Path('inputs')/job/'mesh.msh'] = meshes/job/'mesh.msh'
     paths[Path('runtime.json')] = meshes/'runtime.json'
-    return package(paths,dest,'study')
+    from .build import revision
+    with tempfile.TemporaryDirectory(dir=meshes) as tmp:
+        build=Path(tmp)/'build.json'
+        build.write_text(json.dumps(revision(),sort_keys=True))
+        paths[Path('build.json')]=build
+        return package(paths,dest,'study')
