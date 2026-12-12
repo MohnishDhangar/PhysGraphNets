@@ -1,0 +1,64 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "disk_free_bytes": 37847642112,
+  "libraries": {
+    "libblas.so": "libopenblasp-r0.3.34.so",
+    "liblapack.so": "libopenblasp-r0.3.34.so",
+    "libpetsc.so": "libpetsc.so.3.25.6"
+  },
+  "limits": {
+    "cpu.max": [
+      "max 100000",
+      "max 100000",
+      "max 100000"
+    ],
+    "memory.max": [
+      "max",
+      "max",
+      "max"
+    ]
+  },
+  "logical": 12,
+  "memory_KiB": {
+    "MemAvailable": 3211796,
+    "MemTotal": 7432832,
+    "SwapFree": 7234992,
+    "SwapTotal": 8388604
+  },
+  "os": "Linux 7.3.7-arch1-1",
+  "peak_KiB": 114820,
+  "physical": 6,
+  "threading": {
+    "BLIS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "versions": {
+    "fenics-basix": "0.10.0",
+    "fenics-dolfinx": "0.10.0",
+    "fenics-ffcx": "0.10.0",
+    "matplotlib": "3.11.2",
+    "mpi4py": "4.1.2",
+    "ngsolve": null,
+    "numpy": "2.5.4",
+    "petsc4py": "3.25.6",
+    "python": "3.12.13",
+    "scipy": "1.18.1"
+  }
+}
