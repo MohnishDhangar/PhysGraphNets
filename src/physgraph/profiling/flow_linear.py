@@ -16,6 +16,11 @@ from physgraph.io.manifest import write_manifest
 
 def array_frames(path, key, indices):
     """Read selected C-order float64 frames without allocating an entire history."""
+    return dict(iter_array_frames(path, key, indices))
+
+
+def iter_array_frames(path, key, indices):
+    """Yield sorted selected frames with one field frame of working memory."""
     with zipfile.ZipFile(path) as archive, archive.open(key+'.npy') as stream:
         version = np.lib.format.read_magic(stream)
         reader = {(1,0):np.lib.format.read_array_header_1_0,
@@ -28,16 +33,15 @@ def array_frames(path, key, indices):
         if any(type(i) is not int or not 0 <= i < shape[0] for i in indices):
             raise ValueError('frame index outside archive')
         offset, frame_size = stream.tell(), int(np.prod(shape[1:]))*dtype.itemsize
-        values = {}
         for index in sorted(set(indices)):
             stream.seek(offset+index*frame_size)
             data = stream.read(frame_size)
             if len(data) != frame_size:
                 raise ValueError('truncated frame')
-            values[index] = np.frombuffer(data, dtype=dtype).reshape(shape[1:]).copy()
-            if not np.isfinite(values[index]).all():
+            values = np.frombuffer(data, dtype=dtype).reshape(shape[1:]).copy()
+            if not np.isfinite(values).all():
                 raise ValueError('nonfinite archived frame')
-    return values
+            yield index, values
 
 
 def file_sha256(path):

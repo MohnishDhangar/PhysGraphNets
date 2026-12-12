@@ -35,6 +35,11 @@ def cylinder_flow_mesh(case, level):
         if case.radius+offset < .95*clearance:
             rings.append(center+(case.radius+offset)*directions)
     points = np.unique(np.vstack((grid,perimeter,*rings)),axis=0)
+    return _triangulate_cylinder(case, points, 16*level)
+
+
+def _triangulate_cylinder(case, points, obstacle_facets):
+    center = np.asarray(case.center)
     triangles = Delaunay(points).simplices.copy()
     centroids = points[triangles].mean(axis=1)
     triangles = triangles[np.linalg.norm(centroids-center,axis=1) > case.radius*(1-1e-12)]
@@ -54,7 +59,7 @@ def cylinder_flow_mesh(case, level):
         elif np.all(np.abs(xy[:,1]-case.height)<1e-12): tag='top'
         else: raise ValueError('Delaunay grid did not preserve the prescribed domain boundary')
         tags.append(tag)
-    if tags.count('cylinder') != 16*level:
+    if tags.count('cylinder') != obstacle_facets:
         raise ValueError('Delaunay grid did not preserve all obstacle facets')
     boundary=np.zeros(len(points),bool)
     boundary[np.unique(exterior)]=True

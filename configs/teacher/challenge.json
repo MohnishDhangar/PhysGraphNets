@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "case": "sealed-asymmetric",
+  "geometry": {
+    "center": [
+      0.2,
+      0.2
+    ],
+    "channel": [
+      2.2,
+      0.41
+    ],
+    "cos_xy": [
+      [
+        0.065,
+        0
+      ],
+      [
+        0.009,
+        0.004
+      ]
+    ],
+    "sin_xy": [
+      [
+        0,
+        0.05
+      ],
+      [
+        0.002,
+        -0.003
+      ]
+    ],
+    "body": "body1",
+    "facets": 32
+  },
+  "units": {
+    "length": "m",
+    "time": "s",
+    "velocity": "m/s",
+    "pressure": "m2/s2",
+    "force": "N/m"
+  },
+  "roles": {
+    "in": "inlet",
+    "out": "outlet",
+    "solid": "wall",
+    "body1": "obstacle"
+  },
+  "physics": {
+    "density": 1.0,
+    "viscosity": 0.001,
+    "initial": "rest",
+    "forcing": "zero",
+    "inlet": "parabolic_half_sine",
+    "peak_speed": 1.5,
+    "period_half_s": 8.0,
+    "walls": "stationary_no_slip",
+    "outlet": "zero_laplacian_conormal",
+    "pressure_datum": "natural"
+  },
+  "loads": {
+    "length": 0.1,
+    "velocity": 1.0,
+    "drag": [
+      1.0,
+      0.0
+    ],
+    "lift": [
+      0.0,
+      1.0
+    ],
+    "origin": [
+      0.2,
+      0.2
+    ],
+    "moment": "counterclockwise",
+    "estimator": "body_laplacian_conormal"
+  },
+  "outputs": [
+    "velocity",
+    "pressure",
+    "drag",
+    "lift",
+    "moment"
+  ],
+  "solver": {
+    "dt": 0.02,
+    "horizon": 8.0,
+    "arm": "N1",
+    "output_dt": 0.04
+  },
+  "layouts": {
+    "D": {
+      "seed": 7321,
+      "h": 0.071,
+      "first_layer": 0.013
+    }
+  }
+}

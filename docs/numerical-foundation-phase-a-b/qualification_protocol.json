@@ -1,0 +1,71 @@
+{
+  "direction": "R32 minus F32 at 1.25 ms. Positive offset means R32 later.",
+  "windows": {
+    "full": "(0,8]",
+    "startup": "(0,1]",
+    "late": "[6,8]"
+  },
+  "samples": [
+    200,
+    25,
+    51
+  ],
+  "native_rms": [
+    0.003,
+    0.015
+  ],
+  "native_event_s": [
+    0.003,
+    0.012
+  ],
+  "application": "UNSET",
+  "primary": "Unshifted common-domain FE and ordered lift roots on the shared 40 ms clock",
+  "event_rule": "linear roots on adjacent 40 ms samples within the frozen window; match nonempty equal count and ordered direction; all offsets must pass",
+  "secondary": "dense lift and point velocity diagnostic only",
+  "integrity": {
+    "trace": 1e-12,
+    "signed_net_flux": 1e-10,
+    "weak_divergence": 1e-09
+  },
+  "probe_xy_m": [
+    [
+      0.35,
+      0.2
+    ],
+    [
+      0.5,
+      0.2
+    ],
+    [
+      0.7,
+      0.2
+    ]
+  ],
+  "probe_method": "canonical transverse P2 field_interpolator order 2, six quadratic monomials checked",
+  "fit_windows_s": {
+    "final": [
+      7.0,
+      7.8
+    ],
+    "earlier": [
+      6.9,
+      7.7
+    ],
+    "later": [
+      7.1,
+      7.85
+    ],
+    "late": [
+      6.0,
+      7.85
+    ]
+  },
+  "fit": "own true clocks, piecewise linear in time; two-point Gauss on union of shifted knots, uniform physical time; R32(t) vs F32(t-lag); fixed amplitude and nonnegative gain plus offset; \u00b1120 ms, archived grid and bounded refinement; repeat primary-only",
+  "dense_interval_s": [
+    5.5,
+    8
+  ],
+  "dense_samples": 2001,
+  "dt_s": 0.00125,
+  "layout": "R32 seed 8317, h 0.016 m, first layer 0.0025 m; identically tagged 32-facet F32 polygon"
+}

@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "case": "rounded-rectangle",
+  "geometry": {
+    "center": [
+      0.2,
+      0.2
+    ],
+    "channel": [
+      2.2,
+      0.41
+    ],
+    "body": "body1",
+    "segments": [
+      {
+        "type": "arc",
+        "center": [
+          0.056999999999999995,
+          0.035
+        ],
+        "radius": 0.015,
+        "angles_deg": [
+          0,
+          90
+        ],
+        "samples": 4
+      },
+      {
+        "type": "line",
+        "start": [
+          0.056999999999999995,
+          0.05
+        ],
+        "end": [
+          -0.056999999999999995,
+          0.05
+        ],
+        "samples": 6
+      },
+      {
+        "type": "arc",
+        "center": [
+          -0.056999999999999995,
+          0.035
+        ],
+        "radius": 0.015,
+        "angles_deg": [
+          90,
+          180
+        ],
+        "samples": 4
+      },
+      {
+        "type": "line",
+        "start": [
+          -0.072,
+          0.035
+        ],
+        "end": [
+          -0.072,
+          -0.035
+        ],
+        "samples": 6
+      },
+      {
+        "type": "arc",
+        "center": [
+          -0.056999999999999995,
+          -0.035
+        ],
+        "radius": 0.015,
+        "angles_deg": [
+          180,
+          270
+        ],
+        "samples": 4
+      },
+      {
+        "type": "line",
+        "start": [
+          -0.056999999999999995,
+          -0.05
+        ],
+        "end": [
+          0.056999999999999995,
+          -0.05
+        ],
+        "samples": 6
+      },
+      {
+        "type": "arc",
+        "center": [
+          0.056999999999999995,
+          -0.035
+        ],
+        "radius": 0.015,
+        "angles_deg": [
+          270,
+          360
+        ],
+        "samples": 4
+      },
+      {
+        "type": "line",
+        "start": [
+          0.072,
+          -0.035
+        ],
+        "end": [
+          0.072,
+          0.035
+        ],
+        "samples": 6
+      }
+    ]
+  },
+  "units": {
+    "length": "m",
+    "time": "s",
+    "velocity": "m/s",
+    "pressure": "m2/s2",
+    "force": "N/m"
+  },
+  "roles": {
+    "in": "inlet",
+    "out": "outlet",
+    "solid": "wall",
+    "body1": "obstacle"
+  },
+  "physics": {
+    "density": 1.0,
+    "viscosity": 0.001,
+    "initial": "rest",
+    "forcing": "zero",
+    "inlet": "parabolic_half_sine",
+    "peak_speed": 1.5,
+    "period_half_s": 8.0,
+    "walls": "stationary_no_slip",
+    "outlet": "zero_laplacian_conormal",
+    "pressure_datum": "natural"
+  },
+  "loads": {
+    "length": 0.1,
+    "velocity": 1.0,
+    "drag": [
+      1.0,
+      0.0
+    ],
+    "lift": [
+      0.0,
+      1.0
+    ],
+    "origin": [
+      0.2,
+      0.2
+    ],
+    "moment": "counterclockwise",
+    "estimator": "body_laplacian_conormal"
+  },
+  "outputs": [
+    "velocity",
+    "pressure",
+    "drag",
+    "lift",
+    "moment"
+  ],
+  "solver": {
+    "dt": 0.02,
+    "horizon": 8.0,
+    "arm": "N1",
+    "output_dt": 0.04
+  },
+  "layouts": {
+    "A": {
+      "seed": 17,
+      "h": 0.075,
+      "first_layer": 0.014
+    },
+    "B": {
+      "seed": 93,
+      "h": 0.075,
+      "first_layer": 0.014
+    },
+    "C": {
+      "seed": 41,
+      "h": 0.05,
+      "first_layer": 0.008
+    }
+  }
+}
