@@ -84,3 +84,13 @@ PATH="$PWD/outputs/mesher/bin:$PATH" "$solver" -m physgraph.foundation fixtures 
 ```
 
 The provenance command additionally requires the original local qualification/ellipse-lift Git object 4dac164 and Stage 3A/B archives. If that object is unavailable in a clean clone, verify executed sources against source_manifest.json and the Full snapshot. The scientific comparison itself needs neither the private historical branch nor Gmsh. All evidence, plots and summaries under docs are compact research records. Timing, filesystem seals and host inventory are specific to the generating machine.
+
+## Delivery and recovery audit
+
+After preparing the original inputs and completing or restoring the two H1 jobs, use a fresh results directory for these read-only checks. The last line creates one optional portable product. Omit --diagnostic-fp32 for FP64 only. Passing the reported reference_id into physgraph.foundation.export.verify opens the FP64 content with integrity verification. Retain the original job directories for restart.
+
+```bash
+python -m physgraph.foundation rehearse --work "$W" --out "$O"
+python -m physgraph.foundation audit-export --archive "$Z" --work "$W" --out "$O"
+python -m physgraph.foundation export --archive "$Z" --work "$W" --out "$W/portable" --job F32-H1 --diagnostic-fp32
+```

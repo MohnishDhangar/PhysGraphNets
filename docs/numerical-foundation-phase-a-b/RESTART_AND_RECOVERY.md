@@ -20,3 +20,9 @@ The header is written last inside a uniquely named hidden directory. Files are f
 If the job dies before exporting a notebook version, only previously durable versions can be relied upon. A successful cloud save alone cannot pass the scientific gate. See the [guide](KAGGLE_EXECUTION_GUIDE.md).
 
 Keep a 32-step cadence on these meshes. Median checkpoint times were 0.087 and 0.090 s, but F32-H1 step 6,048 took 23.91 s and R32-H1 step 6,176 took 16.73 s. The records do not isolate storage, memory or scheduling causes. Budget several extra minutes for final verification and packaging even on this machine. On shorter cloud sessions validate the budget with local-to-session measurements first.
+
+## Loss of the last completion record
+
+A follow-up review identified an interruption window after publishing step 6,400 and before publishing complete.json. The notebook had refused to resume at an already reached stop. The [public recovery layer](../../src/physgraph/foundation/recovery.py) now allows this exact case. It verifies every block, clock, initialization and terminal receipt, requires a unique consistent completion record for admission, and can re-create the missing seal with zero new integration steps. Attach the resulting seal-only version alongside every existing block version. An existing contradictory seal is a hard failure. A local directory lock excludes concurrent writers and abandoned pending control files are retained in hidden names. Published blocks and the source-bound N1 worker are unchanged.
+
+[Rehearsal results](recovery_rehearsal.json) use temporary metadata views onto the actual completed jobs. The recovered SHA-256 for each seal matched the original exactly. Missing, duplicate and conflicting completion records were each rejected during scoring admission. A missing seal is recoverable only with the entire validated chain. Interrupted writer behavior on non-POSIX filesystems remains untested.

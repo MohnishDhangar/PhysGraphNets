@@ -1,0 +1,274 @@
+{
+  "F32": {
+    "bytes": {
+      "clock.npz": 1281,
+      "coefficients-fp64.npy": 50193728,
+      "graph.npz": 627528
+    },
+    "derived": {
+      "bytes": 25096928,
+      "conservation_certification": false,
+      "files": {
+        "diagnostic-fp32.npy": "51fd28b305841913184c85719df90981d5abbd1a9f7ba57b83ede04a34635e76"
+      },
+      "integrity": {
+        "restored_trace": {
+          "signed_net_flux": {
+            "failed": 185,
+            "limit": 1e-10,
+            "maximum": 7.75781178186108e-09
+          },
+          "trace": {
+            "failed": 0,
+            "limit": 1e-12,
+            "maximum": 0.0
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 1.1342229449525219e-06
+          }
+        },
+        "rounded": {
+          "signed_net_flux": {
+            "failed": 176,
+            "limit": 1e-10,
+            "maximum": 1.629193618901681e-08
+          },
+          "trace": {
+            "failed": 198,
+            "limit": 1e-12,
+            "maximum": 5.930195312586761e-08
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 1.1517974735976743e-06
+          }
+        }
+      },
+      "kind": "quantization-diagnostic",
+      "lift_timing_ms": 0.0004691179178450966,
+      "matched": true,
+      "precision": "float32",
+      "reference_id": "1a501a5e56d7b6c77d90fe5a0bf960ae68c1dd4a19359847bce0ff9171be37f3",
+      "restart": false,
+      "rms": {
+        "drag": 1.5526079582338693e-08,
+        "lift": 2.052634495494879e-08,
+        "moment": 5.400440231893032e-09,
+        "pressure_m2_s2": 7.276096244911894e-09,
+        "velocity_m_s": 1.6354310435304467e-08
+      },
+      "training_eligible": false
+    },
+    "frames": 200,
+    "job": "F32",
+    "reference_id": "1a501a5e56d7b6c77d90fe5a0bf960ae68c1dd4a19359847bce0ff9171be37f3",
+    "round_trip_max_abs": 0.0
+  },
+  "F32-H1": {
+    "bytes": {
+      "clock.npz": 1281,
+      "coefficients-fp64.npy": 199862528,
+      "graph.npz": 2297248
+    },
+    "derived": {
+      "bytes": 99931328,
+      "conservation_certification": false,
+      "files": {
+        "diagnostic-fp32.npy": "c0159b221f9eaf60d61d91041597a0fb455bb7ff5ddb6f9ea213d27ae7b7acc3"
+      },
+      "integrity": {
+        "restored_trace": {
+          "signed_net_flux": {
+            "failed": 173,
+            "limit": 1e-10,
+            "maximum": 7.332629392564627e-09
+          },
+          "trace": {
+            "failed": 0,
+            "limit": 1e-12,
+            "maximum": 0.0
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 2.295685515281521e-06
+          }
+        },
+        "rounded": {
+          "signed_net_flux": {
+            "failed": 187,
+            "limit": 1e-10,
+            "maximum": 8.65509125480557e-09
+          },
+          "trace": {
+            "failed": 198,
+            "limit": 1e-12,
+            "maximum": 5.947242986970025e-08
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 2.295685515269251e-06
+          }
+        }
+      },
+      "kind": "quantization-diagnostic",
+      "lift_timing_ms": 0.00011089313467493866,
+      "matched": true,
+      "precision": "float32",
+      "reference_id": "21d8fb1161b88e990c6a95e860ad2d64daafd9b84372cfa1b490e0e5373b9363",
+      "restart": false,
+      "rms": {
+        "drag": 1.2406594126907533e-08,
+        "lift": 1.2994945623469525e-08,
+        "moment": 3.579888333520344e-09,
+        "pressure_m2_s2": 7.29949741893874e-09,
+        "velocity_m_s": 1.635782410491898e-08
+      },
+      "training_eligible": false
+    },
+    "frames": 200,
+    "job": "F32-H1",
+    "reference_id": "21d8fb1161b88e990c6a95e860ad2d64daafd9b84372cfa1b490e0e5373b9363",
+    "round_trip_max_abs": 0.0
+  },
+  "R32": {
+    "bytes": {
+      "clock.npz": 1281,
+      "coefficients-fp64.npy": 50208128,
+      "graph.npz": 628039
+    },
+    "derived": {
+      "bytes": 25104128,
+      "conservation_certification": false,
+      "files": {
+        "diagnostic-fp32.npy": "0a80b5595a5dcbab6b88e0b25e3ad1f2f02f0ec5d041d8226643c608ef74a292"
+      },
+      "integrity": {
+        "restored_trace": {
+          "signed_net_flux": {
+            "failed": 190,
+            "limit": 1e-10,
+            "maximum": 8.186545163990644e-09
+          },
+          "trace": {
+            "failed": 0,
+            "limit": 1e-12,
+            "maximum": 0.0
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 1.1328002509061938e-06
+          }
+        },
+        "rounded": {
+          "signed_net_flux": {
+            "failed": 176,
+            "limit": 1e-10,
+            "maximum": 1.3237198281945695e-08
+          },
+          "trace": {
+            "failed": 198,
+            "limit": 1e-12,
+            "maximum": 5.930195312586761e-08
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 1.1486791819444696e-06
+          }
+        }
+      },
+      "kind": "quantization-diagnostic",
+      "lift_timing_ms": 0.0001177902664295516,
+      "matched": true,
+      "precision": "float32",
+      "reference_id": "04b0bc153c9d30fd83e045f6cc6ea4ca453fc98fa4aac58fb2de07e7eb35234a",
+      "restart": false,
+      "rms": {
+        "drag": 1.7269333302892428e-08,
+        "lift": 1.786409276069016e-08,
+        "moment": 5.476188035195161e-09,
+        "pressure_m2_s2": 7.2905560310061635e-09,
+        "velocity_m_s": 1.6348396942580135e-08
+      },
+      "training_eligible": false
+    },
+    "frames": 200,
+    "job": "R32",
+    "reference_id": "04b0bc153c9d30fd83e045f6cc6ea4ca453fc98fa4aac58fb2de07e7eb35234a",
+    "round_trip_max_abs": 0.0
+  },
+  "R32-H1": {
+    "bytes": {
+      "clock.npz": 1281,
+      "coefficients-fp64.npy": 199920128,
+      "graph.npz": 2298059
+    },
+    "derived": {
+      "bytes": 99960128,
+      "conservation_certification": false,
+      "files": {
+        "diagnostic-fp32.npy": "a521bf9a8af95a714562703ea63fb699bf269b57dfefbf05cfc77010333542bc"
+      },
+      "integrity": {
+        "restored_trace": {
+          "signed_net_flux": {
+            "failed": 186,
+            "limit": 1e-10,
+            "maximum": 6.739565960867111e-09
+          },
+          "trace": {
+            "failed": 0,
+            "limit": 1e-12,
+            "maximum": 0.0
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 2.2478930697112873e-06
+          }
+        },
+        "rounded": {
+          "signed_net_flux": {
+            "failed": 187,
+            "limit": 1e-10,
+            "maximum": 8.65509125480557e-09
+          },
+          "trace": {
+            "failed": 198,
+            "limit": 1e-12,
+            "maximum": 5.947242986970025e-08
+          },
+          "weak_divergence": {
+            "failed": 200,
+            "limit": 1e-09,
+            "maximum": 2.26616282154386e-06
+          }
+        }
+      },
+      "kind": "quantization-diagnostic",
+      "lift_timing_ms": 0.00016636340127718086,
+      "matched": true,
+      "precision": "float32",
+      "reference_id": "13825be6b47e04c3dc8c26c93b371217b826fe9b0432b14fd417ba91543df1a4",
+      "restart": false,
+      "rms": {
+        "drag": 1.174142566283404e-08,
+        "lift": 1.3024299376907988e-08,
+        "moment": 3.548246808136089e-09,
+        "pressure_m2_s2": 7.286895192903308e-09,
+        "velocity_m_s": 1.634733538194616e-08
+      },
+      "training_eligible": false
+    },
+    "frames": 200,
+    "job": "R32-H1",
+    "reference_id": "13825be6b47e04c3dc8c26c93b371217b826fe9b0432b14fd417ba91543df1a4",
+    "round_trip_max_abs": 0.0
+  }
+}

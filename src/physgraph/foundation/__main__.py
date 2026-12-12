@@ -11,11 +11,13 @@ from .recovery import chain
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('task',choices=['replay','prepare','matrix','figures','notebooks',
-                                  'package','verify','fixtures','report','rehearse'])
+                                  'package','verify','fixtures','report','rehearse','export','audit-export'])
     p.add_argument('--work',type=Path,default=Path('outputs'))
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--archive',type=Path)
     p.add_argument('--tool',default='gmsh')
+    p.add_argument('--job',choices=('F32','R32','F32-H1','R32-H1'))
+    p.add_argument('--diagnostic-fp32',action='store_true')
     a = p.parse_args()
     work,out = a.work,a.out
     out.mkdir(exist_ok=True,parents=True)
@@ -24,6 +26,15 @@ def main():
     roots = {job:[work/'pilot'/job,work/'full'/job] for job in jobs}
     if a.task=='notebooks':
         notebooks.build(work)
+    elif a.task=='export':
+        from .export import admitted, write
+        if not a.job:
+            p.error('export needs --job')
+        series = admitted(a.job,work,spec,a.archive)
+        print(write(series,a.job,out/a.job,diagnostic_fp32=a.diagnostic_fp32))
+    elif a.task=='audit-export':
+        from .export import audit
+        audit(a.archive,work,spec,out)
     elif a.task=='rehearse':
         from .rehearsal import rehearse
         rehearse(work,spec,out)
