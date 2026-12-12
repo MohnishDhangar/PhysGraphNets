@@ -7,6 +7,7 @@ import numpy as np
 from physgraph.teacher.trajectory import wake_probe_map
 from physgraph.teacher.traction_audit import TractionAudit
 from .archive import extract
+from .events import context, late_summary
 from .mixed import pack, topology, unpack
 from .records import DT, LIMITS, PROBES, identity, publish, read, require
 from .scoring import Series, compare, historical, screen
@@ -144,7 +145,20 @@ def matrix(archive,work,meshes,roots,spec,out):
             a = cached(runs[left],Path(tmp)/'left')
             b = cached(runs[right],Path(tmp)/'right')
             scores[name] = compare(a,b,block=3500)
+            scores[name]['event_context'] = context(a,b,scores[name]['dense'])
+            scores[name]['late_dense_summary'] = late_summary(a,b)
+            if name in ('F','R'):
+                from .nested import bulk
+                witness = bulk(a,b)
+                tested = np.array([[r['bulk.velocity'],r['bulk.pressure']]
+                                   for r in scores[name]['history']])
+                max_diff = np.max(abs(witness-tested),axis=0)
+                require(max(max_diff)<1e-11,'nested or overlay error')
+                scores[name]['nested_max_abs'] = max_diff.tolist()
             del a,b
+        if name=='layout':
+            require(abs(scores[name]['rms']['late']['wake.velocity']-.004281150263583639)<1e-12,
+                    'tiled control discrepancy')
         publish(out/(name+'.json'),scores[name])
     publish(out/'verified.json',{k:s.info for k,s in runs.items()})
     summary(scores,out)

@@ -55,5 +55,3 @@ def report(work,out,complete):
             rows.append(resource_row(job,[pilot,work/'full'/job],samples+[work/(job+'-pilot.json')]))
     table(out/('resource_measurements.csv' if complete else 'pilot.csv'),rows)
     return rows
-
-

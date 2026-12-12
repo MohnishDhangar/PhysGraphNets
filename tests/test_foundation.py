@@ -174,3 +174,40 @@ def test_restart_and_negative_chains(tmp_path,monkeypatch):
         stream.write(b'corruption')
     with pytest.raises(ValueError,match='digest'):
         chain(d,config,[a])
+
+
+def test_clipped_integrals_and_nested_witness(tmp_path):
+    from physgraph.foundation.nested import bulk
+    from physgraph.foundation.overlay import integrate
+    from physgraph.foundation.scoring import Series
+
+    a = small(tmp_path)
+    b = small(tmp_path,'B')
+    child = tmp_path/'refined.msh'
+    write_mesh(refine(a.mesh),a.case,child)
+    c = Domain(HalfSegments(SPEC,dt=DT),child)
+
+    def series(d,shift):
+        x,y = d.space.points.T
+        data = dict(velocity=np.column_stack((x*y+3*shift,y**2-4*shift)),
+                    pressure=d.mesh.nodes@[2.,-1.]+2*shift)
+        return Series(d,[dict(time=.04)],[],{},lambda j:data)
+    parent = series(a,0)
+    for other in (series(b,1),series(c,1)):
+        for size in (None,len(other.domain.space.cells)//2):
+            area,excluded,fields = integrate(other,parent,size)
+            assert area==pytest.approx(a.quality['area'],abs=1e-12)
+            for k,v in fields.items():
+                assert v[0]==pytest.approx(5. if k.endswith('velocity') else 2.,abs=1e-12)
+    np.testing.assert_allclose(bulk(series(c,1),parent),[[5,2]],atol=1e-12,rtol=0)
+
+
+def test_contour_polynomials(tmp_path):
+    from physgraph.visualization.foundation import raster
+    d = small(tmp_path)
+    x,y = d.space.points.T
+    panel = raster(d.space,np.column_stack((y*y,x*x)),d.mesh.nodes@[1.,1.],(.1,.3,.1,.3),41)
+    assert np.isnan(panel[20,20]).all()
+    assert np.isfinite(panel[2,2]).all()
+    assert panel[2,2,2]==pytest.approx(.22)
+    assert panel[2,8,3]==pytest.approx(.06,abs=1e-12)

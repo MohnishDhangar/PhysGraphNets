@@ -34,4 +34,3 @@ def fit(coarse,fine,window,affine):
         res=minimize_scalar(fun,bounds=(grid[i-1],grid[i+1]),method='bounded',options={'xatol':1e-10})
         if res.fun<values[i]: lag=res.x
     return lag,objective(coarse,fine,window,lag,affine)
-
