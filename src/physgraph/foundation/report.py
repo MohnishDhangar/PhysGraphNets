@@ -4,7 +4,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from .assessment import PAIRS, table
+from .assessment import OUTPUTS, PAIRS, table
 from .records import ARCHIVE, DT, PROBES, digest, identity, publish, read, require
 from .resources import bytes_in
 from .trajectory import completion
@@ -30,6 +30,29 @@ def archive_bytes(path):
                     expanded_bytes=sum(member.file_size for member in z.infolist()))
 
 
+def alignment(scores):
+    """Cosine bound for the two corrections in a common space-time L2 norm.
+
+    D_R - D_F = (R1-F1) - (R0-F0). Use the triangle inequality on the
+    right before polarizing the left. Never apply to event offsets.
+    """
+    for w in ('full','startup','late'):
+        for q in OUTPUTS:
+            region = q.startswith(('wake.','near_body.'))
+            series = [scores[label] for label in PAIRS]
+            if region:
+                series = [s['region_witness']['2'] for s in series]
+            p,f,r,h = [s['rms'][w][q] for s in series]
+            if min(f,r)<=1e-10:
+                continue
+            lower = max(-1.,(f*f+r*r-(p+h)**2)/(2*f*r))
+            upper = min(1.,(f*f+r*r-(p-h)**2)/(2*f*r))
+            require(lower<=upper+1e-10,'inconsistent norms in polarization bound')
+            yield dict(window=w,quantity=q,layout=p,F=f,R=r,refined=h,
+                       measure='region level 2' if region else 'native',
+                       lower_cosine=lower,upper_cosine=upper)
+
+
 def report(archive,work,out):
     """Use the locally validated matrix and disjoint private exports."""
     original = archive_bytes(archive)
@@ -37,6 +60,7 @@ def report(archive,work,out):
     mesh = read(out/'mesh_manifest.json')
     runs = read(out/'verified.json')
     scores = {name:read(out/(name+'.json')) for name in PAIRS}
+    table(out/'correction_alignment.csv',list(alignment(scores)))
     rows = [row for label,pair in scores.items() for row in event_rows(label,pair)]
     if rows:
         table(out/'lift_events.csv',rows)

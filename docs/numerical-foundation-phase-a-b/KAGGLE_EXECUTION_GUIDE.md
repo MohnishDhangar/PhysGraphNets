@@ -35,3 +35,14 @@ The Full input is PhysGraphNets_Ellipse_1p25ms_Both_Experiments_Full_2026-12-11.
 6. Once both chains reach COMPLETE, attach all inputs to 02. Inspect the sample counts, independent force checks, each time window, event sequence and margins. Download the result ZIP and log, check the SHA, and retain all input version hashes. A notebook's green completion icon alone does not qualify any observable.
 
 Private local prefixes can be attached after packaging each disjoint root with `python -c "from pathlib import Path; from physgraph.foundation.transport import result; result(Path('outputs/pilot/F32-H1'),Path('outputs/F32-prefix.zip'))"`. For WSL run from the Linux filesystem. Local disk reserve is 25 GB. Temporary Kaggle workers use an explicit 2 GB runtime floor after bootstrap. No external upload, public notebook or release is part of the builder.
+
+## Reference build
+
+These private ZIP digests refer to the local build. Packaging dates and a different runtime builder can change transport hashes. The notebooks bind the study file manifest, which in turn pins every runtime member. For an independent rebuild regenerate the notebooks in the same operation.
+
+| Private file | SHA-256 |
+|---|---|
+| ab-runtime.zip | a7b0b4c2bcbd0fbf63c82128e6b7d7c864a84d249f9d62c0c0289cd22d77891b |
+| ab-study.zip | 50556af5d671e917ca24a26ffe90fc6cbf98d2af22eded180288e2895dd2906e |
+
+Local production completed both trajectories. For an independent rescore attach the two pilot ZIPs and the two full ZIPs listed in [storage.json](storage.json) directly to 02 alongside the three required private datasets. The full ZIPs start at step 65. A single full ZIP per trajectory will fail the chain check.
