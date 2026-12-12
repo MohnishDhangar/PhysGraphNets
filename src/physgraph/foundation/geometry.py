@@ -2,6 +2,8 @@
 from pathlib import Path
 import json
 import subprocess
+import shlex
+import os
 import numpy as np
 
 from physgraph.teacher.case import Channel, identity
@@ -53,6 +55,7 @@ def geo(case):
         lines.append(f'Line({j})={{{j},{end}}};')
     sides = ','.join(map(str,range(5,len(points)+1)))
     names = {v:k for k,v in case.spec['roles'].items()}
+    require(all(n.isascii() and n.isidentifier() for n in names.values()),'invalid physical group identifier')
     groups = {'inlet':'4','outlet':'2','wall':'1,3','obstacle':sides}
     for tag,ids in groups.items():
         lines.append(f'Physical Curve("{names[tag]}")={{{ids}}};')
@@ -75,6 +78,28 @@ def geo(case):
     return '\n'.join(lines)+'\n'
 
 
+def import_linear(case,path):
+    """Strict offline envelope before delegating to the historical FEM reader."""
+    area = validate(case.polygon(),[case.length,case.height])
+    rows = Path(path).read_text(encoding='ascii').splitlines()
+    headers = [r for r in rows if r.startswith('$')]
+    require(headers==[v for k in ('MeshFormat','PhysicalNames','Nodes','Elements')
+                       for v in ('$'+k,'$End'+k)],'missing, duplicate or unsupported MSH section')
+    first = rows.index('$PhysicalNames')+2
+    groups = {}
+    for line in rows[first:rows.index('$EndPhysicalNames')]:
+        dim,index,name = shlex.split(line)
+        key = (int(dim),int(index))
+        require(key not in groups and key[1]>0,'ambiguous physical tag')
+        groups[key]=name
+    expected = {(1,k) for k in case.spec['roles']}|{(2,'fluid')}
+    require(len(groups)==len(expected) and {(dim,n) for (dim,_),n in groups.items()}==expected,
+            'ambiguous or incomplete group names')
+    mesh,quality,polygon = read_mesh(case,path)
+    require(abs(quality['area']+area-case.length*case.height)<1e-12,'geometry area')
+    return mesh,quality,polygon
+
+
 def fixtures(tool,folder,out):
     folder.mkdir(exist_ok=True,parents=True)
     result = {}
@@ -95,12 +120,16 @@ def fixtures(tool,folder,out):
         path = folder/(name+'.geo')
         path.write_text(geo(case))
         meshfile = path.with_suffix('.msh')
-        proc = subprocess.run([tool,str(path),'-2','-nt','1','-v','2','-o',str(meshfile)],check=True,capture_output=True,text=True)
-        require('Error' not in proc.stderr+proc.stdout,proc.stderr[:500])
-        mesh,q,poly = read_mesh(case,meshfile)
+        env = os.environ.copy()
+        if Path(tool).is_absolute():
+            # The standalone Gmsh wheel uses /usr/bin/env python.
+            env['PATH']=str(Path(tool).parent)+os.pathsep+env['PATH']
+        proc = subprocess.run([tool,str(path),'-2','-nt','1','-v','2','-o',str(meshfile)],
+                              env=env,capture_output=True,text=True)
+        log = proc.stderr+proc.stdout
+        require(proc.returncode==0 and 'Error' not in log,'Gmsh failed '+log[-500:])
+        mesh,q,poly = import_linear(case,meshfile)
         space = taylor_hood_space(mesh)
-        area = validate(case.polygon(),[case.length,case.height])
-        require(abs(q['area']+area-case.length*case.height)<1e-12,'geometry area')
         result[name] = dict(quality=q,mesh=digest(meshfile),geo=digest(path),
                             polygon=poly,outline=identity(case.polygon().tolist()),p2=len(space.points))
     publish(out/'geometry_fixtures.json',result)
