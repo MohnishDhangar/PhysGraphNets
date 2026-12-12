@@ -1,0 +1,156 @@
+{
+  "E32": {
+    "area": 0.8907627974518713,
+    "contract": {
+      "case": "ellipse",
+      "configuration": {
+        "arm": "N1",
+        "dt": 0.02,
+        "horizon": 8.0,
+        "implementation": "PreparedWakeStep/v1",
+        "integrator": "BE/BDF2",
+        "output_dt": 0.04,
+        "pressure_datum": "natural",
+        "refresh_steps": 4
+      },
+      "dof": "09c28e0d81890382b41a8ba98ecfcada18191b59df6a8a5fcde686b11f9eec6c",
+      "geometry": "95c22d28c9afb2dbc3813fe6d314f6316c747c8775f9a5dcca2de0908194aeea",
+      "kind": "evolved",
+      "mesh": "8e9c66419c8df319c9a9c884f0ec2d2b23e0b93e06725068ab2c1e6871a77c89",
+      "physical": "049e3d9ab08ecaec4b169b6058dd019a3f9c0ea2c4bfecc6a9de2d243d379dc0",
+      "polygon": "6e9123319d3e2c68ab6360401293f7944ae7fba04a992d586c4f50d7fca474ae",
+      "schema": 1,
+      "solver": "c32907a3827c5648049f0ccc7fee8723c5669967f77545e7a850a56c40248d6f",
+      "trajectory": "4db6a2c32a165f7a1207bfa3ec0b6a162c85da2cbe9171e1e0e889d6f06f84ca"
+    },
+    "excluded": [
+      -2.220446049250313e-16,
+      -2.220446049250313e-16
+    ],
+    "mesh": "a7fce966684d12e67a6202d9088a26f528337fc82f216c360df07fe307f7779f",
+    "rms": {
+      "bulk.pressure": 0.008362826889596688,
+      "bulk.velocity": 0.018848864719970108,
+      "drag": 0.01711417222311588,
+      "lift": 0.20274430710960933,
+      "moment": 0.02713238617921397,
+      "near_body.pressure": 0.03391229565885937,
+      "near_body.velocity": 0.04981798998718966,
+      "wake.pressure": 0.008305935919907567,
+      "wake.velocity": 0.03324580459971919
+    }
+  },
+  "F32": {
+    "contract": {
+      "case": "ellipse",
+      "configuration": {
+        "arm": "N1",
+        "dt": 0.02,
+        "horizon": 8.0,
+        "implementation": "PreparedWakeStep/v1",
+        "integrator": "BE/BDF2",
+        "output_dt": 0.04,
+        "pressure_datum": "natural",
+        "refresh_steps": 4
+      },
+      "dof": "90ead8fedee6348b2f6d4fc4c6b9142f9528fa788d8f6f481ca8c25a6a89123a",
+      "geometry": "95c22d28c9afb2dbc3813fe6d314f6316c747c8775f9a5dcca2de0908194aeea",
+      "kind": "evolved",
+      "mesh": "6adca4a5696e11fcb4e61e676006c93c332205a0c5596cd3d36d3ae895a8c467",
+      "physical": "049e3d9ab08ecaec4b169b6058dd019a3f9c0ea2c4bfecc6a9de2d243d379dc0",
+      "polygon": "6e9123319d3e2c68ab6360401293f7944ae7fba04a992d586c4f50d7fca474ae",
+      "schema": 1,
+      "solver": "c32907a3827c5648049f0ccc7fee8723c5669967f77545e7a850a56c40248d6f",
+      "trajectory": "aced569b4b9fff616337052ee030ca5dbad20a83e6398bb33a72940d40fcb607"
+    },
+    "mesh": "b21ef5e5f1d3188b5d25766029ee14e4329e52581de3525afbd1d52101a297eb"
+  },
+  "wall-Q32": {
+    "area": 0.8907627974518711,
+    "contract": {
+      "case": "ellipse",
+      "configuration": {
+        "arm": "N1",
+        "dt": 0.02,
+        "horizon": 8.0,
+        "implementation": "PreparedWakeStep/v1",
+        "integrator": "BE/BDF2",
+        "output_dt": 0.04,
+        "pressure_datum": "natural",
+        "refresh_steps": 4
+      },
+      "dof": "4af81fc1eb35d46e022af807454d28b1cae3395b08c6ed5a4d38bccbf3a15e15",
+      "geometry": "95c22d28c9afb2dbc3813fe6d314f6316c747c8775f9a5dcca2de0908194aeea",
+      "kind": "query_representation",
+      "mesh": "9ee3cd07324a57c73d1812fd78bb7f7ba8730aed6ce19cb5df1521a98b98e167",
+      "method": "body-gradient weighted divergence correction/v1",
+      "physical": "049e3d9ab08ecaec4b169b6058dd019a3f9c0ea2c4bfecc6a9de2d243d379dc0",
+      "polygon": "6e9123319d3e2c68ab6360401293f7944ae7fba04a992d586c4f50d7fca474ae",
+      "schema": 1,
+      "solver": "c32907a3827c5648049f0ccc7fee8723c5669967f77545e7a850a56c40248d6f",
+      "source_trajectory": "aced569b4b9fff616337052ee030ca5dbad20a83e6398bb33a72940d40fcb607",
+      "trajectory": "9a321486428c5213da36df41c74dd983fac84662e0f10adf5eeb9c839741285d",
+      "wall_weight_m3": 8e-06
+    },
+    "excluded": [
+      -1.1102230246251565e-16,
+      -1.1102230246251565e-16
+    ],
+    "mesh": "d96af71739e6b48b732c764a60b484d774ca9b4165173c7382e0bcd8f527aa8d",
+    "rms": {
+      "bulk.pressure": 0.019447119810666016,
+      "bulk.velocity": 0.040163187522114,
+      "drag": 0.04397215474090203,
+      "lift": 0.0035640173391841747,
+      "moment": 0.0005675810105939384,
+      "near_body.pressure": 0.07715666122144983,
+      "near_body.velocity": 0.16363756921054756,
+      "wake.pressure": 0.006006108657710773,
+      "wake.velocity": 0.04791233288995303
+    }
+  },
+  "wall-V32": {
+    "area": 0.8907627974518713,
+    "contract": {
+      "case": "ellipse",
+      "configuration": {
+        "arm": "N1",
+        "dt": 0.02,
+        "horizon": 8.0,
+        "implementation": "PreparedWakeStep/v1",
+        "integrator": "BE/BDF2",
+        "output_dt": 0.04,
+        "pressure_datum": "natural",
+        "refresh_steps": 4
+      },
+      "dof": "4baa9e12de3de85c61a9a3b936d7aba367370468a23dc4e0e4bf141f24ac39d4",
+      "geometry": "95c22d28c9afb2dbc3813fe6d314f6316c747c8775f9a5dcca2de0908194aeea",
+      "kind": "query_representation",
+      "mesh": "8297313c43d70b323ee87d09644c04c41418f3b6ca5b58f5c7a9ce3407b82a5f",
+      "method": "body-gradient weighted divergence correction/v1",
+      "physical": "049e3d9ab08ecaec4b169b6058dd019a3f9c0ea2c4bfecc6a9de2d243d379dc0",
+      "polygon": "6e9123319d3e2c68ab6360401293f7944ae7fba04a992d586c4f50d7fca474ae",
+      "schema": 1,
+      "solver": "c32907a3827c5648049f0ccc7fee8723c5669967f77545e7a850a56c40248d6f",
+      "source_trajectory": "aced569b4b9fff616337052ee030ca5dbad20a83e6398bb33a72940d40fcb607",
+      "trajectory": "b0b175e4b775a075f98c5fd9966b86c3fc4e06b61978cfc53629be9a199d2615",
+      "wall_weight_m3": 8e-06
+    },
+    "excluded": [
+      -3.3306690738754696e-16,
+      -2.220446049250313e-16
+    ],
+    "mesh": "3c24e0af0649918e72a72228dc442335237f855bce6743e50cf610cb06c53954",
+    "rms": {
+      "bulk.pressure": 0.01409745091276663,
+      "bulk.velocity": 0.037685056997562506,
+      "drag": 0.04386026405837506,
+      "lift": 0.003729043797838651,
+      "moment": 0.0005693996031265887,
+      "near_body.pressure": 0.06750304828582425,
+      "near_body.velocity": 0.14464025146717388,
+      "wake.pressure": 0.0069623892461506305,
+      "wake.velocity": 0.05319356779704826
+    }
+  }
+}

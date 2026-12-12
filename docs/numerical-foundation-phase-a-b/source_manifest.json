@@ -1,0 +1,1218 @@
+{
+  "archives": {
+    "PhysGraphNets_CFD_Teacher_Qualification_Findings_2026-12-11.zip": {
+      "bytes": 103811618,
+      "files": 4252,
+      "sha256": "2a8d36c4e2141cbeb447321405f79675242034242dc61fb5b60f6366432f2194",
+      "unlisted": 0,
+      "verified_members": 4251
+    },
+    "PhysGraphNets_Ellipse_1p25ms_Both_Experiments_Full_2026-12-11.zip": {
+      "bytes": 281748075,
+      "files": 1806,
+      "sha256": "7ee94921f5f90c821146111fa70cbc5f5a5368f901b84b2830985f5eca247e70",
+      "unlisted": 0,
+      "verified_members": 1805
+    },
+    "PhysGraphNets_Ellipse_1p25ms_Both_Experiments_Review_2026-12-11.zip": {
+      "bytes": 10064113,
+      "files": 577,
+      "sha256": "ccc437b326d4aba3f31b61cb76782378025119612826b029c454c50e5b38fee3",
+      "unlisted": 0,
+      "verified_members": 576
+    },
+    "PhysGraphNets_Ellipse_CFD_Qualification_2026-12-11.zip": {
+      "bytes": 5568464,
+      "files": 171,
+      "sha256": "86c68fa650d5b20eaa25c9fbb8d64e1d6d20fd4b7ab45338ad8e87ac5abb0b50",
+      "unlisted": 0,
+      "verified_members": 170
+    },
+    "PhysGraphNets_Ellipse_Lift_and_Query_Forces_2026-12-11.zip": {
+      "bytes": 8963893,
+      "files": 305,
+      "sha256": "23a21f6a33e1b79fc990b2e10c9f13e21aa8dd36224ae07a8eca712a18c9bd96",
+      "unlisted": 0,
+      "verified_members": 304
+    },
+    "PhysGraphNets_F32_Ellipse_1p25ms_Qualification_2026-12-11.zip": {
+      "bytes": 1937522,
+      "files": 122,
+      "sha256": "4e01dafb8874f965ca434bfebbbdfb3c5df7594075fcfff1611ec7a1aa118604",
+      "unlisted": 0,
+      "verified_members": 121
+    },
+    "PhysGraphNets_F32_Ellipse_2p5ms_Qualification_2026-12-11.zip": {
+      "bytes": 1341983,
+      "files": 83,
+      "sha256": "74cacb237fae77d1d47c75efe44efdc9f8228eccd42a359577b1c868f181c365",
+      "unlisted": 0,
+      "verified_members": 82
+    },
+    "PhysGraphNets_F32_Ellipse_5ms_Findings_2026-12-11.zip": {
+      "bytes": 929444,
+      "files": 73,
+      "sha256": "2b987f3cc1e5001f2971cede84aa5b4b59d4579d61d057bc49438b8694b2ab47",
+      "unlisted": 0,
+      "verified_members": 72
+    },
+    "PhysGraphNets_F32_Ellipse_Wake_Probes_2026-12-11.zip": {
+      "bytes": 314511,
+      "files": 25,
+      "sha256": "1b58893ae119464afa05aacf274a74c82dda7a79b8bc22ff03e242fa0834e2f3",
+      "unlisted": 0,
+      "verified_members": 24
+    },
+    "PhysGraphNets_Stage1_Handoff.zip": {
+      "bytes": 1877608893,
+      "files": 568,
+      "sha256": "45dbe30aba6bca45386a7eebef400a8e4bf51717ac1bac60325810af64b10c37",
+      "unlisted": 0,
+      "verified_members": 567
+    },
+    "PhysGraphNets_Stage3A_Handoff.zip": {
+      "bytes": 277153219,
+      "files": 1101,
+      "sha256": "5d7e63764bf4874fca839be160b62203b9cd56d483fbbb37587709033979b991",
+      "unlisted": 0,
+      "verified_members": 1100
+    },
+    "PhysGraphNets_Stage3B_Kaggle.zip": {
+      "bytes": 118251594,
+      "files": 663,
+      "sha256": "84f050ddbd5c0024301c5acdb28d27aa7a8b2d2b22b58f2ffe779a67ece61703",
+      "unlisted": 0,
+      "verified_members": 662
+    },
+    "PhysGraphNets_Stage3_Numerical_Release_Handoff.zip": {
+      "bytes": 105107,
+      "files": 19,
+      "sha256": "f49e25b1d75f3f034b38206e0fb633688a0e17f71481bf97db3880a6c677322a",
+      "unlisted": 0,
+      "verified_members": 18
+    },
+    "PhysGraphNets_Stage3_Research_and_Conversation_Handoff.zip": {
+      "bytes": 74304187,
+      "files": 57,
+      "sha256": "a486114d6675dacf35d81d60e419a6c51b79229ed8d2297af7aafcd83f50453e",
+      "unlisted": 0,
+      "verified_members": 56
+    },
+    "Stage3_Closeout.zip": {
+      "bytes": 1991872,
+      "files": 87,
+      "sha256": "d3cec34212e7178e9edf53047e1b532b5adc6814eeccdc9472786c38bb0ead10",
+      "unlisted": 0,
+      "verified_members": 86
+    },
+    "stage2-evidence.zip": {
+      "bytes": 24467607,
+      "files": 269,
+      "sha256": "eb167d7e58f15b633f9810cbb7d00ebd25fac70df97cc0825ea1b793e4e9d7e0",
+      "unlisted": 0,
+      "verified_members": 268
+    }
+  },
+  "compared_git_python": 333,
+  "components": {
+    "F32-temporal/review/instrumentation.patch": {
+      "executed_sha256": "f84ca5df669ac090da48429c5b88988f0eb1fa7cf0cae40e16c1d1c4c8bd881d"
+    },
+    "R32-layout/review/instrumentation.patch": {
+      "executed_sha256": "f84ca5df669ac090da48429c5b88988f0eb1fa7cf0cae40e16c1d1c4c8bd881d"
+    },
+    "R32-layout/tools/probe_analysis.py": {
+      "executed_sha256": "b6d44994e1299f131bc9bf8ce85638671ef6c6de154a97559aa1a23d895af933"
+    },
+    "src/physgraph/__init__.py": {
+      "current_sha256": "e6069559044ea72008371aa4ab3ae8c9171ce52e5babe6935450e43855f49615",
+      "executed_sha256": "e6069559044ea72008371aa4ab3ae8c9171ce52e5babe6935450e43855f49615",
+      "git_sha256": "e6069559044ea72008371aa4ab3ae8c9171ce52e5babe6935450e43855f49615"
+    },
+    "src/physgraph/benchmarks/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/benchmarks/dfg.py": {
+      "current_sha256": "cd5735ac934860fa046e4f210fb4e245a51aebd3a0d76fa971bb6980b0c8001d",
+      "executed_sha256": "cd5735ac934860fa046e4f210fb4e245a51aebd3a0d76fa971bb6980b0c8001d",
+      "git_sha256": "cd5735ac934860fa046e4f210fb4e245a51aebd3a0d76fa971bb6980b0c8001d"
+    },
+    "src/physgraph/benchmarks/qualification.py": {
+      "current_sha256": "641cd3a73629544b183a1fb8916b6f2465244718fcedec438327759a3e644d4a",
+      "executed_sha256": "641cd3a73629544b183a1fb8916b6f2465244718fcedec438327759a3e644d4a",
+      "git_sha256": "641cd3a73629544b183a1fb8916b6f2465244718fcedec438327759a3e644d4a"
+    },
+    "src/physgraph/benchmarks/score_dfg_histories.py": {
+      "current_sha256": "42e6dce86d082e29bd46e3d58e9ba2666b949d43d8f86cdd494d7df548531d8a",
+      "executed_sha256": "42e6dce86d082e29bd46e3d58e9ba2666b949d43d8f86cdd494d7df548531d8a",
+      "git_sha256": "42e6dce86d082e29bd46e3d58e9ba2666b949d43d8f86cdd494d7df548531d8a"
+    },
+    "src/physgraph/core/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/core/domains.py": {
+      "current_sha256": "421fbc92e9a2cc0da97bdb97dc16614327aa1ee90563c7c264d14356929dfcd5",
+      "executed_sha256": "421fbc92e9a2cc0da97bdb97dc16614327aa1ee90563c7c264d14356929dfcd5",
+      "git_sha256": "421fbc92e9a2cc0da97bdb97dc16614327aa1ee90563c7c264d14356929dfcd5"
+    },
+    "src/physgraph/core/flow_state.py": {
+      "current_sha256": "4b274dbeff13e5509a8edaab2b4f06e6b109ab98d030dd239f37994373d6efd5",
+      "executed_sha256": "4b274dbeff13e5509a8edaab2b4f06e6b109ab98d030dd239f37994373d6efd5",
+      "git_sha256": "4b274dbeff13e5509a8edaab2b4f06e6b109ab98d030dd239f37994373d6efd5"
+    },
+    "src/physgraph/core/torch_runtime.py": {
+      "current_sha256": "6613c98b08e9c4ecac54aeb93597cd617352d471a4f40a4b48b9af67b00a86c3",
+      "executed_sha256": "6613c98b08e9c4ecac54aeb93597cd617352d471a4f40a4b48b9af67b00a86c3",
+      "git_sha256": "6613c98b08e9c4ecac54aeb93597cd617352d471a4f40a4b48b9af67b00a86c3"
+    },
+    "src/physgraph/core/types.py": {
+      "current_sha256": "f4311c15a1669bf95a108ae077e21bdbb17310c77068427cd25aaf6a0748a13c",
+      "executed_sha256": "f4311c15a1669bf95a108ae077e21bdbb17310c77068427cd25aaf6a0748a13c",
+      "git_sha256": "f4311c15a1669bf95a108ae077e21bdbb17310c77068427cd25aaf6a0748a13c"
+    },
+    "src/physgraph/datasets/__init__.py": {
+      "current_sha256": "62675ebc393c2d34676dc7c4ac5b866de141d60bae084b47321385487bfa3b17",
+      "executed_sha256": "62675ebc393c2d34676dc7c4ac5b866de141d60bae084b47321385487bfa3b17",
+      "git_sha256": "62675ebc393c2d34676dc7c4ac5b866de141d60bae084b47321385487bfa3b17"
+    },
+    "src/physgraph/datasets/annulus.py": {
+      "current_sha256": "43faa98a0f04735b19198992516b7065e838fb872aa6f26ffa1433162a459c16",
+      "executed_sha256": "43faa98a0f04735b19198992516b7065e838fb872aa6f26ffa1433162a459c16",
+      "git_sha256": "43faa98a0f04735b19198992516b7065e838fb872aa6f26ffa1433162a459c16"
+    },
+    "src/physgraph/datasets/catalog.py": {
+      "current_sha256": "49142bd3ba69e73c913b8555f9eea0c8c74f64e39d017d192862c3477ff8e5f4",
+      "executed_sha256": "49142bd3ba69e73c913b8555f9eea0c8c74f64e39d017d192862c3477ff8e5f4",
+      "git_sha256": "49142bd3ba69e73c913b8555f9eea0c8c74f64e39d017d192862c3477ff8e5f4"
+    },
+    "src/physgraph/datasets/generate.py": {
+      "current_sha256": "84cd2528dd76125771b6157f9d25bb7dcc5730ce0127a62d54465f87b82a50e5",
+      "executed_sha256": "84cd2528dd76125771b6157f9d25bb7dcc5730ce0127a62d54465f87b82a50e5",
+      "git_sha256": "84cd2528dd76125771b6157f9d25bb7dcc5730ce0127a62d54465f87b82a50e5"
+    },
+    "src/physgraph/datasets/instances.py": {
+      "current_sha256": "9ffe01380224340750089094a3a357b7387cad4ab2fb8e9733c2df33fd1dc813",
+      "executed_sha256": "9ffe01380224340750089094a3a357b7387cad4ab2fb8e9733c2df33fd1dc813",
+      "git_sha256": "9ffe01380224340750089094a3a357b7387cad4ab2fb8e9733c2df33fd1dc813"
+    },
+    "src/physgraph/datasets/loading.py": {
+      "current_sha256": "a0cc11a93429138ecf5ed7efaf29c287b3a62281228a19e5f556a5063ce5eb61",
+      "executed_sha256": "a0cc11a93429138ecf5ed7efaf29c287b3a62281228a19e5f556a5063ce5eb61",
+      "git_sha256": "a0cc11a93429138ecf5ed7efaf29c287b3a62281228a19e5f556a5063ce5eb61"
+    },
+    "src/physgraph/datasets/normalization.py": {
+      "current_sha256": "a1be6b2385fb9e8dd2f3bc5bcc7aedf07907b969a60100c37ae0595ff8b229e1",
+      "executed_sha256": "a1be6b2385fb9e8dd2f3bc5bcc7aedf07907b969a60100c37ae0595ff8b229e1",
+      "git_sha256": "a1be6b2385fb9e8dd2f3bc5bcc7aedf07907b969a60100c37ae0595ff8b229e1"
+    },
+    "src/physgraph/datasets/pignn.py": {
+      "current_sha256": "dd9ff1609d0a2ba771209aed06e2dddaa530e404da249d1b26936f452fea44bf",
+      "executed_sha256": "576fc4a556548638443a1086336483296d52be0859df4cb2e80af95d0705c552",
+      "git_sha256": "576fc4a556548638443a1086336483296d52be0859df4cb2e80af95d0705c552"
+    },
+    "src/physgraph/evaluation/__init__.py": {
+      "current_sha256": "78e61ccfbafa2f6d21564657f0e6ce70174f6616ec6f879d3fffdca15443395e",
+      "executed_sha256": "78e61ccfbafa2f6d21564657f0e6ce70174f6616ec6f879d3fffdca15443395e",
+      "git_sha256": "78e61ccfbafa2f6d21564657f0e6ce70174f6616ec6f879d3fffdca15443395e"
+    },
+    "src/physgraph/evaluation/acceptance.py": {
+      "current_sha256": "e12dad7e4e832db8b2dfd93a97a27cd8e593234e4445eb295fdbdd4fcbddca4a",
+      "executed_sha256": "e12dad7e4e832db8b2dfd93a97a27cd8e593234e4445eb295fdbdd4fcbddca4a",
+      "git_sha256": "e12dad7e4e832db8b2dfd93a97a27cd8e593234e4445eb295fdbdd4fcbddca4a"
+    },
+    "src/physgraph/evaluation/airfoil_flow.py": {
+      "current_sha256": "13486f206423b2822bbad08f95aecfa3bb1f87c618427bd34ffc24ca99e88447",
+      "executed_sha256": "13486f206423b2822bbad08f95aecfa3bb1f87c618427bd34ffc24ca99e88447",
+      "git_sha256": "13486f206423b2822bbad08f95aecfa3bb1f87c618427bd34ffc24ca99e88447"
+    },
+    "src/physgraph/evaluation/cylinder_flow.py": {
+      "current_sha256": "d16d357dee34dca187cac828456960de1e582db2b84be76ec0eaedec27c47ecb",
+      "executed_sha256": "d16d357dee34dca187cac828456960de1e582db2b84be76ec0eaedec27c47ecb",
+      "git_sha256": "d16d357dee34dca187cac828456960de1e582db2b84be76ec0eaedec27c47ecb"
+    },
+    "src/physgraph/evaluation/cylinder_study.py": {
+      "current_sha256": "065b25464b8f31c82d3fb2330f7454aa35d3827a6c92d48bc102de8b47aa9b29",
+      "executed_sha256": "065b25464b8f31c82d3fb2330f7454aa35d3827a6c92d48bc102de8b47aa9b29",
+      "git_sha256": "065b25464b8f31c82d3fb2330f7454aa35d3827a6c92d48bc102de8b47aa9b29"
+    },
+    "src/physgraph/evaluation/flow_model_screen.py": {
+      "current_sha256": "c56b5f6cb16f523a6b6014a177ae982f243a7d74bdce068c4a117c717120d4de",
+      "executed_sha256": "c56b5f6cb16f523a6b6014a177ae982f243a7d74bdce068c4a117c717120d4de",
+      "git_sha256": "c56b5f6cb16f523a6b6014a177ae982f243a7d74bdce068c4a117c717120d4de"
+    },
+    "src/physgraph/evaluation/flow_pignn.py": {
+      "current_sha256": "af127fb14a6e05409ff732be2e624f1d72b3e78b787d32db657332db28cee3e9",
+      "executed_sha256": "af127fb14a6e05409ff732be2e624f1d72b3e78b787d32db657332db28cee3e9",
+      "git_sha256": "af127fb14a6e05409ff732be2e624f1d72b3e78b787d32db657332db28cee3e9"
+    },
+    "src/physgraph/evaluation/flow_wake_lift.py": {
+      "current_sha256": "d61a07075f26996d56b6c023fa0979adf0a95e9654d6699aeccb04e372c39a42",
+      "executed_sha256": "d61a07075f26996d56b6c023fa0979adf0a95e9654d6699aeccb04e372c39a42",
+      "git_sha256": "d61a07075f26996d56b6c023fa0979adf0a95e9654d6699aeccb04e372c39a42"
+    },
+    "src/physgraph/evaluation/gpu_flow_study.py": {
+      "current_sha256": "cb249c127196cff7e32a087ea68e1a05494a05d6cec003adc043fc75b38d441e",
+      "executed_sha256": "cb249c127196cff7e32a087ea68e1a05494a05d6cec003adc043fc75b38d441e",
+      "git_sha256": "cb249c127196cff7e32a087ea68e1a05494a05d6cec003adc043fc75b38d441e"
+    },
+    "src/physgraph/evaluation/graph.py": {
+      "current_sha256": "c9a18fff56b5a0cd7afee206cd650e35aa2c6af02e95d551be6835387510f3e7",
+      "executed_sha256": "c9a18fff56b5a0cd7afee206cd650e35aa2c6af02e95d551be6835387510f3e7",
+      "git_sha256": "c9a18fff56b5a0cd7afee206cd650e35aa2c6af02e95d551be6835387510f3e7"
+    },
+    "src/physgraph/evaluation/navier_stokes.py": {
+      "current_sha256": "b46e13751b6763557e7d5af92578df2ea64342215fb6715227ba8189cff54c89",
+      "executed_sha256": "b46e13751b6763557e7d5af92578df2ea64342215fb6715227ba8189cff54c89",
+      "git_sha256": "b46e13751b6763557e7d5af92578df2ea64342215fb6715227ba8189cff54c89"
+    },
+    "src/physgraph/evaluation/obstacle_stokes.py": {
+      "current_sha256": "317580396286259b95d863b644d31bdc95992438ea67e23c594e7dc326b1464e",
+      "executed_sha256": "317580396286259b95d863b644d31bdc95992438ea67e23c594e7dc326b1464e",
+      "git_sha256": "317580396286259b95d863b644d31bdc95992438ea67e23c594e7dc326b1464e"
+    },
+    "src/physgraph/evaluation/pignn.py": {
+      "current_sha256": "7763a9ba6c1c2d4a049aa23d7d1a5c34d2598e6e4754f117db9ad9da5c727e10",
+      "executed_sha256": "7763a9ba6c1c2d4a049aa23d7d1a5c34d2598e6e4754f117db9ad9da5c727e10",
+      "git_sha256": "7763a9ba6c1c2d4a049aa23d7d1a5c34d2598e6e4754f117db9ad9da5c727e10"
+    },
+    "src/physgraph/evaluation/pinn.py": {
+      "current_sha256": "a0ae468a0a548b0a71b0d25cff21d081a7e6fe8d6f79157b285d979cd2edd709",
+      "executed_sha256": "a0ae468a0a548b0a71b0d25cff21d081a7e6fe8d6f79157b285d979cd2edd709",
+      "git_sha256": "a0ae468a0a548b0a71b0d25cff21d081a7e6fe8d6f79157b285d979cd2edd709"
+    },
+    "src/physgraph/evaluation/split_flow.py": {
+      "current_sha256": "4fcb8337a22766caad7aa3068eeff5a2002b7c1bb076d1adcb0083287784d0ca",
+      "executed_sha256": "4fcb8337a22766caad7aa3068eeff5a2002b7c1bb076d1adcb0083287784d0ca",
+      "git_sha256": "4fcb8337a22766caad7aa3068eeff5a2002b7c1bb076d1adcb0083287784d0ca"
+    },
+    "src/physgraph/evaluation/stokes.py": {
+      "current_sha256": "98ca2834cbb7e7db462bec72597d1495a6c3d902418df9eb4e15b3cd9ea30c49",
+      "executed_sha256": "98ca2834cbb7e7db462bec72597d1495a6c3d902418df9eb4e15b3cd9ea30c49",
+      "git_sha256": "98ca2834cbb7e7db462bec72597d1495a6c3d902418df9eb4e15b3cd9ea30c49"
+    },
+    "src/physgraph/evaluation/torch_pinn.py": {
+      "current_sha256": "5e27307b5b0bce2c58e11b471a3db526dcc3512b937ea929799327fe534435d8",
+      "executed_sha256": "5e27307b5b0bce2c58e11b471a3db526dcc3512b937ea929799327fe534435d8",
+      "git_sha256": "5e27307b5b0bce2c58e11b471a3db526dcc3512b937ea929799327fe534435d8"
+    },
+    "src/physgraph/experiments/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/experiments/airfoil.py": {
+      "current_sha256": "1488a002fa8a22fa323d528cb9f30846140cf6f6e0dfbd7ead986f80a8da480b",
+      "executed_sha256": "1488a002fa8a22fa323d528cb9f30846140cf6f6e0dfbd7ead986f80a8da480b",
+      "git_sha256": "1488a002fa8a22fa323d528cb9f30846140cf6f6e0dfbd7ead986f80a8da480b"
+    },
+    "src/physgraph/experiments/annulus.py": {
+      "current_sha256": "92fc5d06449cd2447b70f345329141dbdf7c1aca10975a4b3ae66c90ef4d9dda",
+      "executed_sha256": "92fc5d06449cd2447b70f345329141dbdf7c1aca10975a4b3ae66c90ef4d9dda",
+      "git_sha256": "92fc5d06449cd2447b70f345329141dbdf7c1aca10975a4b3ae66c90ef4d9dda"
+    },
+    "src/physgraph/experiments/cylinder.py": {
+      "current_sha256": "777b36aff4cdca7d3e7889d651ded19d6ce872988264779d3ba984483fdd5f6d",
+      "executed_sha256": "777b36aff4cdca7d3e7889d651ded19d6ce872988264779d3ba984483fdd5f6d",
+      "git_sha256": "777b36aff4cdca7d3e7889d651ded19d6ce872988264779d3ba984483fdd5f6d"
+    },
+    "src/physgraph/experiments/cylinder_flow.py": {
+      "current_sha256": "f3af3c9c1f4bd58ff1ec91341da4433b1578fa0d5e49b6987de47a497e38ac13",
+      "executed_sha256": "f3af3c9c1f4bd58ff1ec91341da4433b1578fa0d5e49b6987de47a497e38ac13",
+      "git_sha256": "f3af3c9c1f4bd58ff1ec91341da4433b1578fa0d5e49b6987de47a497e38ac13"
+    },
+    "src/physgraph/experiments/cylinder_split.py": {
+      "current_sha256": "af7dce167b93704dd0c253a92f5b9048ee6e169722b5a5392b43f76a8249d37c",
+      "executed_sha256": "af7dce167b93704dd0c253a92f5b9048ee6e169722b5a5392b43f76a8249d37c",
+      "git_sha256": "af7dce167b93704dd0c253a92f5b9048ee6e169722b5a5392b43f76a8249d37c"
+    },
+    "src/physgraph/experiments/cylinder_study.py": {
+      "current_sha256": "efbe13ac64d85df0fda51cc8b169e6c885087e2b6c727f1329bfeb628a207319",
+      "executed_sha256": "8d79e0e7537d0238e3e4000e6f3a981ccc742f922fdb508fa02ce84cd7c7952b",
+      "git_sha256": "8d79e0e7537d0238e3e4000e6f3a981ccc742f922fdb508fa02ce84cd7c7952b"
+    },
+    "src/physgraph/experiments/elliptic.py": {
+      "current_sha256": "2462951b6deab0e559897137c9e7a649a4b75164a72c1de0cfb5260918ee1471",
+      "executed_sha256": "2462951b6deab0e559897137c9e7a649a4b75164a72c1de0cfb5260918ee1471",
+      "git_sha256": "2462951b6deab0e559897137c9e7a649a4b75164a72c1de0cfb5260918ee1471"
+    },
+    "src/physgraph/experiments/fenicsx.py": {
+      "current_sha256": "277f1c1d50a0188af0f34abbe4078c9eaa02921e8032b674fbb763ff60166d33",
+      "executed_sha256": "277f1c1d50a0188af0f34abbe4078c9eaa02921e8032b674fbb763ff60166d33",
+      "git_sha256": "277f1c1d50a0188af0f34abbe4078c9eaa02921e8032b674fbb763ff60166d33"
+    },
+    "src/physgraph/experiments/flow_acceleration.py": {
+      "current_sha256": "32c5919588d9117ad616397e0ad5b245acaf5c922d1025c7a99920732e01bdde",
+      "executed_sha256": "32c5919588d9117ad616397e0ad5b245acaf5c922d1025c7a99920732e01bdde",
+      "git_sha256": "32c5919588d9117ad616397e0ad5b245acaf5c922d1025c7a99920732e01bdde"
+    },
+    "src/physgraph/experiments/flow_backend_comparison.py": {
+      "current_sha256": "e0eb5712d8b22a795f9dac9017c4349fbb47bfd81ddb5abcaaed0fd33837456c",
+      "executed_sha256": "e0eb5712d8b22a795f9dac9017c4349fbb47bfd81ddb5abcaaed0fd33837456c",
+      "git_sha256": "e0eb5712d8b22a795f9dac9017c4349fbb47bfd81ddb5abcaaed0fd33837456c"
+    },
+    "src/physgraph/experiments/flow_cold_frames.py": {
+      "current_sha256": "2e13db6a047645d7ca6bb3e0778417138606739dd029bdda226f96be317791fe",
+      "executed_sha256": "2e13db6a047645d7ca6bb3e0778417138606739dd029bdda226f96be317791fe",
+      "git_sha256": "2e13db6a047645d7ca6bb3e0778417138606739dd029bdda226f96be317791fe"
+    },
+    "src/physgraph/experiments/flow_gpu_probe.py": {
+      "current_sha256": "64e35b6ddabe9facc64b5e6f10ba00122c8a61415e24708de4c4e4de48119d64",
+      "executed_sha256": "64e35b6ddabe9facc64b5e6f10ba00122c8a61415e24708de4c4e4de48119d64",
+      "git_sha256": "64e35b6ddabe9facc64b5e6f10ba00122c8a61415e24708de4c4e4de48119d64"
+    },
+    "src/physgraph/experiments/flow_graded_coarse.py": {
+      "current_sha256": "7bc8796cdbd6b2b17e469c02e72b3d20a7b4661b0bc209d36f122bc226757814",
+      "executed_sha256": "7bc8796cdbd6b2b17e469c02e72b3d20a7b4661b0bc209d36f122bc226757814",
+      "git_sha256": "7bc8796cdbd6b2b17e469c02e72b3d20a7b4661b0bc209d36f122bc226757814"
+    },
+    "src/physgraph/experiments/flow_m3_cold.py": {
+      "current_sha256": "9388e04ddb885efc1d1962455d923bb0d1acb7fb8f93a3cc82e42b076c869760",
+      "executed_sha256": "9388e04ddb885efc1d1962455d923bb0d1acb7fb8f93a3cc82e42b076c869760",
+      "git_sha256": "9388e04ddb885efc1d1962455d923bb0d1acb7fb8f93a3cc82e42b076c869760"
+    },
+    "src/physgraph/experiments/flow_m3_cold_study.py": {
+      "current_sha256": "15c62e89170facb3c9fd92b918392af3e637598cac7e81c49c0a85af0fb5a38b",
+      "executed_sha256": "15c62e89170facb3c9fd92b918392af3e637598cac7e81c49c0a85af0fb5a38b",
+      "git_sha256": "15c62e89170facb3c9fd92b918392af3e637598cac7e81c49c0a85af0fb5a38b"
+    },
+    "src/physgraph/experiments/flow_m3_reference.py": {
+      "current_sha256": "923b8f5d000b7f929268e8e309ba34cb093ec3772ac9c0f67014cc0c41cb5e95",
+      "executed_sha256": "923b8f5d000b7f929268e8e309ba34cb093ec3772ac9c0f67014cc0c41cb5e95",
+      "git_sha256": "923b8f5d000b7f929268e8e309ba34cb093ec3772ac9c0f67014cc0c41cb5e95"
+    },
+    "src/physgraph/experiments/flow_m4_workload.py": {
+      "current_sha256": "4bd8fdcbf75f1f7b10ce375d96f412b6f8271a6fa86e246be764745b4ffdcf8e",
+      "executed_sha256": "4bd8fdcbf75f1f7b10ce375d96f412b6f8271a6fa86e246be764745b4ffdcf8e",
+      "git_sha256": "4bd8fdcbf75f1f7b10ce375d96f412b6f8271a6fa86e246be764745b4ffdcf8e"
+    },
+    "src/physgraph/experiments/flow_n1_m3.py": {
+      "current_sha256": "51a19ee4d4ff2477adfde2706664da4b0fb9b25c9d6378b982ad0afb6b489151",
+      "executed_sha256": "51a19ee4d4ff2477adfde2706664da4b0fb9b25c9d6378b982ad0afb6b489151",
+      "git_sha256": "51a19ee4d4ff2477adfde2706664da4b0fb9b25c9d6378b982ad0afb6b489151"
+    },
+    "src/physgraph/experiments/flow_nonlinear_wake.py": {
+      "current_sha256": "f13ef0f29086e2d46a84a664edf1f3fa7cdddaed52ca573cfc5bef77a1457e91",
+      "executed_sha256": "f13ef0f29086e2d46a84a664edf1f3fa7cdddaed52ca573cfc5bef77a1457e91",
+      "git_sha256": "f13ef0f29086e2d46a84a664edf1f3fa7cdddaed52ca573cfc5bef77a1457e91"
+    },
+    "src/physgraph/experiments/flow_pressure_lift.py": {
+      "current_sha256": "091581d9fa143664b0c63091e22f22c08298bcd099a8ef8fe675f6b4f9751b2b",
+      "executed_sha256": "091581d9fa143664b0c63091e22f22c08298bcd099a8ef8fe675f6b4f9751b2b",
+      "git_sha256": "091581d9fa143664b0c63091e22f22c08298bcd099a8ef8fe675f6b4f9751b2b"
+    },
+    "src/physgraph/experiments/flow_reference.py": {
+      "current_sha256": "79b0723161762813f89385a0e7e7ffbb65042c83cac1bfdb166301d13cf50ecf",
+      "executed_sha256": "79b0723161762813f89385a0e7e7ffbb65042c83cac1bfdb166301d13cf50ecf",
+      "git_sha256": "79b0723161762813f89385a0e7e7ffbb65042c83cac1bfdb166301d13cf50ecf"
+    },
+    "src/physgraph/experiments/flow_stream.py": {
+      "current_sha256": "b381371e9b11ba48cdedca86a73aad15578660381d6e66af015af9208d656bd7",
+      "executed_sha256": "b381371e9b11ba48cdedca86a73aad15578660381d6e66af015af9208d656bd7",
+      "git_sha256": "b381371e9b11ba48cdedca86a73aad15578660381d6e66af015af9208d656bd7"
+    },
+    "src/physgraph/experiments/gnn_repair.py": {
+      "current_sha256": "1765ef42d2156b38deb40f1c3c87fda2d0e64005250bb802850203a416303ed5",
+      "executed_sha256": "1765ef42d2156b38deb40f1c3c87fda2d0e64005250bb802850203a416303ed5",
+      "git_sha256": "1765ef42d2156b38deb40f1c3c87fda2d0e64005250bb802850203a416303ed5"
+    },
+    "src/physgraph/experiments/gnn_study.py": {
+      "current_sha256": "2c0f8baef3a2bd1e9fb21e38b7773af1901e72848bc82e123787da5a57d1a675",
+      "executed_sha256": "2c0f8baef3a2bd1e9fb21e38b7773af1901e72848bc82e123787da5a57d1a675",
+      "git_sha256": "2c0f8baef3a2bd1e9fb21e38b7773af1901e72848bc82e123787da5a57d1a675"
+    },
+    "src/physgraph/experiments/gpu_flow_segment.py": {
+      "current_sha256": "1a49a9e2b5df55338d5dd0add28a513c6face9aad0c61869eaa48b79a71a23d3",
+      "executed_sha256": "1a49a9e2b5df55338d5dd0add28a513c6face9aad0c61869eaa48b79a71a23d3",
+      "git_sha256": "1a49a9e2b5df55338d5dd0add28a513c6face9aad0c61869eaa48b79a71a23d3"
+    },
+    "src/physgraph/experiments/gpu_flow_study.py": {
+      "current_sha256": "d4bfdb6a8f1d345b2eac252ff3cb461523faa268f00b52052457010fbb022579",
+      "executed_sha256": "d4bfdb6a8f1d345b2eac252ff3cb461523faa268f00b52052457010fbb022579",
+      "git_sha256": "d4bfdb6a8f1d345b2eac252ff3cb461523faa268f00b52052457010fbb022579"
+    },
+    "src/physgraph/experiments/gpu_solver_checks.py": {
+      "current_sha256": "4724c0f031aa77f2dd1f3527a11146782e0e4a953e504c3fed48ca2e43f6936d",
+      "executed_sha256": "4724c0f031aa77f2dd1f3527a11146782e0e4a953e504c3fed48ca2e43f6936d",
+      "git_sha256": "4724c0f031aa77f2dd1f3527a11146782e0e4a953e504c3fed48ca2e43f6936d"
+    },
+    "src/physgraph/experiments/graph_readiness.py": {
+      "current_sha256": "fb79fe46545ebdf2056443220ce27471038c0be516985d3cca9a0a67b1b3b541",
+      "executed_sha256": "fb79fe46545ebdf2056443220ce27471038c0be516985d3cca9a0a67b1b3b541",
+      "git_sha256": "fb79fe46545ebdf2056443220ce27471038c0be516985d3cca9a0a67b1b3b541"
+    },
+    "src/physgraph/experiments/navier_stokes.py": {
+      "current_sha256": "8e18aa0c75e71ac27a6dd0ff99dc6f31fe1844c072f8b2c6ea1287f05e0ce06b",
+      "executed_sha256": "8e18aa0c75e71ac27a6dd0ff99dc6f31fe1844c072f8b2c6ea1287f05e0ce06b",
+      "git_sha256": "8e18aa0c75e71ac27a6dd0ff99dc6f31fe1844c072f8b2c6ea1287f05e0ce06b"
+    },
+    "src/physgraph/experiments/obstacle_stokes.py": {
+      "current_sha256": "1b94da15f960b9b9a02b548b9cec6b78a6f20504072393f5a9a77f83dedd57cb",
+      "executed_sha256": "1b94da15f960b9b9a02b548b9cec6b78a6f20504072393f5a9a77f83dedd57cb",
+      "git_sha256": "1b94da15f960b9b9a02b548b9cec6b78a6f20504072393f5a9a77f83dedd57cb"
+    },
+    "src/physgraph/experiments/parametric_square.py": {
+      "current_sha256": "753b7954434175519e1bab4d8f2ece2dd919a1734326f5dd56352c048f6cfe94",
+      "executed_sha256": "753b7954434175519e1bab4d8f2ece2dd919a1734326f5dd56352c048f6cfe94",
+      "git_sha256": "753b7954434175519e1bab4d8f2ece2dd919a1734326f5dd56352c048f6cfe94"
+    },
+    "src/physgraph/experiments/periodic_flow.py": {
+      "current_sha256": "7b080daf747e2353f89fadf5b479e62fbb5f082b7c997153d60cfcb9356d473e",
+      "executed_sha256": "7b080daf747e2353f89fadf5b479e62fbb5f082b7c997153d60cfcb9356d473e",
+      "git_sha256": "7b080daf747e2353f89fadf5b479e62fbb5f082b7c997153d60cfcb9356d473e"
+    },
+    "src/physgraph/experiments/pignn.py": {
+      "current_sha256": "673f053054c5cddcc30ab089e8f394ae1ae37046b25ddf4fc71b6b23ba0e7503",
+      "executed_sha256": "53e8eb4b9c8f3db227543d462bfa6f1e694e525d77388fc27b68def9e94c9448",
+      "git_sha256": "53e8eb4b9c8f3db227543d462bfa6f1e694e525d77388fc27b68def9e94c9448"
+    },
+    "src/physgraph/experiments/pignn_forensics.py": {
+      "current_sha256": "116081ca15e0d7c670e1ac834c120e7542cb41740a8ace1783c4145e7143c94c",
+      "executed_sha256": "116081ca15e0d7c670e1ac834c120e7542cb41740a8ace1783c4145e7143c94c",
+      "git_sha256": "116081ca15e0d7c670e1ac834c120e7542cb41740a8ace1783c4145e7143c94c"
+    },
+    "src/physgraph/experiments/pignn_holdout.py": {
+      "current_sha256": "f5cf5758d52e385f976cf8f9203a9e47862b63db3d2a93d9849ab3566a3eb46c",
+      "executed_sha256": "76cda10ca1bf28c625020bf0f6cd1d812aa239a47e9977b1794294efcebb4dab",
+      "git_sha256": "76cda10ca1bf28c625020bf0f6cd1d812aa239a47e9977b1794294efcebb4dab"
+    },
+    "src/physgraph/experiments/pignn_solvers.py": {
+      "current_sha256": "c30a84248397c385403323f0d845b01d5af093b3a01165a48377dc49994eabd8",
+      "executed_sha256": "c30a84248397c385403323f0d845b01d5af093b3a01165a48377dc49994eabd8",
+      "git_sha256": "c30a84248397c385403323f0d845b01d5af093b3a01165a48377dc49994eabd8"
+    },
+    "src/physgraph/experiments/pignn_study.py": {
+      "current_sha256": "68f527ee1c3bb4a5aeb4dfe5ce1e1b2b3ac422e299f2c2400b5bf2f88f1bdd6f",
+      "executed_sha256": "68f527ee1c3bb4a5aeb4dfe5ce1e1b2b3ac422e299f2c2400b5bf2f88f1bdd6f",
+      "git_sha256": "68f527ee1c3bb4a5aeb4dfe5ce1e1b2b3ac422e299f2c2400b5bf2f88f1bdd6f"
+    },
+    "src/physgraph/experiments/pinn.py": {
+      "current_sha256": "2a06e642d759dc15e56b1ff224c35b6954939cab247eb1fdc39e69481c204c5c",
+      "executed_sha256": "2a06e642d759dc15e56b1ff224c35b6954939cab247eb1fdc39e69481c204c5c",
+      "git_sha256": "2a06e642d759dc15e56b1ff224c35b6954939cab247eb1fdc39e69481c204c5c"
+    },
+    "src/physgraph/experiments/pinn_cost.py": {
+      "current_sha256": "0715e13e5b23b1951ce0df46899971ccb8dcebc997a731cde3c6dd4a61982348",
+      "executed_sha256": "0715e13e5b23b1951ce0df46899971ccb8dcebc997a731cde3c6dd4a61982348",
+      "git_sha256": "0715e13e5b23b1951ce0df46899971ccb8dcebc997a731cde3c6dd4a61982348"
+    },
+    "src/physgraph/experiments/pinn_study.py": {
+      "current_sha256": "5b62e9117e9651d58a292c539d048474e932edbd8b33e57ac3951790c1494412",
+      "executed_sha256": "5b62e9117e9651d58a292c539d048474e932edbd8b33e57ac3951790c1494412",
+      "git_sha256": "5b62e9117e9651d58a292c539d048474e932edbd8b33e57ac3951790c1494412"
+    },
+    "src/physgraph/experiments/pipeline.py": {
+      "current_sha256": "c72500d69358e6849f1143d890bfd551b5555afbe12f3077933c5e65a0476d4c",
+      "executed_sha256": "c72500d69358e6849f1143d890bfd551b5555afbe12f3077933c5e65a0476d4c",
+      "git_sha256": "c72500d69358e6849f1143d890bfd551b5555afbe12f3077933c5e65a0476d4c"
+    },
+    "src/physgraph/experiments/smoke.py": {
+      "current_sha256": "ad2c14530f37370ed2e248a802f7dbf7683df94a3cf2a621f6128a200d2f38d0",
+      "executed_sha256": "ad2c14530f37370ed2e248a802f7dbf7683df94a3cf2a621f6128a200d2f38d0",
+      "git_sha256": "ad2c14530f37370ed2e248a802f7dbf7683df94a3cf2a621f6128a200d2f38d0"
+    },
+    "src/physgraph/experiments/stage1_dfg.py": {
+      "current_sha256": "032519e8fda685d4a3a19fc7e03170c43abaf40c9d55811b14fc886a7e1d4bce",
+      "executed_sha256": "032519e8fda685d4a3a19fc7e03170c43abaf40c9d55811b14fc886a7e1d4bce",
+      "git_sha256": "032519e8fda685d4a3a19fc7e03170c43abaf40c9d55811b14fc886a7e1d4bce"
+    },
+    "src/physgraph/experiments/stage3a_airfoil.py": {
+      "current_sha256": "518f2dfacb2d3f8476fd67308180a88bceabb418d7864b799ed6aa82b80530bd",
+      "executed_sha256": "518f2dfacb2d3f8476fd67308180a88bceabb418d7864b799ed6aa82b80530bd",
+      "git_sha256": "518f2dfacb2d3f8476fd67308180a88bceabb418d7864b799ed6aa82b80530bd"
+    },
+    "src/physgraph/experiments/stage3b/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/experiments/stage3b/airfoil.py": {
+      "current_sha256": "bb36bcc2f1eecd6bd1fd94a0a67f8e8d60a86116f5dc6ee51137eecab3cb88b7",
+      "executed_sha256": "bb36bcc2f1eecd6bd1fd94a0a67f8e8d60a86116f5dc6ee51137eecab3cb88b7",
+      "git_sha256": "bb36bcc2f1eecd6bd1fd94a0a67f8e8d60a86116f5dc6ee51137eecab3cb88b7"
+    },
+    "src/physgraph/experiments/stage3b/geometry.py": {
+      "current_sha256": "aa583494f81ff34d920bdaacf7d526d4efead88b84560e25dea7c5015a13a3ee",
+      "executed_sha256": "aa583494f81ff34d920bdaacf7d526d4efead88b84560e25dea7c5015a13a3ee",
+      "git_sha256": "aa583494f81ff34d920bdaacf7d526d4efead88b84560e25dea7c5015a13a3ee"
+    },
+    "src/physgraph/experiments/stage3b/scoring.py": {
+      "current_sha256": "0b6b46cc4b69759eaf6a1eb31bc6322cec61492a169573e286092aba48b5c4da",
+      "executed_sha256": "0b6b46cc4b69759eaf6a1eb31bc6322cec61492a169573e286092aba48b5c4da",
+      "git_sha256": "0b6b46cc4b69759eaf6a1eb31bc6322cec61492a169573e286092aba48b5c4da"
+    },
+    "src/physgraph/experiments/stage3b/seals.py": {
+      "current_sha256": "cad8c62dd1152f73364a4390220b8d3e019cc745036dfc4774a746fce575e519",
+      "executed_sha256": "cad8c62dd1152f73364a4390220b8d3e019cc745036dfc4774a746fce575e519",
+      "git_sha256": "cad8c62dd1152f73364a4390220b8d3e019cc745036dfc4774a746fce575e519"
+    },
+    "src/physgraph/experiments/stokes.py": {
+      "current_sha256": "a7c37d9e1534240b1d6e8b1c9980c762b378ab3707222eb7193f0313dd2f5b4d",
+      "executed_sha256": "a7c37d9e1534240b1d6e8b1c9980c762b378ab3707222eb7193f0313dd2f5b4d",
+      "git_sha256": "a7c37d9e1534240b1d6e8b1c9980c762b378ab3707222eb7193f0313dd2f5b4d"
+    },
+    "src/physgraph/experiments/stokes_mixed.py": {
+      "current_sha256": "741c61c8450ff1f1ae3beb1550b7ad66405e3508d63063e93ba368aeeb4b5d8d",
+      "executed_sha256": "741c61c8450ff1f1ae3beb1550b7ad66405e3508d63063e93ba368aeeb4b5d8d",
+      "git_sha256": "741c61c8450ff1f1ae3beb1550b7ad66405e3508d63063e93ba368aeeb4b5d8d"
+    },
+    "src/physgraph/fem/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/fem/assembly.py": {
+      "current_sha256": "c44766f441e291d86050582b6c03e252a0dc15a3ab5e58d4745622a8efc9ef7d",
+      "executed_sha256": "c44766f441e291d86050582b6c03e252a0dc15a3ab5e58d4745622a8efc9ef7d",
+      "git_sha256": "c44766f441e291d86050582b6c03e252a0dc15a3ab5e58d4745622a8efc9ef7d"
+    },
+    "src/physgraph/fem/block_amg.py": {
+      "current_sha256": "3000e4dfaaef0edf77569e8890cc86be7f05bfc2116e28c1616b49979b8f59fb",
+      "executed_sha256": "3000e4dfaaef0edf77569e8890cc86be7f05bfc2116e28c1616b49979b8f59fb",
+      "git_sha256": "3000e4dfaaef0edf77569e8890cc86be7f05bfc2116e28c1616b49979b8f59fb"
+    },
+    "src/physgraph/fem/boundary.py": {
+      "current_sha256": "4bd79efb90f84bccba5a4896425daf2e7d872eecc90377f49840f8c72e7ab4e0",
+      "executed_sha256": "4bd79efb90f84bccba5a4896425daf2e7d872eecc90377f49840f8c72e7ab4e0",
+      "git_sha256": "4bd79efb90f84bccba5a4896425daf2e7d872eecc90377f49840f8c72e7ab4e0"
+    },
+    "src/physgraph/fem/cached_flow_solver.py": {
+      "current_sha256": "e610388ebbe48d531ea40f91926debcd104b32d8c2531f1a93e28a9a656b680c",
+      "executed_sha256": "e610388ebbe48d531ea40f91926debcd104b32d8c2531f1a93e28a9a656b680c",
+      "git_sha256": "e610388ebbe48d531ea40f91926debcd104b32d8c2531f1a93e28a9a656b680c"
+    },
+    "src/physgraph/fem/coupled_oseen.py": {
+      "current_sha256": "d3be35b0035225e620c96da2e4a9569f607f3652f724d8db74ddb55493ce675d",
+      "executed_sha256": "d3be35b0035225e620c96da2e4a9569f607f3652f724d8db74ddb55493ce675d",
+      "git_sha256": "d3be35b0035225e620c96da2e4a9569f607f3652f724d8db74ddb55493ce675d"
+    },
+    "src/physgraph/fem/elliptic.py": {
+      "current_sha256": "6b3f746e2cf7f221800d3b7b3f59b1d2459321a7a3f4370b527acee2ce6a84ad",
+      "executed_sha256": "6b3f746e2cf7f221800d3b7b3f59b1d2459321a7a3f4370b527acee2ce6a84ad",
+      "git_sha256": "6b3f746e2cf7f221800d3b7b3f59b1d2459321a7a3f4370b527acee2ce6a84ad"
+    },
+    "src/physgraph/fem/error.py": {
+      "current_sha256": "9f9a5e036f2f4c06c1b03dab4523ba8b101a942cb3dc9da80e239b9ce0c39b7e",
+      "executed_sha256": "9f9a5e036f2f4c06c1b03dab4523ba8b101a942cb3dc9da80e239b9ce0c39b7e",
+      "git_sha256": "9f9a5e036f2f4c06c1b03dab4523ba8b101a942cb3dc9da80e239b9ce0c39b7e"
+    },
+    "src/physgraph/fem/flow_linear_solver.py": {
+      "current_sha256": "70246b50502c779618822c7ec06a6a75e55ea04527351e09c26ec49e6ead06d5",
+      "executed_sha256": "70246b50502c779618822c7ec06a6a75e55ea04527351e09c26ec49e6ead06d5",
+      "git_sha256": "70246b50502c779618822c7ec06a6a75e55ea04527351e09c26ec49e6ead06d5"
+    },
+    "src/physgraph/fem/flow_operators.py": {
+      "current_sha256": "1a9c979f2a7d912264e421c3a058e921dff8553bbb810471cf340788a9287953",
+      "executed_sha256": "1a9c979f2a7d912264e421c3a058e921dff8553bbb810471cf340788a9287953",
+      "git_sha256": "1a9c979f2a7d912264e421c3a058e921dff8553bbb810471cf340788a9287953"
+    },
+    "src/physgraph/fem/flow_transfer.py": {
+      "current_sha256": "e05072e7f30d7141c3a8226f0aec5053d630ebddf0561c74dd799269addbfe44",
+      "executed_sha256": "e05072e7f30d7141c3a8226f0aec5053d630ebddf0561c74dd799269addbfe44",
+      "git_sha256": "e05072e7f30d7141c3a8226f0aec5053d630ebddf0561c74dd799269addbfe44"
+    },
+    "src/physgraph/fem/geometry.py": {
+      "current_sha256": "d08952063b00595cc9dc75d94c97fb500ac21570aaab5c7e04f48b1b7bda78be",
+      "executed_sha256": "d08952063b00595cc9dc75d94c97fb500ac21570aaab5c7e04f48b1b7bda78be",
+      "git_sha256": "d08952063b00595cc9dc75d94c97fb500ac21570aaab5c7e04f48b1b7bda78be"
+    },
+    "src/physgraph/fem/loads.py": {
+      "current_sha256": "109a8f91089f10788fdb65ca3f8990e10dd25998931a855be69017711afecb3b",
+      "executed_sha256": "109a8f91089f10788fdb65ca3f8990e10dd25998931a855be69017711afecb3b",
+      "git_sha256": "109a8f91089f10788fdb65ca3f8990e10dd25998931a855be69017711afecb3b"
+    },
+    "src/physgraph/fem/mixed_correction_guess.py": {
+      "current_sha256": "93e69df00c68a771b6c227610dfb7d176835c6e423633099307570ea2b1603c4",
+      "executed_sha256": "93e69df00c68a771b6c227610dfb7d176835c6e423633099307570ea2b1603c4",
+      "git_sha256": "93e69df00c68a771b6c227610dfb7d176835c6e423633099307570ea2b1603c4"
+    },
+    "src/physgraph/fem/navier_stokes.py": {
+      "current_sha256": "9a5198e923e00260c0c7c1791fec5bb4f52155e5c5ac567d7b11956b9cdd784f",
+      "executed_sha256": "9a5198e923e00260c0c7c1791fec5bb4f52155e5c5ac567d7b11956b9cdd784f",
+      "git_sha256": "9a5198e923e00260c0c7c1791fec5bb4f52155e5c5ac567d7b11956b9cdd784f"
+    },
+    "src/physgraph/fem/nonlinear_wake.py": {
+      "current_sha256": "503344b4db5f3de94b2f2fa57fbdd6d12172aad2b1a9b1223b5d94ea8cb6cb7c",
+      "executed_sha256": "503344b4db5f3de94b2f2fa57fbdd6d12172aad2b1a9b1223b5d94ea8cb6cb7c",
+      "git_sha256": "503344b4db5f3de94b2f2fa57fbdd6d12172aad2b1a9b1223b5d94ea8cb6cb7c"
+    },
+    "src/physgraph/fem/operators.py": {
+      "current_sha256": "9a20bf724b702b083dc93f85b9413900ec1f2962e0fb69ab45559d9acbfddcfa",
+      "executed_sha256": "9a20bf724b702b083dc93f85b9413900ec1f2962e0fb69ab45559d9acbfddcfa",
+      "git_sha256": "9a20bf724b702b083dc93f85b9413900ec1f2962e0fb69ab45559d9acbfddcfa"
+    },
+    "src/physgraph/fem/oseen_projection.py": {
+      "current_sha256": "1f0190cfdb954e0093036fd54d2ad8d7cb33a93759016965b4a951da7ff17b7a",
+      "executed_sha256": "1f0190cfdb954e0093036fd54d2ad8d7cb33a93759016965b4a951da7ff17b7a",
+      "git_sha256": "1f0190cfdb954e0093036fd54d2ad8d7cb33a93759016965b4a951da7ff17b7a"
+    },
+    "src/physgraph/fem/persistent_rocm.py": {
+      "current_sha256": "562b7e7ec5242e2119e53d7e82dc7e6f75de2d08a1f4fd8947f01a97ac50477f",
+      "executed_sha256": "562b7e7ec5242e2119e53d7e82dc7e6f75de2d08a1f4fd8947f01a97ac50477f",
+      "git_sha256": "562b7e7ec5242e2119e53d7e82dc7e6f75de2d08a1f4fd8947f01a97ac50477f"
+    },
+    "src/physgraph/fem/poisson.py": {
+      "current_sha256": "361160421c5b19da6bb5f47f0352d79c15b5a8eae5242128ae28958bc52b0912",
+      "executed_sha256": "361160421c5b19da6bb5f47f0352d79c15b5a8eae5242128ae28958bc52b0912",
+      "git_sha256": "361160421c5b19da6bb5f47f0352d79c15b5a8eae5242128ae28958bc52b0912"
+    },
+    "src/physgraph/fem/prepared_bdf2.py": {
+      "current_sha256": "c0e15ec09151c84080923dcc145c52055c95e113deb333646df63597a717b52e",
+      "executed_sha256": "c0e15ec09151c84080923dcc145c52055c95e113deb333646df63597a717b52e",
+      "git_sha256": "c0e15ec09151c84080923dcc145c52055c95e113deb333646df63597a717b52e"
+    },
+    "src/physgraph/fem/quadrature.py": {
+      "current_sha256": "0b3c337485174eec41e983cc9319a7f060c56054517d4d5058b77c4dadce12ff",
+      "executed_sha256": "0b3c337485174eec41e983cc9319a7f060c56054517d4d5058b77c4dadce12ff",
+      "git_sha256": "0b3c337485174eec41e983cc9319a7f060c56054517d4d5058b77c4dadce12ff"
+    },
+    "src/physgraph/fem/resident_gmres.py": {
+      "current_sha256": "579ecfa9b310997d6a7e675f778ad9f5115ea47e4d33542f370de74afd213934",
+      "executed_sha256": "579ecfa9b310997d6a7e675f778ad9f5115ea47e4d33542f370de74afd213934",
+      "git_sha256": "579ecfa9b310997d6a7e675f778ad9f5115ea47e4d33542f370de74afd213934"
+    },
+    "src/physgraph/fem/rocm_algebra.py": {
+      "current_sha256": "e7abb1ac0c7318b3422a5eebf63793ef4fc8144086fa2581fe8136e412a43205",
+      "executed_sha256": "e7abb1ac0c7318b3422a5eebf63793ef4fc8144086fa2581fe8136e412a43205",
+      "git_sha256": "e7abb1ac0c7318b3422a5eebf63793ef4fc8144086fa2581fe8136e412a43205"
+    },
+    "src/physgraph/fem/rocm_flow_solver.py": {
+      "current_sha256": "4129857a951dccc526fad2c5d945e666f8bc47c9d37cb52016918c4ac831e2e0",
+      "executed_sha256": "4129857a951dccc526fad2c5d945e666f8bc47c9d37cb52016918c4ac831e2e0",
+      "git_sha256": "4129857a951dccc526fad2c5d945e666f8bc47c9d37cb52016918c4ac831e2e0"
+    },
+    "src/physgraph/fem/rocm_refactor.py": {
+      "current_sha256": "5f2d25ebe1f97e0d2edb812d27f2dc049f9bcca6fd2502d2241c8893324b2b02",
+      "executed_sha256": "5f2d25ebe1f97e0d2edb812d27f2dc049f9bcca6fd2502d2241c8893324b2b02",
+      "git_sha256": "5f2d25ebe1f97e0d2edb812d27f2dc049f9bcca6fd2502d2241c8893324b2b02"
+    },
+    "src/physgraph/fem/split_flow.py": {
+      "current_sha256": "f0e58714d260d5f69933731311c5f9268aee66fa5bc3fe2c85719e2cfb7108a5",
+      "executed_sha256": "f0e58714d260d5f69933731311c5f9268aee66fa5bc3fe2c85719e2cfb7108a5",
+      "git_sha256": "f0e58714d260d5f69933731311c5f9268aee66fa5bc3fe2c85719e2cfb7108a5"
+    },
+    "src/physgraph/fem/stokes.py": {
+      "current_sha256": "8ba31e6e7cefa1ca2a4b94e2e8607325151dbf71aae63e8580790cfd63468a66",
+      "executed_sha256": "8ba31e6e7cefa1ca2a4b94e2e8607325151dbf71aae63e8580790cfd63468a66",
+      "git_sha256": "8ba31e6e7cefa1ca2a4b94e2e8607325151dbf71aae63e8580790cfd63468a66"
+    },
+    "src/physgraph/fem/stokes_boundary.py": {
+      "current_sha256": "e92721a795eb3b36f9344c8bc8366f5a6cb50b9eb7fd3eaaed83548b9da93fba",
+      "executed_sha256": "e92721a795eb3b36f9344c8bc8366f5a6cb50b9eb7fd3eaaed83548b9da93fba",
+      "git_sha256": "e92721a795eb3b36f9344c8bc8366f5a6cb50b9eb7fd3eaaed83548b9da93fba"
+    },
+    "src/physgraph/fem/thermal_transfer.py": {
+      "current_sha256": "fcf3a797a5d0968fd86ee55053d9a9d66d30554f5c78fc95c737d278aad5828d",
+      "executed_sha256": "fcf3a797a5d0968fd86ee55053d9a9d66d30554f5c78fc95c737d278aad5828d",
+      "git_sha256": "fcf3a797a5d0968fd86ee55053d9a9d66d30554f5c78fc95c737d278aad5828d"
+    },
+    "src/physgraph/fem/velocity_projection.py": {
+      "current_sha256": "8950f9d1a73299de240ca4f0d923b5570bed3739827289065fa295c71aac74b6",
+      "executed_sha256": "8950f9d1a73299de240ca4f0d923b5570bed3739827289065fa295c71aac74b6",
+      "git_sha256": "8950f9d1a73299de240ca4f0d923b5570bed3739827289065fa295c71aac74b6"
+    },
+    "src/physgraph/fluids/__init__.py": {
+      "current_sha256": "3d706d97861616a489d93cd1677883ac64fc4360f7b9e11a7fc2fecc4aff61fd",
+      "executed_sha256": "3d706d97861616a489d93cd1677883ac64fc4360f7b9e11a7fc2fecc4aff61fd",
+      "git_sha256": "3d706d97861616a489d93cd1677883ac64fc4360f7b9e11a7fc2fecc4aff61fd"
+    },
+    "src/physgraph/fluids/particles.py": {
+      "current_sha256": "158fc2f02ae8be6c46ab64c87b797a5b323438669179762955f8e312fc9d0e61",
+      "executed_sha256": "158fc2f02ae8be6c46ab64c87b797a5b323438669179762955f8e312fc9d0e61",
+      "git_sha256": "158fc2f02ae8be6c46ab64c87b797a5b323438669179762955f8e312fc9d0e61"
+    },
+    "src/physgraph/fluids/periodic.py": {
+      "current_sha256": "f26550acf018111339ac73b2f8044dd81858d976e90fd72f7899abc98c644dc9",
+      "executed_sha256": "f26550acf018111339ac73b2f8044dd81858d976e90fd72f7899abc98c644dc9",
+      "git_sha256": "f26550acf018111339ac73b2f8044dd81858d976e90fd72f7899abc98c644dc9"
+    },
+    "src/physgraph/graph/__init__.py": {
+      "current_sha256": "e3cbf6700423671ab8a5db19850a07f7916f470eed5338358d9d2396227687b3",
+      "executed_sha256": "e3cbf6700423671ab8a5db19850a07f7916f470eed5338358d9d2396227687b3",
+      "git_sha256": "e3cbf6700423671ab8a5db19850a07f7916f470eed5338358d9d2396227687b3"
+    },
+    "src/physgraph/graph/batching.py": {
+      "current_sha256": "2c7abcfe9a1710d7bfbe58c3bd761494521dc040b2f06e135725c7d3521845f3",
+      "executed_sha256": "2c7abcfe9a1710d7bfbe58c3bd761494521dc040b2f06e135725c7d3521845f3",
+      "git_sha256": "2c7abcfe9a1710d7bfbe58c3bd761494521dc040b2f06e135725c7d3521845f3"
+    },
+    "src/physgraph/graph/mesh.py": {
+      "current_sha256": "8868b9108fc290a48b9e45117733619c71cbbca92dfcd8364fbc8eaab74592a6",
+      "executed_sha256": "8868b9108fc290a48b9e45117733619c71cbbca92dfcd8364fbc8eaab74592a6",
+      "git_sha256": "8868b9108fc290a48b9e45117733619c71cbbca92dfcd8364fbc8eaab74592a6"
+    },
+    "src/physgraph/io/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/io/flow_archive.py": {
+      "current_sha256": "100a10ac5014ab88ee6f4597a7d804cb580fa9f451c50c7ed31e3d304231f31f",
+      "executed_sha256": "100a10ac5014ab88ee6f4597a7d804cb580fa9f451c50c7ed31e3d304231f31f",
+      "git_sha256": "100a10ac5014ab88ee6f4597a7d804cb580fa9f451c50c7ed31e3d304231f31f"
+    },
+    "src/physgraph/io/flow_checkpoint.py": {
+      "current_sha256": "f1105c6233edc7f4e4776d5afbc49539d14f808b136b5e4699ca1e5392972bc8",
+      "executed_sha256": "f1105c6233edc7f4e4776d5afbc49539d14f808b136b5e4699ca1e5392972bc8",
+      "git_sha256": "f1105c6233edc7f4e4776d5afbc49539d14f808b136b5e4699ca1e5392972bc8"
+    },
+    "src/physgraph/io/manifest.py": {
+      "current_sha256": "2ced1069d08337b9f10267ea91a3fbdce52084c514091ea1d7276691e0f4a2bf",
+      "executed_sha256": "2ced1069d08337b9f10267ea91a3fbdce52084c514091ea1d7276691e0f4a2bf",
+      "git_sha256": "2ced1069d08337b9f10267ea91a3fbdce52084c514091ea1d7276691e0f4a2bf"
+    },
+    "src/physgraph/io/mesh_import.py": {
+      "current_sha256": "4052b8fd895da64dbb467a3beef4110699f4aa8ba88af9575bde942985ce29ef",
+      "executed_sha256": "4052b8fd895da64dbb467a3beef4110699f4aa8ba88af9575bde942985ce29ef",
+      "git_sha256": "4052b8fd895da64dbb467a3beef4110699f4aa8ba88af9575bde942985ce29ef"
+    },
+    "src/physgraph/io/pinn_provenance.py": {
+      "current_sha256": "c77aefb9b1c83eabf4c9d277012c09c89c91fbee11e611ad5fdb9344c667b0b8",
+      "executed_sha256": "c77aefb9b1c83eabf4c9d277012c09c89c91fbee11e611ad5fdb9344c667b0b8",
+      "git_sha256": "c77aefb9b1c83eabf4c9d277012c09c89c91fbee11e611ad5fdb9344c667b0b8"
+    },
+    "src/physgraph/io/results.py": {
+      "current_sha256": "a3f8b90fe8506f67bf03d5cd96ffb612e4fb36dc1619378091101030c576fd1e",
+      "executed_sha256": "a3f8b90fe8506f67bf03d5cd96ffb612e4fb36dc1619378091101030c576fd1e",
+      "git_sha256": "a3f8b90fe8506f67bf03d5cd96ffb612e4fb36dc1619378091101030c576fd1e"
+    },
+    "src/physgraph/io/source_snapshot.py": {
+      "current_sha256": "edb138fd64a50b8cabc76abe0dbaf73ce052101f09ee91dbb4c5119b00eb68ef",
+      "executed_sha256": "edb138fd64a50b8cabc76abe0dbaf73ce052101f09ee91dbb4c5119b00eb68ef",
+      "git_sha256": "edb138fd64a50b8cabc76abe0dbaf73ce052101f09ee91dbb4c5119b00eb68ef"
+    },
+    "src/physgraph/io/split_flow_archive.py": {
+      "current_sha256": "33d049ffce426b215e2031367abe8e5cfc70f93b44b297e732e63a8a08435814",
+      "executed_sha256": "33d049ffce426b215e2031367abe8e5cfc70f93b44b297e732e63a8a08435814",
+      "git_sha256": "33d049ffce426b215e2031367abe8e5cfc70f93b44b297e732e63a8a08435814"
+    },
+    "src/physgraph/losses/__init__.py": {
+      "current_sha256": "1a7965bad39de0de503fc951e83a1fe8d25daadb70ab53d0310a373df3cd89ad",
+      "executed_sha256": "1a7965bad39de0de503fc951e83a1fe8d25daadb70ab53d0310a373df3cd89ad",
+      "git_sha256": "1a7965bad39de0de503fc951e83a1fe8d25daadb70ab53d0310a373df3cd89ad"
+    },
+    "src/physgraph/losses/gnn.py": {
+      "current_sha256": "9a2571468f07585c44ae83689375c6c19fa6f1a7d32489032daa674c7890f531",
+      "executed_sha256": "9a2571468f07585c44ae83689375c6c19fa6f1a7d32489032daa674c7890f531",
+      "git_sha256": "9a2571468f07585c44ae83689375c6c19fa6f1a7d32489032daa674c7890f531"
+    },
+    "src/physgraph/losses/pinn.py": {
+      "current_sha256": "1581dd92f65fe81f0f91e87d5d71b24e51645dbb75962b27c741b2e74ac8844a",
+      "executed_sha256": "1581dd92f65fe81f0f91e87d5d71b24e51645dbb75962b27c741b2e74ac8844a",
+      "git_sha256": "1581dd92f65fe81f0f91e87d5d71b24e51645dbb75962b27c741b2e74ac8844a"
+    },
+    "src/physgraph/losses/torch_pinn.py": {
+      "current_sha256": "6aaaf7d2f147ad73fac147ca765b090d2de6ef198ee5f3e2d44f65f030eea021",
+      "executed_sha256": "6aaaf7d2f147ad73fac147ca765b090d2de6ef198ee5f3e2d44f65f030eea021",
+      "git_sha256": "6aaaf7d2f147ad73fac147ca765b090d2de6ef198ee5f3e2d44f65f030eea021"
+    },
+    "src/physgraph/losses/weak_form.py": {
+      "current_sha256": "8f040e93f3282cbc85d330024f7618e427d8d93a237b3a8904a753efa3220e7b",
+      "executed_sha256": "8f040e93f3282cbc85d330024f7618e427d8d93a237b3a8904a753efa3220e7b",
+      "git_sha256": "8f040e93f3282cbc85d330024f7618e427d8d93a237b3a8904a753efa3220e7b"
+    },
+    "src/physgraph/mesh/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/mesh/airfoil.py": {
+      "current_sha256": "a02b9523394fca4c4807fe44763452477ad929362ef49b6ba63a2e8b859495fc",
+      "executed_sha256": "a02b9523394fca4c4807fe44763452477ad929362ef49b6ba63a2e8b859495fc",
+      "git_sha256": "a02b9523394fca4c4807fe44763452477ad929362ef49b6ba63a2e8b859495fc"
+    },
+    "src/physgraph/mesh/annulus.py": {
+      "current_sha256": "1bd136223ae037d044dccdf1ead7d997bf9bd73afa4e7d74d216f93c56931f5c",
+      "executed_sha256": "1bd136223ae037d044dccdf1ead7d997bf9bd73afa4e7d74d216f93c56931f5c",
+      "git_sha256": "1bd136223ae037d044dccdf1ead7d997bf9bd73afa4e7d74d216f93c56931f5c"
+    },
+    "src/physgraph/mesh/cylinder.py": {
+      "current_sha256": "0a992e115f20a8ba6c747afd4c96d3eb6e63d20263cc8f532abd40b61bda6c99",
+      "executed_sha256": "0a992e115f20a8ba6c747afd4c96d3eb6e63d20263cc8f532abd40b61bda6c99",
+      "git_sha256": "0a992e115f20a8ba6c747afd4c96d3eb6e63d20263cc8f532abd40b61bda6c99"
+    },
+    "src/physgraph/mesh/cylinder_flow.py": {
+      "current_sha256": "926a784048d41143c4c8db091a4c9d3a3810714e59d2265fa62d506ce55ef058",
+      "executed_sha256": "926a784048d41143c4c8db091a4c9d3a3810714e59d2265fa62d506ce55ef058",
+      "git_sha256": "926a784048d41143c4c8db091a4c9d3a3810714e59d2265fa62d506ce55ef058"
+    },
+    "src/physgraph/mesh/cylinder_flow_graded.py": {
+      "current_sha256": "a056bb61140aacac40cb23a9ddf54ca351b5c01187dab65cb2deb10e6ac40314",
+      "executed_sha256": "a056bb61140aacac40cb23a9ddf54ca351b5c01187dab65cb2deb10e6ac40314",
+      "git_sha256": "a056bb61140aacac40cb23a9ddf54ca351b5c01187dab65cb2deb10e6ac40314"
+    },
+    "src/physgraph/mesh/cylinder_flow_remesh.py": {
+      "current_sha256": "5649cfd6e20967cb9f1d5b58e8b00485b1c2315819e774fc40245c83f69d7de6",
+      "executed_sha256": "5649cfd6e20967cb9f1d5b58e8b00485b1c2315819e774fc40245c83f69d7de6",
+      "git_sha256": "5649cfd6e20967cb9f1d5b58e8b00485b1c2315819e774fc40245c83f69d7de6"
+    },
+    "src/physgraph/mesh/nonuniform.py": {
+      "current_sha256": "cfa90c78e9191aa186c27d431dae8bf73d17ee542df218082672d0c46456a0e1",
+      "executed_sha256": "cfa90c78e9191aa186c27d431dae8bf73d17ee542df218082672d0c46456a0e1",
+      "git_sha256": "cfa90c78e9191aa186c27d431dae8bf73d17ee542df218082672d0c46456a0e1"
+    },
+    "src/physgraph/mesh/quality.py": {
+      "current_sha256": "a4187d5c1b321b73292e991c1b5ac3c398488663ffb91df73ad77892c0c5a75b",
+      "executed_sha256": "a4187d5c1b321b73292e991c1b5ac3c398488663ffb91df73ad77892c0c5a75b",
+      "git_sha256": "a4187d5c1b321b73292e991c1b5ac3c398488663ffb91df73ad77892c0c5a75b"
+    },
+    "src/physgraph/mesh/structured.py": {
+      "current_sha256": "a42c0533593c67ffb0800075c74a63f72a0ef29aa8f6571a7baeffd576114361",
+      "executed_sha256": "a42c0533593c67ffb0800075c74a63f72a0ef29aa8f6571a7baeffd576114361",
+      "git_sha256": "a42c0533593c67ffb0800075c74a63f72a0ef29aa8f6571a7baeffd576114361"
+    },
+    "src/physgraph/models/__init__.py": {
+      "current_sha256": "9cf66b02a742bb4ad0660be73ac22c2bf6a7a505c2a50ba2c88f4e400ce2de5a",
+      "executed_sha256": "9cf66b02a742bb4ad0660be73ac22c2bf6a7a505c2a50ba2c88f4e400ce2de5a",
+      "git_sha256": "9cf66b02a742bb4ad0660be73ac22c2bf6a7a505c2a50ba2c88f4e400ce2de5a"
+    },
+    "src/physgraph/models/constraints.py": {
+      "current_sha256": "07f264d35b31a62b264f91561000bdd4ec9aca933da4b34029547c84369c0e9e",
+      "executed_sha256": "07f264d35b31a62b264f91561000bdd4ec9aca933da4b34029547c84369c0e9e",
+      "git_sha256": "07f264d35b31a62b264f91561000bdd4ec9aca933da4b34029547c84369c0e9e"
+    },
+    "src/physgraph/models/fem_messages.py": {
+      "current_sha256": "66c65ce8d57434c762ea729cdd7f49c46ad70e6eb25f6767809e64d4c8615d60",
+      "executed_sha256": "66c65ce8d57434c762ea729cdd7f49c46ad70e6eb25f6767809e64d4c8615d60",
+      "git_sha256": "66c65ce8d57434c762ea729cdd7f49c46ad70e6eb25f6767809e64d4c8615d60"
+    },
+    "src/physgraph/models/general_gnn.py": {
+      "current_sha256": "5cbf5f96e8fa8fc26fb3b98f9e38c2ddfbdf8a8c65398cb812c2f0a8981aaf87",
+      "executed_sha256": "5cbf5f96e8fa8fc26fb3b98f9e38c2ddfbdf8a8c65398cb812c2f0a8981aaf87",
+      "git_sha256": "5cbf5f96e8fa8fc26fb3b98f9e38c2ddfbdf8a8c65398cb812c2f0a8981aaf87"
+    },
+    "src/physgraph/models/global_gnn.py": {
+      "current_sha256": "7cda11ed3395820a1b0d71f4df04f2a676d73613b73085814a9411727341fc72",
+      "executed_sha256": "7cda11ed3395820a1b0d71f4df04f2a676d73613b73085814a9411727341fc72",
+      "git_sha256": "7cda11ed3395820a1b0d71f4df04f2a676d73613b73085814a9411727341fc72"
+    },
+    "src/physgraph/models/gnn.py": {
+      "current_sha256": "5b9bfc1019f78fdc8be47971ae6796e72f30cd21abe96038b3e1efdebc893980",
+      "executed_sha256": "5b9bfc1019f78fdc8be47971ae6796e72f30cd21abe96038b3e1efdebc893980",
+      "git_sha256": "5b9bfc1019f78fdc8be47971ae6796e72f30cd21abe96038b3e1efdebc893980"
+    },
+    "src/physgraph/models/pinn.py": {
+      "current_sha256": "7e67f657a018325055dd2c3114eca3735ecde0928cb8b853e4f8bd274274a0fb",
+      "executed_sha256": "7e67f657a018325055dd2c3114eca3735ecde0928cb8b853e4f8bd274274a0fb",
+      "git_sha256": "7e67f657a018325055dd2c3114eca3735ecde0928cb8b853e4f8bd274274a0fb"
+    },
+    "src/physgraph/models/torch_pinn.py": {
+      "current_sha256": "54e64a8dc07f733d09e918b0a9b216c930ca253e84773f79d8f6b3e42bb362c2",
+      "executed_sha256": "54e64a8dc07f733d09e918b0a9b216c930ca253e84773f79d8f6b3e42bb362c2",
+      "git_sha256": "54e64a8dc07f733d09e918b0a9b216c930ca253e84773f79d8f6b3e42bb362c2"
+    },
+    "src/physgraph/physics/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/physics/airfoil.py": {
+      "current_sha256": "ad9e0eb9bd409cbd0ec92fc1bdc1e01e4d0f9293690ca4f6bbb0399006c8570c",
+      "executed_sha256": "ad9e0eb9bd409cbd0ec92fc1bdc1e01e4d0f9293690ca4f6bbb0399006c8570c",
+      "git_sha256": "ad9e0eb9bd409cbd0ec92fc1bdc1e01e4d0f9293690ca4f6bbb0399006c8570c"
+    },
+    "src/physgraph/physics/annulus.py": {
+      "current_sha256": "20cf6d4510f2e7f11b1c3d04305b4fbf68d8585c6366dab22c6d27caa507d8b9",
+      "executed_sha256": "20cf6d4510f2e7f11b1c3d04305b4fbf68d8585c6366dab22c6d27caa507d8b9",
+      "git_sha256": "20cf6d4510f2e7f11b1c3d04305b4fbf68d8585c6366dab22c6d27caa507d8b9"
+    },
+    "src/physgraph/physics/base.py": {
+      "current_sha256": "43e111fe68d32e76b25ed15eb985df566abc3b94e77a715d030d85ea769aba2f",
+      "executed_sha256": "43e111fe68d32e76b25ed15eb985df566abc3b94e77a715d030d85ea769aba2f",
+      "git_sha256": "43e111fe68d32e76b25ed15eb985df566abc3b94e77a715d030d85ea769aba2f"
+    },
+    "src/physgraph/physics/boundary.py": {
+      "current_sha256": "2058f28b9d0bc96dc4d02fd7f276448a6c85d340b0f2184e5f194b0aad04a851",
+      "executed_sha256": "2058f28b9d0bc96dc4d02fd7f276448a6c85d340b0f2184e5f194b0aad04a851",
+      "git_sha256": "2058f28b9d0bc96dc4d02fd7f276448a6c85d340b0f2184e5f194b0aad04a851"
+    },
+    "src/physgraph/physics/cylinder.py": {
+      "current_sha256": "2bf9f0db8edef7b77dc6c0730b2f46b1fd18596d7293d15787291090f097eeec",
+      "executed_sha256": "2bf9f0db8edef7b77dc6c0730b2f46b1fd18596d7293d15787291090f097eeec",
+      "git_sha256": "2bf9f0db8edef7b77dc6c0730b2f46b1fd18596d7293d15787291090f097eeec"
+    },
+    "src/physgraph/physics/cylinder_flow.py": {
+      "current_sha256": "fcea377bad04c2da5258d45b41c9cec5f2053c3321eacec8f3381d93c87c728c",
+      "executed_sha256": "fcea377bad04c2da5258d45b41c9cec5f2053c3321eacec8f3381d93c87c728c",
+      "git_sha256": "fcea377bad04c2da5258d45b41c9cec5f2053c3321eacec8f3381d93c87c728c"
+    },
+    "src/physgraph/physics/diffusion.py": {
+      "current_sha256": "c7354ed254ebfdace8e7ec96fc33e7da83ea9f8c05329adbae74669cf6a5767d",
+      "executed_sha256": "c7354ed254ebfdace8e7ec96fc33e7da83ea9f8c05329adbae74669cf6a5767d",
+      "git_sha256": "c7354ed254ebfdace8e7ec96fc33e7da83ea9f8c05329adbae74669cf6a5767d"
+    },
+    "src/physgraph/physics/manufactured.py": {
+      "current_sha256": "8bf1965a9790e1de60d86665e1d83cd2831369c89e594ce6552605e4d4e717c6",
+      "executed_sha256": "8bf1965a9790e1de60d86665e1d83cd2831369c89e594ce6552605e4d4e717c6",
+      "git_sha256": "8bf1965a9790e1de60d86665e1d83cd2831369c89e594ce6552605e4d4e717c6"
+    },
+    "src/physgraph/physics/mixed_square.py": {
+      "current_sha256": "2f30bc10d3c5d5e3f0c5c4ff66440db3cdb374d2c746421e330ba0fa4623440c",
+      "executed_sha256": "2f30bc10d3c5d5e3f0c5c4ff66440db3cdb374d2c746421e330ba0fa4623440c",
+      "git_sha256": "2f30bc10d3c5d5e3f0c5c4ff66440db3cdb374d2c746421e330ba0fa4623440c"
+    },
+    "src/physgraph/physics/navier_stokes.py": {
+      "current_sha256": "fd0f55a9601d3f4d1f522c3fb0108d8cb2a03286a1e698b583058e6029da348c",
+      "executed_sha256": "fd0f55a9601d3f4d1f522c3fb0108d8cb2a03286a1e698b583058e6029da348c",
+      "git_sha256": "fd0f55a9601d3f4d1f522c3fb0108d8cb2a03286a1e698b583058e6029da348c"
+    },
+    "src/physgraph/physics/obstacle_stokes.py": {
+      "current_sha256": "c287d88f46e5716d5de4907dcc84648e47d7cbd31f83e891e16db07e52a2681a",
+      "executed_sha256": "c287d88f46e5716d5de4907dcc84648e47d7cbd31f83e891e16db07e52a2681a",
+      "git_sha256": "c287d88f46e5716d5de4907dcc84648e47d7cbd31f83e891e16db07e52a2681a"
+    },
+    "src/physgraph/physics/parametric_square.py": {
+      "current_sha256": "ccd977650c8ba5df6c3cb6e81e28581f62c08f54defa2d4a3d56fec6b053dc28",
+      "executed_sha256": "ccd977650c8ba5df6c3cb6e81e28581f62c08f54defa2d4a3d56fec6b053dc28",
+      "git_sha256": "ccd977650c8ba5df6c3cb6e81e28581f62c08f54defa2d4a3d56fec6b053dc28"
+    },
+    "src/physgraph/physics/periodic_flow.py": {
+      "current_sha256": "fd4c097ffb87579b90373fb11efe032ca6c0c5fe890ddfe1559f5deedf51fb6b",
+      "executed_sha256": "fd4c097ffb87579b90373fb11efe032ca6c0c5fe890ddfe1559f5deedf51fb6b",
+      "git_sha256": "fd4c097ffb87579b90373fb11efe032ca6c0c5fe890ddfe1559f5deedf51fb6b"
+    },
+    "src/physgraph/physics/pinn.py": {
+      "current_sha256": "3bc165077755effa46be7e37922e169aa87a3635738b15b8b04769f7ec215ada",
+      "executed_sha256": "3bc165077755effa46be7e37922e169aa87a3635738b15b8b04769f7ec215ada",
+      "git_sha256": "3bc165077755effa46be7e37922e169aa87a3635738b15b8b04769f7ec215ada"
+    },
+    "src/physgraph/physics/stokes.py": {
+      "current_sha256": "365d3d30dd8ef7fbcf5131d624d6f1c52a66daa7be3a5fa15cc2b599e7310faa",
+      "executed_sha256": "365d3d30dd8ef7fbcf5131d624d6f1c52a66daa7be3a5fa15cc2b599e7310faa",
+      "git_sha256": "365d3d30dd8ef7fbcf5131d624d6f1c52a66daa7be3a5fa15cc2b599e7310faa"
+    },
+    "src/physgraph/physics/torch_pinn.py": {
+      "current_sha256": "69acd2c3ca5b3d35802f942ad63ce0d7d04b673c9d67d8bd0b20a6344ba4570e",
+      "executed_sha256": "69acd2c3ca5b3d35802f942ad63ce0d7d04b673c9d67d8bd0b20a6344ba4570e",
+      "git_sha256": "69acd2c3ca5b3d35802f942ad63ce0d7d04b673c9d67d8bd0b20a6344ba4570e"
+    },
+    "src/physgraph/profiling/__init__.py": {
+      "current_sha256": "3a8aea127f0edf1f9231a1b8a3fafc87eb3e2ea708557a86c664b03137b1de89",
+      "executed_sha256": "3a8aea127f0edf1f9231a1b8a3fafc87eb3e2ea708557a86c664b03137b1de89",
+      "git_sha256": "3a8aea127f0edf1f9231a1b8a3fafc87eb3e2ea708557a86c664b03137b1de89"
+    },
+    "src/physgraph/profiling/block_amg_pilot.py": {
+      "current_sha256": "b19248995499d185b3c37dc8eb0dd233641c11beca56d858721165c2bdec4b5f",
+      "executed_sha256": "b19248995499d185b3c37dc8eb0dd233641c11beca56d858721165c2bdec4b5f",
+      "git_sha256": "b19248995499d185b3c37dc8eb0dd233641c11beca56d858721165c2bdec4b5f"
+    },
+    "src/physgraph/profiling/cost_worker.py": {
+      "current_sha256": "b98274406bd20beb79c9f93b6af614ab67442e278b838d48c86c688904d78a2b",
+      "executed_sha256": "b98274406bd20beb79c9f93b6af614ab67442e278b838d48c86c688904d78a2b",
+      "git_sha256": "b98274406bd20beb79c9f93b6af614ab67442e278b838d48c86c688904d78a2b"
+    },
+    "src/physgraph/profiling/flow_linear.py": {
+      "current_sha256": "de2f91d9b6a8da5886e16f822c472e62d11ddb939118f9426a53b0a3f1136f9e",
+      "executed_sha256": "de2f91d9b6a8da5886e16f822c472e62d11ddb939118f9426a53b0a3f1136f9e",
+      "git_sha256": "de2f91d9b6a8da5886e16f822c472e62d11ddb939118f9426a53b0a3f1136f9e"
+    },
+    "src/physgraph/profiling/flow_linear_worker.py": {
+      "current_sha256": "f2906aa27a85a6c79bce3b9018c5f158a262098cfe8f518941733b90b3b626eb",
+      "executed_sha256": "f2906aa27a85a6c79bce3b9018c5f158a262098cfe8f518941733b90b3b626eb",
+      "git_sha256": "f2906aa27a85a6c79bce3b9018c5f158a262098cfe8f518941733b90b3b626eb"
+    },
+    "src/physgraph/profiling/flow_segments.py": {
+      "current_sha256": "24cffbb6d983261f5e5da4ae495617bb8cea2888b1448a9ef889f6d03195ec59",
+      "executed_sha256": "24cffbb6d983261f5e5da4ae495617bb8cea2888b1448a9ef889f6d03195ec59",
+      "git_sha256": "24cffbb6d983261f5e5da4ae495617bb8cea2888b1448a9ef889f6d03195ec59"
+    },
+    "src/physgraph/profiling/gpu_solver_profile.py": {
+      "current_sha256": "160ab2c9f62d3e07007d1242b580986bb87ffc93cffc4f3ab450545e7bffda73",
+      "executed_sha256": "160ab2c9f62d3e07007d1242b580986bb87ffc93cffc4f3ab450545e7bffda73",
+      "git_sha256": "160ab2c9f62d3e07007d1242b580986bb87ffc93cffc4f3ab450545e7bffda73"
+    },
+    "src/physgraph/profiling/refactor_pilot.py": {
+      "current_sha256": "5e98b9cd3a2a1a1ef3e011f5b46cf3cc288b2356a5d8e19ea47a39b59af8779f",
+      "executed_sha256": "5e98b9cd3a2a1a1ef3e011f5b46cf3cc288b2356a5d8e19ea47a39b59af8779f",
+      "git_sha256": "5e98b9cd3a2a1a1ef3e011f5b46cf3cc288b2356a5d8e19ea47a39b59af8779f"
+    },
+    "src/physgraph/profiling/rocm_sparse.py": {
+      "current_sha256": "652a6ad03b267035b3e4e4b29c812d3d9d643053dd2c17c02a4a368342e7e696",
+      "executed_sha256": "c6999c19150503d5356f035ca2208a83cda209205d7cf8298be6eb2c14a92d24",
+      "git_sha256": "c6999c19150503d5356f035ca2208a83cda209205d7cf8298be6eb2c14a92d24"
+    },
+    "src/physgraph/profiling/stage3a_thread_time.py": {
+      "current_sha256": "c5e5121496bcd94556f458bedf0f8a4b4f348deed36b8ac807e3bbcce7871e2a",
+      "executed_sha256": "c5e5121496bcd94556f458bedf0f8a4b4f348deed36b8ac807e3bbcce7871e2a",
+      "git_sha256": "c5e5121496bcd94556f458bedf0f8a4b4f348deed36b8ac807e3bbcce7871e2a"
+    },
+    "src/physgraph/teacher/__init__.py": {
+      "current_sha256": "28fa93610c21d16bc3d05209487fe628d322511193292b088f7d75b6590e044f",
+      "executed_sha256": "28fa93610c21d16bc3d05209487fe628d322511193292b088f7d75b6590e044f",
+      "git_sha256": "28fa93610c21d16bc3d05209487fe628d322511193292b088f7d75b6590e044f"
+    },
+    "src/physgraph/teacher/__main__.py": {
+      "current_sha256": "f4c6f6f11ecc9aeb702135d5439ca88943f81278e95cf98f10dcaa9d913018d4",
+      "executed_sha256": "f4c6f6f11ecc9aeb702135d5439ca88943f81278e95cf98f10dcaa9d913018d4",
+      "git_sha256": "f4c6f6f11ecc9aeb702135d5439ca88943f81278e95cf98f10dcaa9d913018d4"
+    },
+    "src/physgraph/teacher/audit.py": {
+      "current_sha256": "7b549b72dc39b619ab11e558f8d1468be92a40130041df0e8cfff3591acd90e2",
+      "executed_sha256": "7b549b72dc39b619ab11e558f8d1468be92a40130041df0e8cfff3591acd90e2",
+      "git_sha256": "7b549b72dc39b619ab11e558f8d1468be92a40130041df0e8cfff3591acd90e2"
+    },
+    "src/physgraph/teacher/case.py": {
+      "current_sha256": "9c4928e57830c9f56ba3b73ee74c81c33f97a8789421185c7bb04189cee25069",
+      "executed_sha256": "9c4928e57830c9f56ba3b73ee74c81c33f97a8789421185c7bb04189cee25069",
+      "git_sha256": "9c4928e57830c9f56ba3b73ee74c81c33f97a8789421185c7bb04189cee25069"
+    },
+    "src/physgraph/teacher/control.py": {
+      "current_sha256": "972245da2bf156edd4af9b71a5dafe0c92fecc11643f58560c3958b31421774f",
+      "executed_sha256": "972245da2bf156edd4af9b71a5dafe0c92fecc11643f58560c3958b31421774f",
+      "git_sha256": "972245da2bf156edd4af9b71a5dafe0c92fecc11643f58560c3958b31421774f"
+    },
+    "src/physgraph/teacher/delivery.py": {
+      "current_sha256": "364fc621b8e6a2b8d30f34d823fd2618332f863463fb6a8a3111e5c329ba25b7",
+      "executed_sha256": "364fc621b8e6a2b8d30f34d823fd2618332f863463fb6a8a3111e5c329ba25b7",
+      "git_sha256": "364fc621b8e6a2b8d30f34d823fd2618332f863463fb6a8a3111e5c329ba25b7"
+    },
+    "src/physgraph/teacher/delivery_profile.py": {
+      "current_sha256": "7ff668276b8a136816afca49e020ea1bbbfcc191c65a1ab003ef1f037b8de50b",
+      "executed_sha256": "7ff668276b8a136816afca49e020ea1bbbfcc191c65a1ab003ef1f037b8de50b",
+      "git_sha256": "7ff668276b8a136816afca49e020ea1bbbfcc191c65a1ab003ef1f037b8de50b"
+    },
+    "src/physgraph/teacher/diagnostics.py": {
+      "current_sha256": "be21879ce24c43f29adb272327d33150827a762953e9dd1330beb7c0434ddf6e",
+      "executed_sha256": "be21879ce24c43f29adb272327d33150827a762953e9dd1330beb7c0434ddf6e",
+      "git_sha256": "be21879ce24c43f29adb272327d33150827a762953e9dd1330beb7c0434ddf6e"
+    },
+    "src/physgraph/teacher/eligibility.py": {
+      "current_sha256": "c2296c010413d378305c591e6dd7350d56a8d1f44321b8c18260eabac34a9377",
+      "executed_sha256": "c2296c010413d378305c591e6dd7350d56a8d1f44321b8c18260eabac34a9377",
+      "git_sha256": "c2296c010413d378305c591e6dd7350d56a8d1f44321b8c18260eabac34a9377"
+    },
+    "src/physgraph/teacher/labels.py": {
+      "current_sha256": "30e7c0818e2b26f1ceb7177a1b93a4c3a3d670f266b556f273c67e4d44dd3a85",
+      "executed_sha256": "30e7c0818e2b26f1ceb7177a1b93a4c3a3d670f266b556f273c67e4d44dd3a85",
+      "git_sha256": "30e7c0818e2b26f1ceb7177a1b93a4c3a3d670f266b556f273c67e4d44dd3a85"
+    },
+    "src/physgraph/teacher/mesh.py": {
+      "current_sha256": "4ca7538581489237e03d0ec34093c5807bcc8a66c389e582b5557bdb766457ea",
+      "executed_sha256": "4ca7538581489237e03d0ec34093c5807bcc8a66c389e582b5557bdb766457ea",
+      "git_sha256": "4ca7538581489237e03d0ec34093c5807bcc8a66c389e582b5557bdb766457ea"
+    },
+    "src/physgraph/teacher/profile.py": {
+      "current_sha256": "71114cedb4dd4924b4ddf6bde57173e934f6bd85e16aca2006ed1157f01c5b91",
+      "executed_sha256": "71114cedb4dd4924b4ddf6bde57173e934f6bd85e16aca2006ed1157f01c5b91",
+      "git_sha256": "71114cedb4dd4924b4ddf6bde57173e934f6bd85e16aca2006ed1157f01c5b91"
+    },
+    "src/physgraph/teacher/score.py": {
+      "current_sha256": "2bf17b61f10f2f11c16ddb3945f5253d1eee9e636e05bd047d54bbd84cd12f9c",
+      "executed_sha256": "2bf17b61f10f2f11c16ddb3945f5253d1eee9e636e05bd047d54bbd84cd12f9c",
+      "git_sha256": "2bf17b61f10f2f11c16ddb3945f5253d1eee9e636e05bd047d54bbd84cd12f9c"
+    },
+    "src/physgraph/teacher/traction_audit.py": {
+      "current_sha256": "3a36a9a602bf1d56f783dd1a375c9b3cb70a767b1589e05e0b9c8658ad03e843",
+      "executed_sha256": "3a36a9a602bf1d56f783dd1a375c9b3cb70a767b1589e05e0b9c8658ad03e843",
+      "git_sha256": "3a36a9a602bf1d56f783dd1a375c9b3cb70a767b1589e05e0b9c8658ad03e843"
+    },
+    "src/physgraph/teacher/trajectory.py": {
+      "current_sha256": "b0a86c6604c002b45110c97e18a35c0b6adeb593e7a1a48e9ccf7b89617bbe53",
+      "executed_sha256": "b0a86c6604c002b45110c97e18a35c0b6adeb593e7a1a48e9ccf7b89617bbe53",
+      "git_sha256": "e795c1db48c28fddf37ae9bb0a22bb27cdc194550b9476050e00ee39306c5f28"
+    },
+    "src/physgraph/teacher/wall_projection.py": {
+      "current_sha256": "b190ca0224ba17956fc19795a457e688d98c32657806fae2271fc66963c00118",
+      "executed_sha256": "b190ca0224ba17956fc19795a457e688d98c32657806fae2271fc66963c00118",
+      "git_sha256": "b190ca0224ba17956fc19795a457e688d98c32657806fae2271fc66963c00118"
+    },
+    "src/physgraph/training/__init__.py": {
+      "current_sha256": "2040b23f9566f104ef423cdf5837650e31d6601488b7860657a786fc12577b05",
+      "executed_sha256": "2040b23f9566f104ef423cdf5837650e31d6601488b7860657a786fc12577b05",
+      "git_sha256": "2040b23f9566f104ef423cdf5837650e31d6601488b7860657a786fc12577b05"
+    },
+    "src/physgraph/training/gnn.py": {
+      "current_sha256": "f21f322b8e6e7c2be8da40f1a8196ad73e1e776fffff95adafe5e05557391a81",
+      "executed_sha256": "f21f322b8e6e7c2be8da40f1a8196ad73e1e776fffff95adafe5e05557391a81",
+      "git_sha256": "f21f322b8e6e7c2be8da40f1a8196ad73e1e776fffff95adafe5e05557391a81"
+    },
+    "src/physgraph/training/pignn.py": {
+      "current_sha256": "4298ec16e29f1fe616bff021faf9940e4e2ade6a9e412f2b99d1c6f713466af0",
+      "executed_sha256": "1447a39d30608ef5c1eb8ea4e268ac3242bd9b5cec37512e64747b64f7feaaaa",
+      "git_sha256": "1447a39d30608ef5c1eb8ea4e268ac3242bd9b5cec37512e64747b64f7feaaaa"
+    },
+    "src/physgraph/training/pinn.py": {
+      "current_sha256": "3c091bdd472115f5135f2fd0881cf918517e9d0b269122ac6d51ce35779cdc03",
+      "executed_sha256": "3c091bdd472115f5135f2fd0881cf918517e9d0b269122ac6d51ce35779cdc03",
+      "git_sha256": "3c091bdd472115f5135f2fd0881cf918517e9d0b269122ac6d51ce35779cdc03"
+    },
+    "src/physgraph/training/torch_pinn.py": {
+      "current_sha256": "2d6caa7592aec0f23a94f894f8b8303618c4fc9d1d4d02df4ee75b3159492d5b",
+      "executed_sha256": "2d6caa7592aec0f23a94f894f8b8303618c4fc9d1d4d02df4ee75b3159492d5b",
+      "git_sha256": "2d6caa7592aec0f23a94f894f8b8303618c4fc9d1d4d02df4ee75b3159492d5b"
+    },
+    "src/physgraph/verification/__init__.py": {
+      "current_sha256": "8a216962e2fc62a61021506c37acc781882f12b90aedc4012117b38f73bbfc98",
+      "executed_sha256": "8a216962e2fc62a61021506c37acc781882f12b90aedc4012117b38f73bbfc98",
+      "git_sha256": "8a216962e2fc62a61021506c37acc781882f12b90aedc4012117b38f73bbfc98"
+    },
+    "src/physgraph/verification/cases.py": {
+      "current_sha256": "838aa0cf875b0c8ab7e51e9c3e8cf15e4dd56900692a7453110b72c92bdeddaa",
+      "executed_sha256": "838aa0cf875b0c8ab7e51e9c3e8cf15e4dd56900692a7453110b72c92bdeddaa",
+      "git_sha256": "838aa0cf875b0c8ab7e51e9c3e8cf15e4dd56900692a7453110b72c92bdeddaa"
+    },
+    "src/physgraph/verification/fenicsx.py": {
+      "current_sha256": "0c707b6d189464e9b01a3f6b2fa31f21f81357a58590c2ffbf48ca0352cedc5a",
+      "executed_sha256": "0c707b6d189464e9b01a3f6b2fa31f21f81357a58590c2ffbf48ca0352cedc5a",
+      "git_sha256": "0c707b6d189464e9b01a3f6b2fa31f21f81357a58590c2ffbf48ca0352cedc5a"
+    },
+    "src/physgraph/verification/navier_stokes.py": {
+      "current_sha256": "281d3ff781403139c948bfeb292b185af35b45f355d3652d65fe2ee3ea295818",
+      "executed_sha256": "2b751c0152ec0afd8426a9064acbf5ffb0f01c0e30e21b62053ceefa020a25a4",
+      "git_sha256": "2b751c0152ec0afd8426a9064acbf5ffb0f01c0e30e21b62053ceefa020a25a4"
+    },
+    "src/physgraph/verification/stokes.py": {
+      "current_sha256": "ef39f75add8c18eb1a8de77ce774c413df5a5311b36179dc37fd7ae2c88b2219",
+      "executed_sha256": "ef39f75add8c18eb1a8de77ce774c413df5a5311b36179dc37fd7ae2c88b2219",
+      "git_sha256": "ef39f75add8c18eb1a8de77ce774c413df5a5311b36179dc37fd7ae2c88b2219"
+    },
+    "src/physgraph/visualization/__init__.py": {
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/physgraph/visualization/flow.py": {
+      "current_sha256": "2c887103a9279b9703efc417d7406d2b311fbf30a98ee9c645fe18c32a1d236b",
+      "executed_sha256": "2c887103a9279b9703efc417d7406d2b311fbf30a98ee9c645fe18c32a1d236b",
+      "git_sha256": "2c887103a9279b9703efc417d7406d2b311fbf30a98ee9c645fe18c32a1d236b"
+    },
+    "src/physgraph/visualization/flow_wake_lift.py": {
+      "current_sha256": "7d27aa6e51d03dbe382d3245172920caaddad8c29bc3d7ad9edc1cb12984c831",
+      "executed_sha256": "7d27aa6e51d03dbe382d3245172920caaddad8c29bc3d7ad9edc1cb12984c831",
+      "git_sha256": "7d27aa6e51d03dbe382d3245172920caaddad8c29bc3d7ad9edc1cb12984c831"
+    },
+    "src/physgraph/visualization/pignn_diagnostics.py": {
+      "current_sha256": "829f7a8316b62a4b0f5fdd0ed18abf7d6a2aaf6c3a41f42e1c18cd2f4fca5e6d",
+      "executed_sha256": "829f7a8316b62a4b0f5fdd0ed18abf7d6a2aaf6c3a41f42e1c18cd2f4fca5e6d",
+      "git_sha256": "829f7a8316b62a4b0f5fdd0ed18abf7d6a2aaf6c3a41f42e1c18cd2f4fca5e6d"
+    },
+    "src/physgraph/visualization/pinn.py": {
+      "current_sha256": "598b79e89de683c47b347e2ae5562411596ce9977ec8f10edcc9799c66c1cca6",
+      "executed_sha256": "598b79e89de683c47b347e2ae5562411596ce9977ec8f10edcc9799c66c1cca6",
+      "git_sha256": "598b79e89de683c47b347e2ae5562411596ce9977ec8f10edcc9799c66c1cca6"
+    },
+    "src/physgraph/visualization/plotting.py": {
+      "current_sha256": "0b38971f63e1cc85a28e2bb9aff2bfd7788872abb0da5d7823b9ac6f5245740c",
+      "executed_sha256": "0b38971f63e1cc85a28e2bb9aff2bfd7788872abb0da5d7823b9ac6f5245740c",
+      "git_sha256": "0b38971f63e1cc85a28e2bb9aff2bfd7788872abb0da5d7823b9ac6f5245740c"
+    }
+  },
+  "delta": [
+    "src/physgraph/teacher/trajectory.py"
+  ],
+  "main": "316252034f11812cc69bbef98fbe22e050cbd70e",
+  "preserved_main": [
+    "src/physgraph/datasets/pignn.py",
+    "src/physgraph/experiments/cylinder_study.py",
+    "src/physgraph/experiments/pignn.py",
+    "src/physgraph/experiments/pignn_holdout.py",
+    "src/physgraph/profiling/rocm_sparse.py",
+    "src/physgraph/training/pignn.py",
+    "src/physgraph/verification/navier_stokes.py"
+  ],
+  "roadmap": "9837449e64960faef480147aaae8e70173d0295d",
+  "teacher_revision": "4dac16471fbecb4dafebe60df36580b7ef7b5d85"
+}
