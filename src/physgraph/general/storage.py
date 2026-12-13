@@ -5,7 +5,7 @@ import shutil
 import tracemalloc
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import perf_counter
+from time import perf_counter, process_time
 
 import numpy as np
 
@@ -13,7 +13,7 @@ from .dataset import RESERVE
 from .geometry import check
 from .records import sha
 
-FORMATS = ("npy", "mmap", "npz", "chunk4", "frame_npz", "hdf5", "hdf5_gzip")
+FORMATS = ("npy", "mmap", "npz", "chunk4", "frame_npz", "hdf5", "hdf5_gzip", "zarr")
 
 
 def _write(folder, kind, x):
@@ -37,14 +37,38 @@ def _write(folder, kind, x):
                 chunks=(1, x.shape[1]),
                 compression="gzip" if kind == "hdf5_gzip" else None,
             )
+    elif kind == "zarr":
+        import zarr
+
+        with zarr.config.set({"async.timeout": 15, "async.concurrency": 1}):
+            store = zarr.open_array(
+                str(folder),
+                mode="w",
+                shape=x.shape,
+                chunks=(1, x.shape[1]),
+                dtype="f8",
+                zarr_format=3,
+                config={"write_empty_chunks": True},
+            )
+            store[:] = x
     else:
         raise ValueError("unsupported storage format")
-    for path in folder.iterdir():
+    for path in _files(folder):
         with path.open("rb") as stream:
             os.fsync(stream.fileno())
 
 
+def _files(folder):
+    return [p for p in folder.rglob("*") if p.is_file()]
+
+
 def _read(folder, kind, i=None):
+    if kind == "zarr":
+        import zarr
+
+        with zarr.config.set({"async.timeout": 15, "async.concurrency": 1}):
+            z = zarr.open_array(str(folder), mode="r")
+            return z[:] if i is None else z[i]
     if kind in ("npy", "mmap"):
         a = np.load(
             folder / "fields.npy",
@@ -70,8 +94,9 @@ def _read(folder, kind, i=None):
 
 def _time(fn):
     start = perf_counter()
+    cpu = process_time()
     fn()
-    return perf_counter() - start
+    return perf_counter() - start, process_time() - cpu
 
 
 def _memory(fn):
@@ -110,12 +135,22 @@ def benchmark(x, root, repeats=3, reserve=RESERVE, formats=FORMATS):
                 results[kind] = dict(status="NOT_INSTALLED")
                 continue
             version = h5py.__version__
+        if kind == "zarr":
+            try:
+                import zarr
+            except ImportError:
+                results[kind] = dict(status="NOT_INSTALLED")
+                continue
+            version = zarr.__version__
+            if not version.startswith("3."):
+                results[kind] = dict(status="UNSUPPORTED_VERSION", library=version)
+                continue
         trials = []
         for _ in range(repeats):
             with TemporaryDirectory(dir=root) as tmp:
                 folder = Path(tmp)
-                write = _time(lambda: _write(folder, kind, x))
-                size = sum(p.stat().st_size for p in folder.iterdir())
+                write, cpu_write = _time(lambda: _write(folder, kind, x))
+                size = sum(p.stat().st_size for p in _files(folder))
 
                 # Force access to every coefficient. Sequential NPZ decodes only once.
                 def sequential():
@@ -128,8 +163,8 @@ def benchmark(x, root, repeats=3, reserve=RESERVE, formats=FORMATS):
                 def random():
                     return sum(float(_read(folder, kind, int(i)).sum()) for i in order)
 
-                seq = _time(sequential)
-                access = _time(random) / len(order)
+                seq, cpu_seq = _time(sequential)
+                access, cpu_access = _time(random)
                 peak_seq = _memory(sequential)
                 peak_random = _memory(random)
                 if kind in ("chunk4", "frame_npz"):
@@ -151,14 +186,16 @@ def benchmark(x, root, repeats=3, reserve=RESERVE, formats=FORMATS):
                     "random row mismatch",
                 )
                 # Corrupt only the temporary product and test file-level quarantine.
-                file = next(iter(sorted(folder.iterdir())))
+                file = (
+                    folder / "c" / "0" / "0" if kind == "zarr" else min(_files(folder))
+                )
                 checksum = sha(file)
                 with file.open("r+b") as stream:
                     stream.truncate(file.stat().st_size // 2)
                 check(sha(file) != checksum, "torn file not detected")
                 lost = (
                     1
-                    if kind == "frame_npz"
+                    if kind in ("frame_npz", "zarr")
                     else min(4, len(x))
                     if kind == "chunk4"
                     else len(x)
@@ -172,7 +209,10 @@ def benchmark(x, root, repeats=3, reserve=RESERVE, formats=FORMATS):
                     dict(
                         write_s=write,
                         read_all_s=seq,
-                        random_row_s=access,
+                        random_row_s=access / len(order),
+                        cpu_write_s=cpu_write,
+                        cpu_read_s=cpu_seq,
+                        cpu_random_row_s=cpu_access / len(order),
                         peak_read_traced_bytes=peak_seq,
                         peak_random_traced_bytes=peak_random,
                     )
@@ -211,7 +251,10 @@ def projection(
         and frames > 0
         and type(stride) is int
         and stride > 0
-        and min(current_mb, history_mb, overhead_mb, seconds_per_step) > 0,
+        and all(
+            type(v) in (int, float) and 0 < v < np.inf
+            for v in [current_mb, history_mb, overhead_mb, seconds_per_step]
+        ),
         "invalid projection assumptions",
     )
     result = {}
