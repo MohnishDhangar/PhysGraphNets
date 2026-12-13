@@ -1,8 +1,10 @@
 import json
+from dataclasses import replace
+
 import numpy as np
 import pytest
-from dataclasses import replace
-from physgraph.general.geometry import Geometry, from_channel, encode, canonical
+
+from physgraph.general.geometry import Geometry, canonical, encode, from_channel
 from physgraph.teacher.case import Channel
 
 

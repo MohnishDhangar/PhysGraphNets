@@ -1,16 +1,18 @@
 """Generate trusted .geo text only. The mesher runs out of process."""
 
-from dataclasses import dataclass, asdict
-from pathlib import Path
 import os
 import shutil
 import subprocess
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from time import perf_counter
+
 import numpy as np
 
 from physgraph.foundation.geometry import import_linear
 from physgraph.foundation.records import digest as file_hash
-from .geometry import Geometry, check, ROLES, digest
+
+from .geometry import ROLES, Geometry, check, digest
 from .validation import Admission, admit
 
 

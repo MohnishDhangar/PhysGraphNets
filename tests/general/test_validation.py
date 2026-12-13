@@ -1,8 +1,10 @@
 from dataclasses import replace
+
 import numpy as np
 import pytest
+
 from physgraph.general.geometry import Geometry
-from physgraph.general.validation import admit, Admission, sample_to_error, chord_bound
+from physgraph.general.validation import Admission, admit, chord_bound, sample_to_error
 
 # A non-star-shaped U with a narrow neck.
 U = (

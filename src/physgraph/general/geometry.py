@@ -1,9 +1,11 @@
 """Geometry v1 in metres. Input vertices are body-local, positive rotation is CCW."""
 
-from dataclasses import dataclass, asdict, field
-import json
 import hashlib
+import json
+from dataclasses import asdict, dataclass, field
+
 import numpy as np
+
 from physgraph.mesh.airfoil import half_thickness
 
 ROLES = dict(inlet="inlet", outlet="outlet", wall="wall", body="obstacle")

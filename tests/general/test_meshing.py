@@ -1,9 +1,11 @@
 import os
 import shutil
-import pytest
+
 import numpy as np
+import pytest
+
 from physgraph.general.geometry import Geometry
-from physgraph.general.meshing import plan, script, generate, read, Recipe
+from physgraph.general.meshing import Recipe, generate, plan, read, script
 
 G = Geometry("rectangle", dict(width=0.12, height=0.08), rotation_deg=31)
 TOOL = os.getenv("GMSH", "gmsh")
