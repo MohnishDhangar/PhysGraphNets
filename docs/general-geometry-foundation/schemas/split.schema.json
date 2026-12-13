@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Whole-trajectory partition v1",
+  "description": "Structural requirements. The Python readers also verify physical constraints, hashes and cross-field invariants.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "trajectory-split/1"
+    },
+    "mode": {
+      "enum": [
+        "geometry",
+        "within_family",
+        "outside_family",
+        "unseen_mesh",
+        "condition",
+        "joint",
+        "resolution",
+        "method"
+      ]
+    },
+    "seed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "near_rms": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identity"
+      },
+      "minItems": 1
+    },
+    "assignment": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "enum": [
+          "train",
+          "validation",
+          "test"
+        ]
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "const": true
+        },
+        "violations": {
+          "const": []
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "minItems": 1
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "passed",
+        "violations",
+        "components",
+        "links"
+      ]
+    },
+    "split_id": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "required": [
+    "schema",
+    "mode",
+    "seed",
+    "near_rms",
+    "targets",
+    "records",
+    "assignment",
+    "audit",
+    "split_id"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pair": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trajectory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geometry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mesh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineage": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "symmetry": {
+          "type": "string"
+        },
+        "perturbation": {
+          "type": "string"
+        },
+        "repeat": {
+          "type": "string"
+        },
+        "predecessor": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "outline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pair"
+          },
+          "minItems": 3,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "trajectory",
+        "geometry",
+        "family",
+        "mesh",
+        "condition",
+        "method",
+        "chain",
+        "lineage",
+        "parent",
+        "symmetry",
+        "perturbation",
+        "repeat",
+        "predecessor",
+        "resolution",
+        "outline"
+      ]
+    }
+  }
+}

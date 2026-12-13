@@ -1,0 +1,166 @@
+{
+  "history_every": {
+    "1": {
+      "extra_replay_s": 0.0,
+      "scenarios": {
+        "480": {
+          "backup_GB": 352.408,
+          "equivalent_counts": {
+            "alternate_layout": 96,
+            "anchors": 4,
+            "failed": 48,
+            "fourfold_resolution": 192,
+            "primary": 480,
+            "time_controls": 48
+          },
+          "protected_controls": {
+            "backup_GB": 352.408,
+            "controls_GB": 157.52800000000002,
+            "primary_GB": 194.88000000000002,
+            "single_GB": 352.408,
+            "temporary_GB": 3.6540000000000004,
+            "total_GB": 708.47
+          },
+          "single_GB": 352.408,
+          "temporary_GB": 3.6540000000000004,
+          "total_GB": 708.47
+        },
+        "60": {
+          "backup_GB": 45.472,
+          "equivalent_counts": {
+            "alternate_layout": 12,
+            "anchors": 4,
+            "failed": 6,
+            "fourfold_resolution": 24,
+            "primary": 60,
+            "time_controls": 6
+          },
+          "protected_controls": {
+            "backup_GB": 45.47200000000001,
+            "controls_GB": 21.112000000000002,
+            "primary_GB": 24.360000000000003,
+            "single_GB": 45.47200000000001,
+            "temporary_GB": 3.6540000000000004,
+            "total_GB": 94.59800000000001
+          },
+          "single_GB": 45.472,
+          "temporary_GB": 3.6540000000000004,
+          "total_GB": 94.598
+        }
+      },
+      "trajectory_GB": 0.406,
+      "worst_replay_steps": 31
+    },
+    "10": {
+      "extra_replay_s": 161.28000000000003,
+      "scenarios": {
+        "480": {
+          "backup_GB": 208.6672,
+          "equivalent_counts": {
+            "alternate_layout": 96,
+            "anchors": 4,
+            "failed": 48,
+            "fourfold_resolution": 192,
+            "primary": 480,
+            "time_controls": 48
+          },
+          "protected_controls": {
+            "backup_GB": 272.92,
+            "controls_GB": 157.52800000000002,
+            "primary_GB": 115.392,
+            "single_GB": 272.92,
+            "temporary_GB": 3.6540000000000004,
+            "total_GB": 549.494
+          },
+          "single_GB": 208.6672,
+          "temporary_GB": 2.1636,
+          "total_GB": 419.498
+        },
+        "60": {
+          "backup_GB": 26.9248,
+          "equivalent_counts": {
+            "alternate_layout": 12,
+            "anchors": 4,
+            "failed": 6,
+            "fourfold_resolution": 24,
+            "primary": 60,
+            "time_controls": 6
+          },
+          "protected_controls": {
+            "backup_GB": 35.536,
+            "controls_GB": 21.112000000000002,
+            "primary_GB": 14.424,
+            "single_GB": 35.536,
+            "temporary_GB": 3.6540000000000004,
+            "total_GB": 74.726
+          },
+          "single_GB": 26.9248,
+          "temporary_GB": 2.1636,
+          "total_GB": 56.013200000000005
+        }
+      },
+      "trajectory_GB": 0.2404,
+      "worst_replay_steps": 319
+    },
+    "5": {
+      "extra_replay_s": 71.68,
+      "scenarios": {
+        "480": {
+          "backup_GB": 224.63840000000002,
+          "equivalent_counts": {
+            "alternate_layout": 96,
+            "anchors": 4,
+            "failed": 48,
+            "fourfold_resolution": 192,
+            "primary": 480,
+            "time_controls": 48
+          },
+          "protected_controls": {
+            "backup_GB": 281.75200000000007,
+            "controls_GB": 157.52800000000002,
+            "primary_GB": 124.22400000000002,
+            "single_GB": 281.75200000000007,
+            "temporary_GB": 3.6540000000000004,
+            "total_GB": 567.1580000000001
+          },
+          "single_GB": 224.63840000000002,
+          "temporary_GB": 2.3292,
+          "total_GB": 451.60600000000005
+        },
+        "60": {
+          "backup_GB": 28.985600000000005,
+          "equivalent_counts": {
+            "alternate_layout": 12,
+            "anchors": 4,
+            "failed": 6,
+            "fourfold_resolution": 24,
+            "primary": 60,
+            "time_controls": 6
+          },
+          "protected_controls": {
+            "backup_GB": 36.64,
+            "controls_GB": 21.112000000000002,
+            "primary_GB": 15.528000000000002,
+            "single_GB": 36.64,
+            "temporary_GB": 3.6540000000000004,
+            "total_GB": 76.934
+          },
+          "single_GB": 28.985600000000005,
+          "temporary_GB": 2.3292,
+          "total_GB": 60.30040000000001
+        }
+      },
+      "trajectory_GB": 0.25880000000000003,
+      "worst_replay_steps": 159
+    }
+  },
+  "inputs": {
+    "current_MB": 1.05,
+    "frames": 200,
+    "history_MB": 0.92,
+    "overhead_MB": 12,
+    "seconds_per_step": 0.56,
+    "steps_per_frame": 32
+  },
+  "policy": "Keep full history for every control, variant, failed-job allowance and anchor. Allow sparse archival points only on hypothetical primary runs, after a replay gate."
+}

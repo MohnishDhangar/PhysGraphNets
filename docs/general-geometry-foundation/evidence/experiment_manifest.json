@@ -1,0 +1,47 @@
+{
+  "B2": "UNVERIFIED",
+  "case_count": 43,
+  "cases": "cases.csv",
+  "date_utc": "2026-12-13",
+  "fixtures": 12,
+  "frozen_comparison": "compatibility.json",
+  "gmsh": "4.15.2",
+  "max_abs": {
+    "errors": 3.7438495314485145e-14,
+    "permutation_errors": 3.888534077438035e-14,
+    "stokes_errors": 3.637534717881863e-12
+  },
+  "mesh_triangles": [
+    1409,
+    8296
+  ],
+  "python": "3.12.13",
+  "results": {
+    "analytical_export": "analytical.json",
+    "graph": "graphs.json",
+    "independence": "comparisons.json",
+    "mesh": "meshes.json",
+    "performance": "cpu.json",
+    "projection": "capacity.json",
+    "regression": "regression.json",
+    "split": "historical_splits.json",
+    "storage_and_archive": "storage.json"
+  },
+  "revision": "23ee0fd97e5f6d607e512e0c876c1b5016a7daf3",
+  "runtime": {
+    "fenics-basix": "0.10.0",
+    "fenics-dolfinx": "0.10.0",
+    "fenics-ffcx": "0.10.0",
+    "matplotlib": "3.11.2",
+    "mpi4py": "4.1.2",
+    "ngsolve": null,
+    "numpy": "2.5.4",
+    "petsc4py": "3.25.6",
+    "python": "3.12.13",
+    "scipy": "1.18.1"
+  },
+  "schema": "c0-experiments/1",
+  "supplementary_revision": "d7a026b584023a6b6146846f3bbee62014b68bd5",
+  "training": "BLOCKED",
+  "transient_CFD": "NOT_TESTED"
+}

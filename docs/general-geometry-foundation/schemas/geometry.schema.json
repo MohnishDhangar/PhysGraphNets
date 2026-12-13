@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resolved single-body geometry v1",
+  "description": "Structural requirements. The Python readers also verify physical constraints, hashes and cross-field invariants.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "geometry/1"
+        },
+        "family": {
+          "enum": [
+            "circle",
+            "ellipse",
+            "square",
+            "rectangle",
+            "rounded_rectangle",
+            "regular_polygon",
+            "harmonic",
+            "polygon",
+            "polyline",
+            "naca"
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "center": {
+          "$ref": "#/$defs/pair"
+        },
+        "channel": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/positive"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "rotation_deg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "length": {
+          "$ref": "#/$defs/positive"
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 2048,
+          "multipleOf": 4
+        },
+        "units": {
+          "const": "m"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineage": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "roles": {
+          "const": {
+            "body": "obstacle",
+            "inlet": "inlet",
+            "wall": "wall",
+            "outlet": "outlet"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "family",
+        "parameters",
+        "center",
+        "channel",
+        "rotation_deg",
+        "length",
+        "samples",
+        "units",
+        "source",
+        "lineage",
+        "parent",
+        "roles"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "family": {
+              "const": "circle"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/positive"
+                }
+              },
+              "required": [
+                "radius"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "ellipse"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/positive"
+                },
+                "b": {
+                  "$ref": "#/$defs/positive"
+                }
+              },
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "square"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "side": {
+                  "$ref": "#/$defs/positive"
+                }
+              },
+              "required": [
+                "side"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "rectangle"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "width": {
+                  "$ref": "#/$defs/positive"
+                },
+                "height": {
+                  "$ref": "#/$defs/positive"
+                }
+              },
+              "required": [
+                "width",
+                "height"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "rounded_rectangle"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "width": {
+                  "$ref": "#/$defs/positive"
+                },
+                "height": {
+                  "$ref": "#/$defs/positive"
+                },
+                "radius": {
+                  "$ref": "#/$defs/positive"
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "radius"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "regular_polygon"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/positive"
+                },
+                "sides": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 512
+                }
+              },
+              "required": [
+                "radius",
+                "sides"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "harmonic"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/positive"
+                },
+                "coefficients": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/pair"
+                  },
+                  "minItems": 1,
+                  "maxItems": 12
+                }
+              },
+              "required": [
+                "radius",
+                "coefficients"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "polygon"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "vertices": {
+                  "$ref": "#/$defs/ring"
+                }
+              },
+              "required": [
+                "vertices"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "polyline"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "vertices": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/pair"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4097
+                }
+              },
+              "required": [
+                "vertices"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "naca"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "thickness": {
+                  "type": "number",
+                  "minimum": 0.06,
+                  "maximum": 0.24
+                },
+                "chord": {
+                  "$ref": "#/$defs/positive"
+                }
+              },
+              "required": [
+                "thickness",
+                "chord"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "geometry_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "approximation_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "outline": {
+      "$ref": "#/$defs/ring"
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "spec",
+    "geometry_id",
+    "approximation_id",
+    "outline",
+    "dimensions",
+    "definition"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pair": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "ring": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pair"
+      },
+      "minItems": 3,
+      "maxItems": 4096
+    },
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    }
+  }
+}

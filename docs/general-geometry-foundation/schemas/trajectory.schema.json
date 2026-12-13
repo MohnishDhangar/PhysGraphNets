@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Native FP64 trajectory receipt v1",
+  "description": "Structural requirements. The Python readers also verify physical constraints, hashes and cross-field invariants.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "native-trajectory/1"
+    },
+    "geometry_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "approximation_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "problem_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "solver_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "mesh_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "static_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "trajectory_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "precision": {
+      "const": "float64"
+    },
+    "restart": {
+      "const": false
+    },
+    "training_eligible": {
+      "const": false
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fields.npy": {
+          "$ref": "#/$defs/file"
+        },
+        "clock.npy": {
+          "$ref": "#/$defs/file"
+        },
+        "diagnostics.json": {
+          "$ref": "#/$defs/file"
+        }
+      },
+      "required": [
+        "fields.npy",
+        "clock.npy",
+        "diagnostics.json"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "geometry_id",
+    "approximation_id",
+    "problem_id",
+    "solver_id",
+    "mesh_id",
+    "static_id",
+    "trajectory_id",
+    "run",
+    "precision",
+    "restart",
+    "training_eligible",
+    "files"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "bytes",
+        "sha256"
+      ]
+    },
+    "physics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "equation": {
+          "const": "incompressible-laplacian"
+        },
+        "density": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "viscosity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pressure_datum": {
+          "const": "natural"
+        },
+        "units": {
+          "const": {
+            "length": "m",
+            "time": "s",
+            "velocity": "m/s",
+            "pressure": "m2/s2",
+            "force": "N/m"
+          }
+        },
+        "scales": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "length": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "velocity": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "length",
+            "velocity"
+          ]
+        },
+        "loads": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "estimator": {
+              "const": "body_laplacian_conormal"
+            },
+            "moment": {
+              "const": "counterclockwise"
+            },
+            "drag": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "lift": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "origin": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "estimator",
+            "moment",
+            "drag",
+            "lift",
+            "origin"
+          ]
+        },
+        "boundary": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "inlet": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "outlet": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "wall": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "obstacle": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "inlet",
+            "outlet",
+            "wall",
+            "obstacle"
+          ]
+        },
+        "initial": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "minProperties": 1
+            }
+          ]
+        },
+        "forcing": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "minProperties": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "equation",
+        "density",
+        "viscosity",
+        "pressure_datum",
+        "units",
+        "scales",
+        "loads",
+        "boundary",
+        "initial",
+        "forcing"
+      ]
+    },
+    "solver": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "precision": {
+          "const": "float64"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "versions": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "options": {
+          "type": "object",
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "precision",
+        "method",
+        "source_id",
+        "versions",
+        "options"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "native-fp64"
+        },
+        "mesh_id": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "origin",
+        "run_id",
+        "source_id",
+        "revision",
+        "kind",
+        "mesh_id"
+      ]
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "physics": {
+          "$ref": "#/$defs/physics"
+        },
+        "solver": {
+          "$ref": "#/$defs/solver"
+        },
+        "dt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "output_dt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "first_step": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/source"
+        },
+        "recovery": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "mode": {
+              "enum": [
+                "rest",
+                "continuation",
+                "restart"
+              ]
+            },
+            "chain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent_checkpoint": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "required": [
+            "mode",
+            "chain"
+          ],
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "rest"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "parent_checkpoint"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "parent_checkpoint"
+            ]
+          }
+        },
+        "eligibility": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "training": {
+              "const": "BLOCKED"
+            }
+          },
+          "additionalProperties": {
+            "enum": [
+              "BLOCKED",
+              "FAILED",
+              "NOT_TESTED",
+              "QUALIFIED_LOOSE",
+              "QUALIFIED_STRICT",
+              "INCONCLUSIVE"
+            ]
+          }
+        }
+      },
+      "required": [
+        "physics",
+        "solver",
+        "dt",
+        "output_dt",
+        "frames",
+        "first_step",
+        "provenance",
+        "recovery",
+        "eligibility"
+      ]
+    }
+  }
+}

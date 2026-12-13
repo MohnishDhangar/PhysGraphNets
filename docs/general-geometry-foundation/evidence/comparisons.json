@@ -1,0 +1,2804 @@
+{
+  "circle-B": {
+    "common_fluid_area": 0.8941684284667969,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 48,
+        "right": 48,
+        "shared": 48
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 129,
+        "right": 129,
+        "shared": 129
+      },
+      "edges": {
+        "fraction_smaller": 0.047619047619047616,
+        "left": 2709,
+        "right": 2826,
+        "shared": 129
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 48,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1482,
+        "right": 1564,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 96,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1763,
+        "right": 1841,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.13636363636363635,
+        "left": 946,
+        "right": 985,
+        "shared": 129
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0442427680090756,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0016240001933675013,
+    "excluded": [
+      1.1102230246251565e-16,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.3092191056864067,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "d90bd7a5e02f975056e0a4aaf738e5556a8e7fd584af59dcbd879ae4a599d82c",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.066150046085013,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "f44d5df640013681bbb24d96c58b98f6fcdd01a867c2a84d2e68caf988b7dadb",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "circle-R": {
+    "common_fluid_area": 0.8941684284667969,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 96,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.0,
+        "left": 129,
+        "right": 258,
+        "shared": 0
+      },
+      "edges": {
+        "fraction_smaller": 0.0,
+        "left": 2709,
+        "right": 10707,
+        "shared": 0
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 96,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1482,
+        "right": 6513,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 192,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1763,
+        "right": 7052,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 1.0,
+        "left": 946,
+        "right": 3655,
+        "shared": 946
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 4.0,
+    "edges_changed_on_shared_nodes": 2709,
+    "element_h_wasserstein_m": 0.015802673711383206,
+    "excluded": [
+      1.1102230246251565e-16,
+      1.1102230246251565e-16
+    ],
+    "interior_degree_wasserstein": 0.18127449917109534,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "d90bd7a5e02f975056e0a4aaf738e5556a8e7fd584af59dcbd879ae4a599d82c",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 2.0000000000000018,
+    "median_wall_ratio": 1.9999999999999971,
+    "physical_match": true,
+    "right": "ed2a40e4ead1771e0c0e427c93a6849ab4b366a4cf805cbc7b6172293ed6f488",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": true,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "concave-B": {
+    "common_fluid_area": 0.8922,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 73,
+        "right": 73,
+        "shared": 73
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 156,
+        "right": 156,
+        "shared": 156
+      },
+      "edges": {
+        "fraction_smaller": 0.04891815616180621,
+        "left": 3189,
+        "right": 3264,
+        "shared": 156
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 73,
+        "right": 73,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1725,
+        "right": 1777,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 155,
+        "right": 161,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 2074,
+        "right": 2124,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.13991031390134528,
+        "left": 1115,
+        "right": 1140,
+        "shared": 156
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0241080038572807,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0011923066747171467,
+    "excluded": [
+      1.1102230246251565e-16,
+      1.1102230246251565e-16
+    ],
+    "interior_degree_wasserstein": 0.2938454267232975,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "932f86e7a1fe9cb1d25305c59e620a74ee47c07b0a2c1160f435f025e3d68acf",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0165790780144186,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "dbbe81038da477f77eb6524caf1c86fd575754113a54f0d2e9df16c37ad80770",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "concave-C": {
+    "common_fluid_area": 0.8922,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 73,
+        "right": 73,
+        "shared": 73
+      },
+      "boundary": {
+        "fraction_smaller": 0.477124183006536,
+        "left": 156,
+        "right": 153,
+        "shared": 73
+      },
+      "edges": {
+        "fraction_smaller": 0.022891188460332394,
+        "left": 3189,
+        "right": 3231,
+        "shared": 73
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 73,
+        "right": 73,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1725,
+        "right": 1762,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 155,
+        "right": 159,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 2074,
+        "right": 2103,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.06905829596412556,
+        "left": 1115,
+        "right": 1128,
+        "shared": 77
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.013982642237223,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0014309430169015054,
+    "excluded": [
+      1.1102230246251565e-16,
+      1.1102230246251565e-16
+    ],
+    "interior_degree_wasserstein": 0.2662688163418091,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "932f86e7a1fe9cb1d25305c59e620a74ee47c07b0a2c1160f435f025e3d68acf",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0208104300033132,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "6373d883bd47a73e198d239e282e4a6320a3d95c49a677a3763762a0d5eced92",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "concave-I": {
+    "common_fluid_area": 0.8922,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 73,
+        "right": 73,
+        "shared": 73
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 156,
+        "right": 156,
+        "shared": 156
+      },
+      "edges": {
+        "fraction_smaller": 0.13577924114142365,
+        "left": 3189,
+        "right": 3189,
+        "shared": 433
+      },
+      "first_layer": {
+        "fraction_smaller": 1.0,
+        "left": 73,
+        "right": 73,
+        "shared": 73
+      },
+      "interior": {
+        "fraction_smaller": 0.005797101449275362,
+        "left": 1725,
+        "right": 1725,
+        "shared": 10
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 1.0,
+        "left": 155,
+        "right": 155,
+        "shared": 155
+      },
+      "triangles": {
+        "fraction_smaller": 0.08341369334619093,
+        "left": 2074,
+        "right": 2074,
+        "shared": 173
+      },
+      "vertices": {
+        "fraction_smaller": 0.2807174887892377,
+        "left": 1115,
+        "right": 1115,
+        "shared": 313
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0000000000000002,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.00010016214702307917,
+    "excluded": [
+      1.1102230246251565e-16,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.0,
+    "interior_triangle_jaccard_change": 0.997093023255814,
+    "left": "932f86e7a1fe9cb1d25305c59e620a74ee47c07b0a2c1160f435f025e3d68acf",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "214cdeb7fbed383c1365952dc180967c369ad00a1e2539e9cd1e0680a01923fb",
+    "same_body_segments": true,
+    "same_indexed_triangles": true,
+    "same_oriented_connectivity": true,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": true,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": {
+      "maximum_m": 0.004288888107167969,
+      "vertices": 802
+    }
+  },
+  "concave-R": {
+    "common_fluid_area": 0.8922,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 73,
+        "right": 146,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.0,
+        "left": 156,
+        "right": 312,
+        "shared": 0
+      },
+      "edges": {
+        "fraction_smaller": 0.0,
+        "left": 3189,
+        "right": 12600,
+        "shared": 0
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 73,
+        "right": 146,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1725,
+        "right": 7635,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 155,
+        "right": 301,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 2074,
+        "right": 8296,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 1.0,
+        "left": 1115,
+        "right": 4304,
+        "shared": 1115
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 4.000000000000001,
+    "edges_changed_on_shared_nodes": 3189,
+    "element_h_wasserstein_m": 0.014159698631752055,
+    "excluded": [
+      1.1102230246251565e-16,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.20836224064395736,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "932f86e7a1fe9cb1d25305c59e620a74ee47c07b0a2c1160f435f025e3d68acf",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 2.0,
+    "median_wall_ratio": 2.000000000000007,
+    "physical_match": true,
+    "right": "0b830d0d781751b6e305d2d64ea32db05c1ee7b83697c71d57ccd9dc4991dad7",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": true,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "concave-W": {
+    "common_fluid_area": 0.8922,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 73,
+        "right": 73,
+        "shared": 73
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 156,
+        "right": 156,
+        "shared": 156
+      },
+      "edges": {
+        "fraction_smaller": 0.8777046095954845,
+        "left": 3189,
+        "right": 3189,
+        "shared": 2799
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0273972602739726,
+        "left": 73,
+        "right": 73,
+        "shared": 2
+      },
+      "interior": {
+        "fraction_smaller": 0.9078260869565218,
+        "left": 1725,
+        "right": 1725,
+        "shared": 1566
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.012903225806451613,
+        "left": 155,
+        "right": 155,
+        "shared": 2
+      },
+      "triangles": {
+        "fraction_smaller": 0.849566055930569,
+        "left": 2074,
+        "right": 2074,
+        "shared": 1762
+      },
+      "vertices": {
+        "fraction_smaller": 0.9282511210762332,
+        "left": 1115,
+        "right": 1115,
+        "shared": 1035
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0000000000000002,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 2.7813122633415284e-06,
+    "excluded": [
+      1.1102230246251565e-16,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.0,
+    "interior_triangle_jaccard_change": 0.16878980891719741,
+    "left": "932f86e7a1fe9cb1d25305c59e620a74ee47c07b0a2c1160f435f025e3d68acf",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0003469549943886,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "4e8037aa9f5ab10692549b6654b5c8d61999cb3564290cbb261233e6ca9951ae",
+    "same_body_segments": true,
+    "same_indexed_triangles": true,
+    "same_oriented_connectivity": true,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": true,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": {
+      "maximum_m": 0.0002754314053778172,
+      "vertices": 80
+    }
+  },
+  "ellipse-B": {
+    "common_fluid_area": 0.8907225369921876,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 48,
+        "right": 48,
+        "shared": 48
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 130,
+        "right": 130,
+        "shared": 130
+      },
+      "edges": {
+        "fraction_smaller": 0.046661880832735106,
+        "left": 2786,
+        "right": 2870,
+        "shared": 130
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 48,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1528,
+        "right": 1590,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 96,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1814,
+        "right": 1870,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.1337448559670782,
+        "left": 972,
+        "right": 1000,
+        "shared": 130
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0308710033076074,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0016300372694729522,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.27082207114969836,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.006749115133186,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "1696d36d5e9b6ba736af5ec5740d72a91ff028da41985e267d982cd61440658f",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "ellipse-C": {
+    "common_fluid_area": 0.8907225369921876,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.5,
+        "left": 48,
+        "right": 72,
+        "shared": 24
+      },
+      "boundary": {
+        "fraction_smaller": 0.18461538461538463,
+        "left": 130,
+        "right": 152,
+        "shared": 24
+      },
+      "edges": {
+        "fraction_smaller": 0.008614501076812634,
+        "left": 2786,
+        "right": 3100,
+        "shared": 24
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 72,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1528,
+        "right": 1690,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 144,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1814,
+        "right": 2016,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.053497942386831275,
+        "left": 972,
+        "right": 1084,
+        "shared": 52
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.1113561190738699,
+    "edges_changed_on_shared_nodes": 24,
+    "element_h_wasserstein_m": 0.0037973015511120803,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.34493286982761256,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.4903454361183093,
+    "median_wall_ratio": 1.738541168603836,
+    "physical_match": true,
+    "right": "51cd2b9cf5040b88ed66c5b41bd1d23a9b08b2d964cb7ac08c8521594781b370",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "ellipse-D": {
+    "common_fluid_area": 0.8906983392690313,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 96,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.03932584269662921,
+        "left": 178,
+        "right": 178,
+        "shared": 7
+      },
+      "edges": {
+        "fraction_smaller": 0.002331778814123917,
+        "left": 3002,
+        "right": 3035,
+        "shared": 7
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 96,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1598,
+        "right": 1608,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 161,
+        "right": 170,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1942,
+        "right": 1964,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.05471698113207547,
+        "left": 1060,
+        "right": 1071,
+        "shared": 58
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0113560021913643,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.00039248345778150173,
+    "excluded": [
+      2.4197723156316187e-05,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.039452735181418494,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "68787deffa6bc9dd267fbe8636568b7174c5ee8481a126a2014aca411e8d4bf9",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0010802287386802,
+    "median_wall_ratio": 1.0007306089757828,
+    "physical_match": true,
+    "right": "8814f93c1804073ccc50b35273f56363518a2a40e39f8ff73bf1568e4357e26e",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": false,
+    "screen": {
+      "boundary_approximation": true,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "ellipse-D0": {
+    "common_fluid_area": 0.8907225369921876,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 96,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.05384615384615385,
+        "left": 130,
+        "right": 178,
+        "shared": 7
+      },
+      "edges": {
+        "fraction_smaller": 0.002512562814070352,
+        "left": 2786,
+        "right": 3002,
+        "shared": 7
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 96,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1528,
+        "right": 1598,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 161,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1814,
+        "right": 1942,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.059670781893004114,
+        "left": 972,
+        "right": 1060,
+        "shared": 58
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0705622932745313,
+    "edges_changed_on_shared_nodes": 48,
+    "element_h_wasserstein_m": 0.0018583388359870584,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.04761366145824923,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.76345860828558,
+    "median_wall_ratio": 1.9999999999999944,
+    "physical_match": true,
+    "right": "68787deffa6bc9dd267fbe8636568b7174c5ee8481a126a2014aca411e8d4bf9",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "ellipse-I": {
+    "common_fluid_area": 0.8907225369921876,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 48,
+        "right": 48,
+        "shared": 48
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 130,
+        "right": 130,
+        "shared": 130
+      },
+      "edges": {
+        "fraction_smaller": 0.10839913854989232,
+        "left": 2786,
+        "right": 2786,
+        "shared": 302
+      },
+      "first_layer": {
+        "fraction_smaller": 1.0,
+        "left": 48,
+        "right": 48,
+        "shared": 48
+      },
+      "interior": {
+        "fraction_smaller": 0.001963350785340314,
+        "left": 1528,
+        "right": 1528,
+        "shared": 3
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 1.0,
+        "left": 96,
+        "right": 96,
+        "shared": 96
+      },
+      "triangles": {
+        "fraction_smaller": 0.05898566703417861,
+        "left": 1814,
+        "right": 1814,
+        "shared": 107
+      },
+      "vertices": {
+        "fraction_smaller": 0.25823045267489714,
+        "left": 972,
+        "right": 972,
+        "shared": 251
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0000000000000002,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.00011015255943533494,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.0,
+    "interior_triangle_jaccard_change": 0.9990173599737963,
+    "left": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "2b2a4697a939d758f12ad77e1364d11b5b8373599e9968c7078aa4c3d144e63a",
+    "same_body_segments": true,
+    "same_indexed_triangles": true,
+    "same_oriented_connectivity": true,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": true,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": {
+      "maximum_m": 0.004686133442891577,
+      "vertices": 721
+    }
+  },
+  "ellipse-R": {
+    "common_fluid_area": 0.8907225369921876,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 96,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.0,
+        "left": 130,
+        "right": 260,
+        "shared": 0
+      },
+      "edges": {
+        "fraction_smaller": 0.0,
+        "left": 2786,
+        "right": 11014,
+        "shared": 0
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 96,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1528,
+        "right": 6710,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 192,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1814,
+        "right": 7256,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 1.0,
+        "left": 972,
+        "right": 3758,
+        "shared": 972
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 4.0,
+    "edges_changed_on_shared_nodes": 2786,
+    "element_h_wasserstein_m": 0.015634938015384153,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.1749435374676266,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 2.000000000000001,
+    "median_wall_ratio": 1.9999999999999953,
+    "physical_match": true,
+    "right": "0d530f4aa72256731f1c6c469afb499731b724864ed938bda1e8a2ab2b462e2b",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": true,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "ellipse-W": {
+    "common_fluid_area": 0.8907225369921876,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 48,
+        "right": 48,
+        "shared": 48
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 130,
+        "right": 130,
+        "shared": 130
+      },
+      "edges": {
+        "fraction_smaller": 0.9210337401292176,
+        "left": 2786,
+        "right": 2786,
+        "shared": 2566
+      },
+      "first_layer": {
+        "fraction_smaller": 0.10416666666666667,
+        "left": 48,
+        "right": 48,
+        "shared": 5
+      },
+      "interior": {
+        "fraction_smaller": 0.9404450261780105,
+        "left": 1528,
+        "right": 1528,
+        "shared": 1437
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.052083333333333336,
+        "left": 96,
+        "right": 96,
+        "shared": 5
+      },
+      "triangles": {
+        "fraction_smaller": 0.8996692392502756,
+        "left": 1814,
+        "right": 1814,
+        "shared": 1632
+      },
+      "vertices": {
+        "fraction_smaller": 0.9557613168724279,
+        "left": 972,
+        "right": 972,
+        "shared": 929
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0000000000000002,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 2.7972284148656715e-06,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.0,
+    "interior_triangle_jaccard_change": 0.11241507103150095,
+    "left": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0016611719117943,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "53bcfb102a25d0441674fe76e162c1b38df949d22b0b46657787089624d7c14f",
+    "same_body_segments": true,
+    "same_indexed_triangles": true,
+    "same_oriented_connectivity": true,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": true,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": {
+      "maximum_m": 0.00045560558025859024,
+      "vertices": 43
+    }
+  },
+  "ellipse_rot-B": {
+    "common_fluid_area": 0.8907225369921876,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 48,
+        "right": 48,
+        "shared": 48
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 126,
+        "right": 126,
+        "shared": 126
+      },
+      "edges": {
+        "fraction_smaller": 0.0492379835873388,
+        "left": 2559,
+        "right": 2745,
+        "shared": 126
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 48,
+        "right": 48,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1384,
+        "right": 1513,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 96,
+        "right": 96,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1664,
+        "right": 1788,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.14078212290502792,
+        "left": 895,
+        "right": 957,
+        "shared": 126
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0745192307692308,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0012737054585938354,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.30519420567445804,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "cf06fcf064dc7835e72724f5755801bb6a30d77fa337f3002ff9314e283a125d",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.005804305815579,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "b4a2e9e9bf60621db1dda9acfde1619c93ff548c607db9d8c53165a9ee41c078",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "harmonic-B": {
+    "common_fluid_area": 0.8933766715990807,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 72,
+        "right": 72,
+        "shared": 72
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 154,
+        "right": 154,
+        "shared": 154
+      },
+      "edges": {
+        "fraction_smaller": 0.05332409972299169,
+        "left": 2888,
+        "right": 3032,
+        "shared": 154
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 72,
+        "right": 72,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1559,
+        "right": 1647,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 131,
+        "right": 140,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1874,
+        "right": 1970,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.15187376725838264,
+        "left": 1014,
+        "right": 1062,
+        "shared": 154
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0512273212379937,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.001459497229965381,
+    "excluded": [
+      1.1102230246251565e-16,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.2963733224054913,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "e7fbce2adc47f0945e9ebe8dfe888a8f46977eeaf6f7d1ddb1cda3877063f809",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.028890730296856,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "5f91f40c8edc3bbb54c4123ffe3ce9ac1c921968fe5beeb016dd353ac1aff98a",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "harmonic-D": {
+    "common_fluid_area": 0.8933652372088658,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 144,
+        "right": 144,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.030973451327433628,
+        "left": 226,
+        "right": 226,
+        "shared": 7
+      },
+      "edges": {
+        "fraction_smaller": 0.00224,
+        "left": 3137,
+        "right": 3125,
+        "shared": 7
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 144,
+        "right": 144,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1621,
+        "right": 1610,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 215,
+        "right": 214,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 2016,
+        "right": 2008,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.07341092211280215,
+        "left": 1121,
+        "right": 1117,
+        "shared": 82
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0039716993233723,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.00048021169544755255,
+    "excluded": [
+      1.1434390214892787e-05,
+      4.3213803113673066e-07
+    ],
+    "interior_degree_wasserstein": 0.024647467850447403,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "f29414b6190044d826a4fce97c17c2637657605ac3088491872ea56908ba98ed",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.1193970539814304,
+    "median_wall_ratio": 1.0005461459310998,
+    "physical_match": true,
+    "right": "e6ac6ea1c5a41b40c5b6e5bb1b76df2fff3bca7ffaeaf1b88237781505ec5bfa",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": false,
+    "screen": {
+      "boundary_approximation": true,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "harmonic-D0": {
+    "common_fluid_area": 0.8933766715990807,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 72,
+        "right": 144,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.045454545454545456,
+        "left": 154,
+        "right": 226,
+        "shared": 7
+      },
+      "edges": {
+        "fraction_smaller": 0.0024238227146814403,
+        "left": 2888,
+        "right": 3137,
+        "shared": 7
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 72,
+        "right": 144,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1559,
+        "right": 1621,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 131,
+        "right": 215,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1874,
+        "right": 2016,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.08086785009861933,
+        "left": 1014,
+        "right": 1121,
+        "shared": 82
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0757737459978656,
+    "edges_changed_on_shared_nodes": 72,
+    "element_h_wasserstein_m": 0.00172310761502942,
+    "excluded": [
+      1.1102230246251565e-16,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.07182668572170973,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "e7fbce2adc47f0945e9ebe8dfe888a8f46977eeaf6f7d1ddb1cda3877063f809",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 2.0237142433040547,
+    "median_wall_ratio": 2.0,
+    "physical_match": true,
+    "right": "f29414b6190044d826a4fce97c17c2637657605ac3088491872ea56908ba98ed",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "harmonic-R": {
+    "common_fluid_area": 0.8933766715990807,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 72,
+        "right": 144,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.0,
+        "left": 154,
+        "right": 308,
+        "shared": 0
+      },
+      "edges": {
+        "fraction_smaller": 0.0,
+        "left": 2888,
+        "right": 11398,
+        "shared": 0
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 72,
+        "right": 144,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1559,
+        "right": 6873,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 131,
+        "right": 275,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1874,
+        "right": 7496,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 1.0,
+        "left": 1014,
+        "right": 3902,
+        "shared": 1014
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 4.0,
+    "edges_changed_on_shared_nodes": 2888,
+    "element_h_wasserstein_m": 0.015115518049702716,
+    "excluded": [
+      1.1102230246251565e-16,
+      1.1102230246251565e-16
+    ],
+    "interior_degree_wasserstein": 0.20433086151337493,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "e7fbce2adc47f0945e9ebe8dfe888a8f46977eeaf6f7d1ddb1cda3877063f809",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.9999999999999944,
+    "median_wall_ratio": 1.9999999999999993,
+    "physical_match": true,
+    "right": "c4d24badf443eec7f1ffef984b7fa6ae61e56e6c879fd49b49fcc40b82b696f7",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": true,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "hexagon-B": {
+    "common_fluid_area": 0.8932600716250074,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 30,
+        "right": 30,
+        "shared": 30
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 108,
+        "right": 108,
+        "shared": 108
+      },
+      "edges": {
+        "fraction_smaller": 0.04353083434099154,
+        "left": 2481,
+        "right": 2658,
+        "shared": 108
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 30,
+        "right": 30,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1368,
+        "right": 1489,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 66,
+        "right": 69,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1618,
+        "right": 1736,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.12514484356894554,
+        "left": 863,
+        "right": 922,
+        "shared": 108
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.072929542645241,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0016250464840763081,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.308848463153099,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "f03097bed63bd26f07961e834dcbf091a781f6fb234ce4265ff371134a13b5e2",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0399474663688935,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "85a650c164714a787a44be7a850e7a498a3900184ec61bad143c3ab7bceee72e",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "naca0012-B": {
+    "common_fluid_area": 0.8987348066064298,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 84,
+        "right": 84,
+        "shared": 84
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 183,
+        "right": 183,
+        "shared": 183
+      },
+      "edges": {
+        "fraction_smaller": 0.07279236276849642,
+        "left": 2514,
+        "right": 2640,
+        "shared": 183
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 84,
+        "right": 84,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1257,
+        "right": 1326,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 160,
+        "right": 166,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1615,
+        "right": 1699,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.203559510567297,
+        "left": 899,
+        "right": 941,
+        "shared": 183
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0520123839009288,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0016958740601419973,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.33708229536710843,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "7a9a6d5b435209b837583b0d6f4c47aa9cfd1b2bfcf95bab0c97f1f5e73cebd3",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.1112157953317707,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "08270c78d25b12ec1c850ab99ac10fd356dd39987d93f377a7bf2d8e224b1bc0",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "naca0012-C": {
+    "common_fluid_area": 0.8987348066064298,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.6666666666666666,
+        "left": 84,
+        "right": 112,
+        "shared": 56
+      },
+      "boundary": {
+        "fraction_smaller": 0.34972677595628415,
+        "left": 183,
+        "right": 209,
+        "shared": 64
+      },
+      "edges": {
+        "fraction_smaller": 0.02545743834526651,
+        "left": 2514,
+        "right": 2971,
+        "shared": 64
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 84,
+        "right": 112,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1257,
+        "right": 1484,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 160,
+        "right": 224,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1615,
+        "right": 1911,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.10567296996662959,
+        "left": 899,
+        "right": 1060,
+        "shared": 95
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.18328173374613,
+    "edges_changed_on_shared_nodes": 28,
+    "element_h_wasserstein_m": 0.004278298214470029,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.3238943339744895,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "7a9a6d5b435209b837583b0d6f4c47aa9cfd1b2bfcf95bab0c97f1f5e73cebd3",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.5179501200298122,
+    "median_wall_ratio": 1.4687901078282355,
+    "physical_match": true,
+    "right": "69c494bb939d2f9446079cc402c1fc284d6a6c2773f7bd366104559fc8458c7e",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "naca0012-E": {
+    "common_fluid_area": 0.8987348066064298,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 84,
+        "right": 84,
+        "shared": 84
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 183,
+        "right": 183,
+        "shared": 183
+      },
+      "edges": {
+        "fraction_smaller": 0.15513126491646778,
+        "left": 2514,
+        "right": 3741,
+        "shared": 390
+      },
+      "first_layer": {
+        "fraction_smaller": 0.047619047619047616,
+        "left": 84,
+        "right": 84,
+        "shared": 4
+      },
+      "interior": {
+        "fraction_smaller": 0.026252983293556086,
+        "left": 1257,
+        "right": 2042,
+        "shared": 33
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.025,
+        "left": 160,
+        "right": 193,
+        "shared": 4
+      },
+      "triangles": {
+        "fraction_smaller": 0.07368421052631578,
+        "left": 1615,
+        "right": 2433,
+        "shared": 119
+      },
+      "vertices": {
+        "fraction_smaller": 0.3114571746384872,
+        "left": 899,
+        "right": 1308,
+        "shared": 280
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.506501547987616,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.010418873242863728,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.047620111731843585,
+    "interior_triangle_jaccard_change": 0.9898958971218617,
+    "left": "7a9a6d5b435209b837583b0d6f4c47aa9cfd1b2bfcf95bab0c97f1f5e73cebd3",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0297718642453788,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "59b6da81d8e0ec9b679c43b68f6755fe16ebc95802b383b97fb76eb1267eff13",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "naca0012-R": {
+    "common_fluid_area": 0.8987348066064298,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 84,
+        "right": 168,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.0,
+        "left": 183,
+        "right": 366,
+        "shared": 0
+      },
+      "edges": {
+        "fraction_smaller": 0.0,
+        "left": 2514,
+        "right": 9873,
+        "shared": 0
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 84,
+        "right": 168,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1257,
+        "right": 5736,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 160,
+        "right": 328,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1615,
+        "right": 6460,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 1.0,
+        "left": 899,
+        "right": 3413,
+        "shared": 899
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 4.0,
+    "edges_changed_on_shared_nodes": 2514,
+    "element_h_wasserstein_m": 0.016006999699381467,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.24574496757503017,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "7a9a6d5b435209b837583b0d6f4c47aa9cfd1b2bfcf95bab0c97f1f5e73cebd3",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.9999999999999998,
+    "median_wall_ratio": 2.0000000000000058,
+    "physical_match": true,
+    "right": "b17f4561b05f6387ab016df40d2396145820f54f9dfd9b26ac1b6c97718ced6b",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": true,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "polyline-B": {
+    "common_fluid_area": 0.8943845,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 33,
+        "right": 33,
+        "shared": 33
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 118,
+        "right": 118,
+        "shared": 118
+      },
+      "edges": {
+        "fraction_smaller": 0.04319180087847731,
+        "left": 2732,
+        "right": 2885,
+        "shared": 118
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 33,
+        "right": 33,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1518,
+        "right": 1617,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 73,
+        "right": 81,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1782,
+        "right": 1884,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.12421052631578948,
+        "left": 950,
+        "right": 1001,
+        "shared": 118
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.057239057239057,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0017899018000392954,
+    "excluded": [
+      0.0,
+      1.1102230246251565e-16
+    ],
+    "interior_degree_wasserstein": 0.35713857914452485,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "67f015c67e8742d706cadd3cca1942e2026a70a5500c9208c8033085595c5f8b",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.1314916541090585,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "b0b1a10986f024ed3ff6c8cd8e7ea6832d9f2d9c75d44797ddb73e96d025248d",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "rectangle-B": {
+    "common_fluid_area": 0.8908,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 50,
+        "right": 50,
+        "shared": 50
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 149,
+        "right": 149,
+        "shared": 149
+      },
+      "edges": {
+        "fraction_smaller": 0.04473131191834284,
+        "left": 3331,
+        "right": 3541,
+        "shared": 149
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 50,
+        "right": 50,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1859,
+        "right": 1978,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 109,
+        "right": 119,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 2171,
+        "right": 2311,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.12844827586206897,
+        "left": 1160,
+        "right": 1230,
+        "shared": 149
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.064486411791801,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0017049760551015691,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.35200857176058736,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "f9933fcc10d28c28bd3415dfa0196613ed4c3bf4068c46bf82c08223062ca72e",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0695348887585618,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "6666a33055b3514654cd7238cb165fe2279e64bede5b7de86dab1bdd8d85392d",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "rectangle_rot-B": {
+    "common_fluid_area": 0.8908,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 28,
+        "right": 28,
+        "shared": 28
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 105,
+        "right": 105,
+        "shared": 105
+      },
+      "edges": {
+        "fraction_smaller": 0.04847645429362881,
+        "left": 2166,
+        "right": 2286,
+        "shared": 105
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 28,
+        "right": 28,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1159,
+        "right": 1239,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 64,
+        "right": 68,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1409,
+        "right": 1489,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.13870541611624834,
+        "left": 757,
+        "right": 797,
+        "shared": 105
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0567778566359118,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0018052878319759643,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.27235008333628846,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "066331b731d6b7f9b9656f441f2c683c607c31abb08bd73473fc8d3a9025521b",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0481695575934757,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "3bb03ed087cad5cb84ea9c1de6419f119b5601386cf0e2c162830edf4730523a",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "rectangle_rot-C": {
+    "common_fluid_area": 0.8908,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 28,
+        "right": 40,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.047619047619047616,
+        "left": 105,
+        "right": 115,
+        "shared": 5
+      },
+      "edges": {
+        "fraction_smaller": 0.0023084025854108957,
+        "left": 2166,
+        "right": 2291,
+        "shared": 5
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 28,
+        "right": 40,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1159,
+        "right": 1216,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 64,
+        "right": 92,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1409,
+        "right": 1489,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.015852047556142668,
+        "left": 757,
+        "right": 802,
+        "shared": 12
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0567778566359118,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0036363096538338273,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.2691528027076021,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "066331b731d6b7f9b9656f441f2c683c607c31abb08bd73473fc8d3a9025521b",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.390021840714111,
+    "median_wall_ratio": 1.444444444444443,
+    "physical_match": true,
+    "right": "ec9444c5a0ead36beb27920ffc6a045b5fcb8e80b47ea57467137e4e660c120c",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "rectangle_rot-R": {
+    "common_fluid_area": 0.8908,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 0.0,
+        "left": 28,
+        "right": 56,
+        "shared": 0
+      },
+      "boundary": {
+        "fraction_smaller": 0.0,
+        "left": 105,
+        "right": 210,
+        "shared": 0
+      },
+      "edges": {
+        "fraction_smaller": 0.0,
+        "left": 2166,
+        "right": 8559,
+        "shared": 0
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 28,
+        "right": 56,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1159,
+        "right": 5176,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 64,
+        "right": 120,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1409,
+        "right": 5636,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 1.0,
+        "left": 757,
+        "right": 2923,
+        "shared": 757
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 4.0,
+    "edges_changed_on_shared_nodes": 2166,
+    "element_h_wasserstein_m": 0.018611498932365234,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.21904757597479993,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "066331b731d6b7f9b9656f441f2c683c607c31abb08bd73473fc8d3a9025521b",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 2.0000000000000018,
+    "median_wall_ratio": 2.0000000000000013,
+    "physical_match": true,
+    "right": "8fba6e0508bef340aab36cb52563387e01966100f8eef7e47d153335a9fd2792",
+    "same_body_segments": false,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": false,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": true,
+      "unseen_mesh_candidate": false,
+      "wall_layout": false
+    },
+    "vertex_motion": null
+  },
+  "rounded-B": {
+    "common_fluid_area": 0.8905810283292969,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 80,
+        "right": 80,
+        "shared": 80
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 169,
+        "right": 169,
+        "shared": 169
+      },
+      "edges": {
+        "fraction_smaller": 0.05408,
+        "left": 3125,
+        "right": 3365,
+        "shared": 169
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 80,
+        "right": 80,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1694,
+        "right": 1838,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 142,
+        "right": 152,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 2027,
+        "right": 2187,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.15391621129326047,
+        "left": 1098,
+        "right": 1178,
+        "shared": 169
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.0789343857918106,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0015192394331859024,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.335879133012788,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "4433f84576d2112c026f90f238f6225d4e27e027890efbd7181983044cd429b9",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0188776291262711,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "46eff41580eb6015952fc6a24e7d427f962957e789761e66e8caa4e31c690455",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  },
+  "square-B": {
+    "common_fluid_area": 0.892,
+    "counts": {
+      "body_segments": {
+        "fraction_smaller": 1.0,
+        "left": 36,
+        "right": 36,
+        "shared": 36
+      },
+      "boundary": {
+        "fraction_smaller": 1.0,
+        "left": 119,
+        "right": 119,
+        "shared": 119
+      },
+      "edges": {
+        "fraction_smaller": 0.04470323065364388,
+        "left": 2662,
+        "right": 2764,
+        "shared": 119
+      },
+      "first_layer": {
+        "fraction_smaller": 0.0,
+        "left": 36,
+        "right": 36,
+        "shared": 0
+      },
+      "interior": {
+        "fraction_smaller": 0.0,
+        "left": 1462,
+        "right": 1532,
+        "shared": 0
+      },
+      "obstacle_adjacent": {
+        "fraction_smaller": 0.0,
+        "left": 81,
+        "right": 88,
+        "shared": 0
+      },
+      "triangles": {
+        "fraction_smaller": 0.0,
+        "left": 1735,
+        "right": 1803,
+        "shared": 0
+      },
+      "vertices": {
+        "fraction_smaller": 0.12837108953613807,
+        "left": 927,
+        "right": 961,
+        "shared": 119
+      }
+    },
+    "criteria": {
+      "match_ulps": 256,
+      "max_cell_share": 0.01,
+      "max_density_ratio": 1.25,
+      "max_wall_ratio": 1.35,
+      "min_interior_motion": 0.8,
+      "refinement_factor": 1.5
+    },
+    "density_ratio": 1.039193083573487,
+    "edges_changed_on_shared_nodes": 0,
+    "element_h_wasserstein_m": 0.0016890386470426668,
+    "excluded": [
+      0.0,
+      0.0
+    ],
+    "interior_degree_wasserstein": 0.34199865948590114,
+    "interior_triangle_jaccard_change": 1.0,
+    "left": "0813ead084c8760f9a95e63c940cc8dceb586fec73334aa3d18144f9a56634af",
+    "match_tolerance_m": 1.2505552149377764e-13,
+    "median_height_ratio": 1.0817111262134869,
+    "median_wall_ratio": 1.0,
+    "physical_match": true,
+    "right": "681904814f17447861e3b315283bffd202076fa256d09f674984ba767cedc0ae",
+    "same_body_segments": true,
+    "same_indexed_triangles": false,
+    "same_oriented_connectivity": false,
+    "same_polygon": true,
+    "screen": {
+      "boundary_approximation": false,
+      "interior_layout": true,
+      "isolated_interior_motion": false,
+      "localized_wall_motion": false,
+      "spatial_refinement": false,
+      "unseen_mesh_candidate": true,
+      "wall_layout": true
+    },
+    "vertex_motion": null
+  }
+}

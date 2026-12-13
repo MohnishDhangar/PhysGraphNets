@@ -1,0 +1,16 @@
+{
+    "ab_current_changes": [],
+    "ab_historical_package": "3ee523fe1e45f8e5907d71687b971ebcc13e6eddebb3c763e4acc0c0737fe18b",
+    "ab_implementation": "41cbc1e508c1dc9ecbb5ed14201459c5b133fe64",
+    "ab_runtime_source_id": "98794cc635deb7949fa896154e193a37a8876eb2a0a30f9e0f5045875d611aa4",
+    "ab_source_count": 95,
+    "base": "cb5828d83f6eac927233017adc4b6a78286c1b4f",
+    "campaign_ref": "refs/remotes/origin/research/phase-b2-numerical-campaign",
+    "campaign_tip": null,
+    "delivery_count": 47,
+    "execution_binding": "UNVERIFIED",
+    "policy_change": false,
+    "roadmap": "9837449e64960faef480147aaae8e70173d0295d",
+    "schema": "c0-source-comparison/1",
+    "supplied_commit": null
+}

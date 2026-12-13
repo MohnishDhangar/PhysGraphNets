@@ -1,0 +1,481 @@
+{
+  "case": "time-linear quadratic velocity, affine pressure, natural traction, rest start",
+  "code": {
+    "src/physgraph/general/manufactured.py": "2485d39cc0ee32b272cb5f087e0d0500495daaf12906d33c7c5ea05e265dfdda",
+    "src/physgraph/general/temporal.py": "f16a1665b3e6f06c624117fbe15a0e5e31eb206a591fa746a9016201af83b9ba",
+    "tests/general/test_pipeline.py": "5afe9798aea9564c80e656d0e79880208308e68023c7dcda2267e93811336621"
+  },
+  "gmsh": "4.15.2",
+  "max_abs": {
+    "flux": 2.0920760885115557e-17,
+    "moment": 9.454242944073599e-17,
+    "momentum": 2.7755575615628914e-17,
+    "pressure": 1.214306433183765e-17,
+    "trace": 0.0,
+    "viscous": 3.131175874138137e-16,
+    "weak": 1.0578797583463446e-16
+  },
+  "python": "3.12.13",
+  "results": {
+    "circle": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 8.056977394282905e-18,
+          "moment": 9.75781955236954e-18,
+          "momentum": 1.474514954580286e-17,
+          "pressure": 8.673617379884035e-19,
+          "trace": 0.0,
+          "viscous": 1.2240642527361345e-16,
+          "weak": 7.132152365023204e-17
+        },
+        "mesh_id": "d90bd7a5e02f975056e0a4aaf738e5556a8e7fd584af59dcbd879ae4a599d82c",
+        "receipt": {
+          "reference_id": "075fc039908739b3dfba86e784f64251277c4b2ada0e3fe3f09d83b58e378931",
+          "trajectory_id": "e365fb2cfa4df0c2b9e188b4ed42f714389cbd6201c86b55966325f169a550a3"
+        },
+        "triangles": 1763
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 2.0920760885115557e-17,
+          "moment": 4.4885969940899884e-17,
+          "momentum": 1.9081958235744878e-17,
+          "pressure": 0.0,
+          "trace": 0.0,
+          "viscous": 7.686993402922226e-17,
+          "weak": 9.235331607481319e-17
+        },
+        "mesh_id": "d90bd7a5e02f975056e0a4aaf738e5556a8e7fd584af59dcbd879ae4a599d82c",
+        "receipt": {
+          "reference_id": "dd4076ae2cc36cd317c37b2b167a5b195a9d6291e123c8ae4eb1600a8306f021",
+          "trajectory_id": "f2114d6f7fb5d80474cd29c7877a7e34f31df2515f98c3a5d598482730ba95b2"
+        },
+        "triangles": 1763
+      }
+    ],
+    "concave": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 1.4670610646444482e-17,
+          "moment": 1.1926223897340549e-17,
+          "momentum": 2.2551405187698492e-17,
+          "pressure": 3.469446951953614e-18,
+          "trace": 0.0,
+          "viscous": 1.960237527853792e-16,
+          "weak": 8.176980074826145e-17
+        },
+        "mesh_id": "932f86e7a1fe9cb1d25305c59e620a74ee47c07b0a2c1160f435f025e3d68acf",
+        "receipt": {
+          "reference_id": "7beb9d99792699f496faec843de9154ebf0c553623a874e6c24648a6ec4c225f",
+          "trajectory_id": "8224dbc519d633d4b1517ced9226f364819a24d1a72848d5664f96e98fd30e0e"
+        },
+        "triangles": 2074
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 1.5226264259843303e-17,
+          "moment": 3.599551212651875e-17,
+          "momentum": 2.168404344971009e-17,
+          "pressure": 4.336808689942018e-18,
+          "trace": 0.0,
+          "viscous": 3.131175874138137e-16,
+          "weak": 1.0504397755658237e-16
+        },
+        "mesh_id": "932f86e7a1fe9cb1d25305c59e620a74ee47c07b0a2c1160f435f025e3d68acf",
+        "receipt": {
+          "reference_id": "f1e6bd01201753d509e2a1463638dd3aacf669302df40db747e3c139669e7785",
+          "trajectory_id": "1765ccfc4c85422e4a049d4686b161e6789c68c7806a64777a6c1b7462efa3b3"
+        },
+        "triangles": 2074
+      }
+    ],
+    "ellipse": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 7.972909374267916e-18,
+          "moment": 8.023096076392733e-18,
+          "momentum": 1.3877787807814457e-17,
+          "pressure": 5.204170427930421e-18,
+          "trace": 0.0,
+          "viscous": 6.440160904563896e-17,
+          "weak": 7.557883957613397e-17
+        },
+        "mesh_id": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+        "receipt": {
+          "reference_id": "5f5b91af31104942755e340a78610cd067906acb5ff47a65531cbc4afbf42eb3",
+          "trajectory_id": "cafd1f3ba5958477108fb8a708f84a4b7d0b02a7d6740abd49965acbfa901e4f"
+        },
+        "triangles": 1814
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 2.5743448849426323e-18,
+          "moment": 5.637851296924623e-18,
+          "momentum": 1.7520452997481575e-17,
+          "pressure": 4.7704895589362195e-18,
+          "trace": 0.0,
+          "viscous": 3.0357660829594124e-17,
+          "weak": 9.491377969074986e-17
+        },
+        "mesh_id": "a88cda7e1b09cb1beb3ac1e327b80d64f38c8146d384119ea2d74850277ba904",
+        "receipt": {
+          "reference_id": "35910ff5fc6c7d16baf6db658ce2798e49a0f5aeb18928d4a797485209bcc520",
+          "trajectory_id": "88228804db9ae410f55c7400bf24cf86e2f5d0bec66a64568254925873d3482c"
+        },
+        "triangles": 1814
+      }
+    ],
+    "ellipse_rot": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 9.054252810556437e-19,
+          "moment": 1.0842021724855044e-17,
+          "momentum": 1.9081958235744878e-17,
+          "pressure": 4.336808689942018e-18,
+          "trace": 0.0,
+          "viscous": 8.890457814381136e-18,
+          "weak": 7.23148534242272e-17
+        },
+        "mesh_id": "cf06fcf064dc7835e72724f5755801bb6a30d77fa337f3002ff9314e283a125d",
+        "receipt": {
+          "reference_id": "5b707b2fb6a2866beef388914003effeabcd4d348d6dfe5d728e521d92a5a4c8",
+          "trajectory_id": "76ed4a86db77f4e1abee81ef7ff8fd62ab493fe9a5749585b4b386130f785c1e"
+        },
+        "triangles": 1664
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 9.75437848102132e-18,
+          "moment": 3.122502256758253e-17,
+          "momentum": 2.42861286636753e-17,
+          "pressure": 3.469446951953614e-18,
+          "trace": 0.0,
+          "viscous": 5.898059818321144e-17,
+          "weak": 9.2670108729116e-17
+        },
+        "mesh_id": "cf06fcf064dc7835e72724f5755801bb6a30d77fa337f3002ff9314e283a125d",
+        "receipt": {
+          "reference_id": "c6bb9d3769767814880f24c8c3b76f9904cd1374a21ce8129d03ea085fa75718",
+          "trajectory_id": "ab5cec69cd8e2fc1c4cb468ccfd195798746346afe5b65cc2969e159a1ec0527"
+        },
+        "triangles": 1664
+      }
+    ],
+    "harmonic": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 4.2840808889754375e-18,
+          "moment": 7.37257477290143e-18,
+          "momentum": 1.3877787807814457e-17,
+          "pressure": 3.903127820947816e-18,
+          "trace": 0.0,
+          "viscous": 1.0191500421363742e-17,
+          "weak": 7.435375190587523e-17
+        },
+        "mesh_id": "e7fbce2adc47f0945e9ebe8dfe888a8f46977eeaf6f7d1ddb1cda3877063f809",
+        "receipt": {
+          "reference_id": "96c49be86e766ab68dea6949ce2f53341a16b0669f42c8f226315b64099175ea",
+          "trajectory_id": "4c1f7b18533f4ff9ffe6a7d23838433e10962af3317fa74b95c612c4eac0e245"
+        },
+        "triangles": 1874
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 3.322486735604993e-19,
+          "moment": 1.2793585635328952e-17,
+          "momentum": 1.734723475976807e-17,
+          "pressure": 7.37257477290143e-18,
+          "trace": 0.0,
+          "viscous": 1.3227266504323154e-16,
+          "weak": 9.33135350590207e-17
+        },
+        "mesh_id": "e7fbce2adc47f0945e9ebe8dfe888a8f46977eeaf6f7d1ddb1cda3877063f809",
+        "receipt": {
+          "reference_id": "e6748da4b047f92de91cab760af2a68352138df2a97b8c71514420cd16798061",
+          "trajectory_id": "1a53471eba394965cd319cfcd2288a707fe17aa8aa960484c7e73a2f4ce401f8"
+        },
+        "triangles": 1874
+      }
+    ],
+    "hexagon": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 6.4374503991326826e-18,
+          "moment": 2.5370330836160804e-17,
+          "momentum": 1.734723475976807e-17,
+          "pressure": 4.336808689942018e-19,
+          "trace": 0.0,
+          "viscous": 1.6111244283134596e-16,
+          "weak": 6.693471329337484e-17
+        },
+        "mesh_id": "f03097bed63bd26f07961e834dcbf091a781f6fb234ce4265ff371134a13b5e2",
+        "receipt": {
+          "reference_id": "acb4b9a7fb261b3597fb273bc14830b71a24f262c9beca2c9b75c2bf5632ab84",
+          "trajectory_id": "d244578af280e00d74ff115cf524257aa76000e1544c3378dda8d6625022f87f"
+        },
+        "triangles": 1618
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 1.582257545471033e-18,
+          "moment": 1.6046192152785466e-17,
+          "momentum": 2.2551405187698492e-17,
+          "pressure": 5.204170427930421e-18,
+          "trace": 0.0,
+          "viscous": 1.2880321809127793e-16,
+          "weak": 7.946193767291985e-17
+        },
+        "mesh_id": "f03097bed63bd26f07961e834dcbf091a781f6fb234ce4265ff371134a13b5e2",
+        "receipt": {
+          "reference_id": "ae6e35248cc86b58b9090f214f28b9e6f5a7e9094de15796202ef106750151e3",
+          "trajectory_id": "70e60f936e470d76025db95f8fae4b0b98c6176f346c3b53d4863af3d8134acf"
+        },
+        "triangles": 1618
+      }
+    ],
+    "naca0012": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 2.6345901033160944e-18,
+          "moment": 4.92227786308419e-17,
+          "momentum": 1.3877787807814457e-17,
+          "pressure": 1.214306433183765e-17,
+          "trace": 0.0,
+          "viscous": 2.4448758989548125e-16,
+          "weak": 7.797729946376236e-17
+        },
+        "mesh_id": "7a9a6d5b435209b837583b0d6f4c47aa9cfd1b2bfcf95bab0c97f1f5e73cebd3",
+        "receipt": {
+          "reference_id": "e69e1ab8712852b28496e8be430709ead18c5bf02ef7c7ff5dc5f506b6d17317",
+          "trajectory_id": "d6f8606da55b4f8026dc45bb5f265cec64d3bd78c7e00ab4ade288321986684a"
+        },
+        "triangles": 1615
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 1.4977024815113725e-17,
+          "moment": 2.168404344971009e-18,
+          "momentum": 1.6479873021779667e-17,
+          "pressure": 4.336808689942018e-18,
+          "trace": 0.0,
+          "viscous": 1.4300626655083803e-16,
+          "weak": 9.226834727015793e-17
+        },
+        "mesh_id": "7a9a6d5b435209b837583b0d6f4c47aa9cfd1b2bfcf95bab0c97f1f5e73cebd3",
+        "receipt": {
+          "reference_id": "2ab92e3fa8f7878a0fb6759b9fc49610966599c5bd4dcb315eb27bb95be69558",
+          "trajectory_id": "99545d9b304c2e63584f2610dc67db88f7f65d4a7791a09f34c8e791087493be"
+        },
+        "triangles": 1615
+      }
+    ],
+    "polyline": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 6.083390627180385e-18,
+          "moment": 1.235990476633475e-17,
+          "momentum": 1.8214596497756474e-17,
+          "pressure": 1.734723475976807e-18,
+          "trace": 0.0,
+          "viscous": 1.9081958235744878e-17,
+          "weak": 7.424886964044801e-17
+        },
+        "mesh_id": "67f015c67e8742d706cadd3cca1942e2026a70a5500c9208c8033085595c5f8b",
+        "receipt": {
+          "reference_id": "4c2d6bb9766d99673aadcf962fcdfc758ae3f45b4604d37dec207bda5062642e",
+          "trajectory_id": "a156db64f74267e471c2bd24978b2e1fa930720ef8c9fce4004bcd666c95ce35"
+        },
+        "triangles": 1782
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 6.761016984983825e-18,
+          "moment": 2.42861286636753e-17,
+          "momentum": 2.42861286636753e-17,
+          "pressure": 8.673617379884035e-19,
+          "trace": 0.0,
+          "viscous": 1.1709383462843448e-17,
+          "weak": 9.049186772059122e-17
+        },
+        "mesh_id": "67f015c67e8742d706cadd3cca1942e2026a70a5500c9208c8033085595c5f8b",
+        "receipt": {
+          "reference_id": "cbcc2ed7ea7a5223eaaf390f88db362eaafced9074185be10e7aeab28274448d",
+          "trajectory_id": "21b981a7cbc6066906ba3c8252461634a2591da0339454d40d5092dc7da29a93"
+        },
+        "triangles": 1782
+      }
+    ],
+    "rectangle": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 2.6359665318553827e-18,
+          "moment": 7.611099250848241e-17,
+          "momentum": 1.5178830414797062e-17,
+          "pressure": 2.168404344971009e-18,
+          "trace": 0.0,
+          "viscous": 1.3162214373974024e-16,
+          "weak": 7.450239526788576e-17
+        },
+        "mesh_id": "f9933fcc10d28c28bd3415dfa0196613ed4c3bf4068c46bf82c08223062ca72e",
+        "receipt": {
+          "reference_id": "48d9b13ac6452af5d3e10c3122701ea0610d4c643b613cbb55f8b3f4ad250dac",
+          "trajectory_id": "a92a5347b8fbcc98cf4c005e317c2b23ad84d92afecef0aa3f444c73a0b32594"
+        },
+        "triangles": 2171
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 1.3400061225563031e-17,
+          "moment": 9.454242944073599e-17,
+          "momentum": 1.9081958235744878e-17,
+          "pressure": 1.3010426069826053e-18,
+          "trace": 0.0,
+          "viscous": 7.43762690325056e-17,
+          "weak": 9.633654476934396e-17
+        },
+        "mesh_id": "f9933fcc10d28c28bd3415dfa0196613ed4c3bf4068c46bf82c08223062ca72e",
+        "receipt": {
+          "reference_id": "36cea1f21e50764141858e3a92aa723437fa17274082053ecc3cbe220781fff1",
+          "trajectory_id": "409245d5fc1f0cd6464fbf892abe16f7b289262cc2a6a4a7db13c35225fb093c"
+        },
+        "triangles": 2171
+      }
+    ],
+    "rectangle_rot": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 1.6579822909555675e-17,
+          "moment": 1.6046192152785466e-17,
+          "momentum": 1.5612511283791264e-17,
+          "pressure": 1.734723475976807e-18,
+          "trace": 0.0,
+          "viscous": 8.478460988836645e-17,
+          "weak": 6.197424186168652e-17
+        },
+        "mesh_id": "066331b731d6b7f9b9656f441f2c683c607c31abb08bd73473fc8d3a9025521b",
+        "receipt": {
+          "reference_id": "c8258e57c9277a08bb0cc34e28411d9a65c6c8840ac6137be263436275fdd852",
+          "trajectory_id": "b34880f8df2c3c7199ef3f397f3581817b01f1e959be43a3a888eaa0cbf8ff45"
+        },
+        "triangles": 1409
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 1.081152853875389e-17,
+          "moment": 1.1709383462843448e-17,
+          "momentum": 2.7755575615628914e-17,
+          "pressure": 1.734723475976807e-18,
+          "trace": 0.0,
+          "viscous": 1.2750217548429532e-16,
+          "weak": 7.99984908281423e-17
+        },
+        "mesh_id": "066331b731d6b7f9b9656f441f2c683c607c31abb08bd73473fc8d3a9025521b",
+        "receipt": {
+          "reference_id": "61ce9d401d0031e0e2ac47c09bf99508d5b75d4aecf8d19ccd07bdf871488016",
+          "trajectory_id": "e0161608ad660a060e759ff5b5a9044f940d5f031463b8ed3aa26fcea62695e9"
+        },
+        "triangles": 1409
+      }
+    ],
+    "rounded": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 5.037728453794951e-19,
+          "moment": 7.15573433840433e-18,
+          "momentum": 1.5612511283791264e-17,
+          "pressure": 3.903127820947816e-18,
+          "trace": 0.0,
+          "viscous": 4.683753385137379e-17,
+          "weak": 7.923910623516158e-17
+        },
+        "mesh_id": "4433f84576d2112c026f90f238f6225d4e27e027890efbd7181983044cd429b9",
+        "receipt": {
+          "reference_id": "5185992407d84dba33253818332560e8ad6d46df961f7417ccd8c6ec83e04700",
+          "trajectory_id": "28ec85e9d8c93599910c50b5507384c3c59e2b4586d2d02ad084ace71a1a1fa8"
+        },
+        "triangles": 2027
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 9.870898450827989e-18,
+          "moment": 2.6020852139652106e-18,
+          "momentum": 2.42861286636753e-17,
+          "pressure": 6.938893903907228e-18,
+          "trace": 0.0,
+          "viscous": 6.830473686658678e-17,
+          "weak": 1.0578797583463446e-16
+        },
+        "mesh_id": "4433f84576d2112c026f90f238f6225d4e27e027890efbd7181983044cd429b9",
+        "receipt": {
+          "reference_id": "e3b14fdfc915c7621121a390e91fa474fbf62918a23b12a3912134c2b92c2c75",
+          "trajectory_id": "25eafc411eb13f502d7cffd7005f33111e8d263f915929a8e24708ba05aae1b4"
+        },
+        "triangles": 2027
+      }
+    ],
+    "square": [
+      {
+        "dt_s": 0.0025,
+        "max_abs": {
+          "flux": 4.9737774662772516e-18,
+          "moment": 3.5561831257524545e-17,
+          "momentum": 1.4386007576167037e-17,
+          "pressure": 3.0357660829594124e-18,
+          "trace": 0.0,
+          "viscous": 7.611099250848241e-17,
+          "weak": 6.63211618157989e-17
+        },
+        "mesh_id": "0813ead084c8760f9a95e63c940cc8dceb586fec73334aa3d18144f9a56634af",
+        "receipt": {
+          "reference_id": "c6ec29e76e1e9fa07eda2714b660aac457e3dfd5b299c3d3ec34bb2d57d8957e",
+          "trajectory_id": "2299207159cce5bbb431b04e06e667e9dc2dde2e90c822b418b5209c7662f846"
+        },
+        "triangles": 1735
+      },
+      {
+        "dt_s": 0.003125,
+        "max_abs": {
+          "flux": 5.21772295508649e-18,
+          "moment": 7.502679033599691e-17,
+          "momentum": 1.8214596497756474e-17,
+          "pressure": 3.0357660829594124e-18,
+          "trace": 0.0,
+          "viscous": 5.941427905220564e-17,
+          "weak": 8.136980790328933e-17
+        },
+        "mesh_id": "0813ead084c8760f9a95e63c940cc8dceb586fec73334aa3d18144f9a56634af",
+        "receipt": {
+          "reference_id": "44b5aa2b310223ad8942cf49ef3154bf8cb86a3391b09d521d5cd7c5469339c4",
+          "trajectory_id": "047df92e241d4bd0c9f6f75dfbc8e8af09c09463124db4661c1fbfc9fa20bcf9"
+        },
+        "triangles": 1735
+      }
+    ]
+  },
+  "revision": "d7a026b584023a6b6146846f3bbee62014b68bd5",
+  "schema": "manufactured-export/1",
+  "training": "BLOCKED",
+  "transient_CFD": "NOT_TESTED"
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Affine Taylor-Hood topology v1",
+  "description": "Structural requirements. The Python readers also verify physical constraints, hashes and cross-field invariants.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "native-topology/1"
+    },
+    "basis": {
+      "const": "affine-P2-P1"
+    },
+    "mesh_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "geometry": {
+      "$ref": "geometry.schema.json"
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "graph.npz": {
+          "$ref": "#/$defs/file"
+        }
+      },
+      "required": [
+        "graph.npz"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "basis",
+    "mesh_id",
+    "geometry",
+    "files"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "bytes",
+        "sha256"
+      ]
+    }
+  }
+}

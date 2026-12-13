@@ -1,0 +1,17 @@
+# Leakage prevention and evidence
+
+For strict geometry holdouts the audit unions exact geometry, parent geometry, lineage, symmetry and perturbation tokens, identical outlines, common mesh IDs and similar shapes. It first unions identical requests, repeat IDs, chain IDs and predecessor links, even if an intermediate parent is absent. Transitive closure matters. If A is a rotation of B and C is a restart of B, A and C must travel together. A missing or duplicate trajectory ID, unknown assignment, inconsistent mesh metadata or absent training control is an error.
+
+The [split implementation](../../src/physgraph/general/splits.py) makes these decisions from identity records only. It stores the input catalog, seed, target proportions, near-distance threshold, assignment, components, linking witnesses and audit result. Links are a reproducible spanning forest. They need not list every matching reason for a pair. `verify_manifest` rebuilds the audit and requires an independently pinned digest. [Tests](../../tests/general/test_splits.py) exercise shuffled input order, related variants, mirrored asymmetric shapes, absent parents, repeated chains, feasible and infeasible holdouts, tampered audits and conflicting IDs.
+
+## Shape similarity
+
+Canonicalize the simple ring and sample 128 positions uniformly in arclength. Encode coordinates as a complex vector, subtract the sample centroid and normalize by the Euclidean norm. For each cyclic phase, the absolute inner product maximizes alignment over planar rotation. Repeat for the reflected and reversed curve to preserve winding. The minimum normalized RMS distance is $\sqrt{\max(0,2-2\max|\langle z,w\rangle|)}$, evaluated by circular FFT correlation. Test all distinct outline witnesses in the strict modes. This costs quadratically in unique outlines and uses no learned descriptors.
+
+A threshold of 0.035 times RMS radius is a conservative grouping heuristic for the engineering controls. It intentionally ignores translation, uniform scale, roll, reflection and orientation for screening. Similarity does not imply equivalent flow. A narrow slot, sharp trailing edge or small but consequential perturbation can defeat a sampled distance. Keep near-threshold pairs together pending review, inspect threshold sensitivity and retain explicit CAD or generator lineage. A falsely merged group sacrifices sample count. A missed relation can inflate the claimed generalization result. Keep label-derived statistics, time windows, fitted normalizers and feature selection strictly inside training after partitioning.
+
+## Historical witness
+
+The [published metadata-only experiment](evidence/historical_splits.json) uses the four original run or contract keys and sealed mesh hashes for F32, R32, F32-H1 and R32-H1. Assigning F variants to training and R variants to test failed the strict geometry audit. All four form **one** component. No unseen-geometry estimate is possible from this set.
+
+The same assignment passes the ID-level `unseen_mesh` diagnostic because it has distinct mesh hashes at matched levels of the same geometry and physical protocol. The [physical comparison](MESH_INDEPENDENCE.md) then found every first-layer cell common to each historical pair. Treat the result as interior-layout evidence only. A split pass by itself cannot certify unseen-wall performance. The all-in-one training label in the control manifest expresses membership only. No run is training-eligible.

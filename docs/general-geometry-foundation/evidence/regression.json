@@ -1,0 +1,431 @@
+{
+  "ab_checksums": 79,
+  "ab_verified": "Verified source and notebook pins, clock and run records, and ten spatial decisions.",
+  "collection": "714 tests collected in 3.60s",
+  "demo": {
+    "command": "python scripts/mesh_convergence.py --sizes 8 16 32 --output outputs/c0-final-demo",
+    "rows": [
+      {
+        "absolute_h1_seminorm": 0.43179830454946533,
+        "absolute_l2": 0.021106121433357224,
+        "case": "sine",
+        "max_nodal_error": 0.012692898198476188,
+        "nodes": 81,
+        "nx": 8,
+        "ny": 8,
+        "relative_h1_seminorm": 0.19437752943742945,
+        "relative_l2": 0.04221224286671444,
+        "relative_residual": 1.52037649843782e-15,
+        "triangles": 128
+      },
+      {
+        "absolute_h1_seminorm": 0.21753633653103002,
+        "absolute_l2": 0.005375711619015465,
+        "case": "sine",
+        "max_nodal_error": 0.0032028504475010156,
+        "nodes": 289,
+        "nx": 16,
+        "ny": 16,
+        "relative_h1_seminorm": 0.09792575656796468,
+        "relative_l2": 0.01075142323803093,
+        "relative_residual": 6.780381998417373e-15,
+        "triangles": 512
+      },
+      {
+        "absolute_h1_seminorm": 0.10897542352056583,
+        "absolute_l2": 0.0013503275995838733,
+        "case": "sine",
+        "max_nodal_error": 0.000802570576356243,
+        "nodes": 1089,
+        "nx": 32,
+        "ny": 32,
+        "relative_h1_seminorm": 0.0490561759278482,
+        "relative_l2": 0.002700655199167745,
+        "relative_residual": 3.065915158450949e-14,
+        "triangles": 2048
+      }
+    ],
+    "same_as_ab": true
+  },
+  "draft2020_12": {
+    "geometry": 55,
+    "split": 2,
+    "topology": 1,
+    "trajectory": 1,
+    "validator": "jsonschema 4.26.0"
+  },
+  "fenicsx": {
+    "command": "python scripts/compare_fenicsx.py --resolutions 4 8 --output outputs/c0-final-fenicsx",
+    "rows": [
+      {
+        "case": "variable_sine",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 4.884981308350689e-15,
+        "nodes": 25,
+        "passed": true,
+        "relative_load_difference": 5.1826257580835275e-15,
+        "relative_matrix_difference": 1.9949585386588753e-16,
+        "resolution": 4,
+        "triangles": 32
+      },
+      {
+        "case": "variable_sine",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 6.217248937900877e-15,
+        "nodes": 81,
+        "passed": true,
+        "relative_load_difference": 2.0686363230542737e-16,
+        "relative_matrix_difference": 2.225635243077797e-16,
+        "resolution": 8,
+        "triangles": 128
+      },
+      {
+        "case": "affine_diffusion",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 3.3306690738754696e-16,
+        "nodes": 25,
+        "passed": true,
+        "relative_load_difference": 1.8385613884103543e-16,
+        "relative_matrix_difference": 1.9670845375185392e-16,
+        "resolution": 4,
+        "triangles": 32
+      },
+      {
+        "case": "affine_diffusion",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 1.7763568394002505e-15,
+        "nodes": 81,
+        "passed": true,
+        "relative_load_difference": 7.934643433823591e-17,
+        "relative_matrix_difference": 2.777847634023688e-16,
+        "resolution": 8,
+        "triangles": 128
+      },
+      {
+        "case": "mixed_polynomial",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 2.220446049250313e-15,
+        "nodes": 25,
+        "passed": true,
+        "relative_load_difference": 5.795766354043183e-16,
+        "relative_matrix_difference": 2.8159056500946525e-16,
+        "resolution": 4,
+        "triangles": 32
+      },
+      {
+        "case": "mixed_polynomial",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 6.217248937900877e-15,
+        "nodes": 81,
+        "passed": true,
+        "relative_load_difference": 5.428312916771269e-16,
+        "relative_matrix_difference": 2.399695588556595e-16,
+        "resolution": 8,
+        "triangles": 128
+      },
+      {
+        "case": "annulus_dirichlet",
+        "max_boundary_error": 2.220446049250313e-16,
+        "max_nodal_difference": 2.220446049250313e-15,
+        "nodes": 160,
+        "passed": true,
+        "relative_load_difference": 1.555558724630319e-17,
+        "relative_matrix_difference": 3.1787884966597564e-16,
+        "resolution": 4,
+        "triangles": 256
+      },
+      {
+        "case": "annulus_dirichlet",
+        "max_boundary_error": 2.220446049250313e-16,
+        "max_nodal_difference": 4.440892098500626e-15,
+        "nodes": 576,
+        "passed": true,
+        "relative_load_difference": 7.964642182219575e-18,
+        "relative_matrix_difference": 3.1239529601600045e-16,
+        "resolution": 8,
+        "triangles": 1024
+      },
+      {
+        "case": "annulus_inner_neumann",
+        "max_boundary_error": 2.220446049250313e-16,
+        "max_nodal_difference": 5.995204332975845e-15,
+        "nodes": 160,
+        "passed": true,
+        "relative_load_difference": 2.9407368192015094e-16,
+        "relative_matrix_difference": 3.1787884966597564e-16,
+        "resolution": 4,
+        "triangles": 256
+      },
+      {
+        "case": "annulus_inner_neumann",
+        "max_boundary_error": 2.220446049250313e-16,
+        "max_nodal_difference": 1.0658141036401503e-14,
+        "nodes": 576,
+        "passed": true,
+        "relative_load_difference": 2.7828184136750075e-16,
+        "relative_matrix_difference": 3.1239529601600045e-16,
+        "resolution": 8,
+        "triangles": 1024
+      },
+      {
+        "case": "annulus_outer_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 9.769962616701378e-15,
+        "nodes": 160,
+        "passed": true,
+        "relative_load_difference": 3.7801707575927257e-16,
+        "relative_matrix_difference": 3.1787884966597564e-16,
+        "resolution": 4,
+        "triangles": 256
+      },
+      {
+        "case": "annulus_outer_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 1.1324274851176597e-14,
+        "nodes": 576,
+        "passed": true,
+        "relative_load_difference": 2.9606120731595165e-16,
+        "relative_matrix_difference": 3.1239529601600045e-16,
+        "resolution": 8,
+        "triangles": 1024
+      },
+      {
+        "case": "cylinder_dirichlet",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 4.218847493575595e-15,
+        "nodes": 160,
+        "passed": true,
+        "relative_load_difference": 1.4195084375639144e-16,
+        "relative_matrix_difference": 3.858729105679682e-16,
+        "resolution": 4,
+        "triangles": 256
+      },
+      {
+        "case": "cylinder_dirichlet",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 6.8833827526759706e-15,
+        "nodes": 576,
+        "passed": true,
+        "relative_load_difference": 6.425066599648398e-17,
+        "relative_matrix_difference": 3.7338549067493865e-16,
+        "resolution": 8,
+        "triangles": 1024
+      },
+      {
+        "case": "cylinder_cylinder_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 5.995204332975845e-15,
+        "nodes": 160,
+        "passed": true,
+        "relative_load_difference": 1.5328517645723046e-16,
+        "relative_matrix_difference": 3.858729105679682e-16,
+        "resolution": 4,
+        "triangles": 256
+      },
+      {
+        "case": "cylinder_cylinder_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 1.2212453270876722e-14,
+        "nodes": 576,
+        "passed": true,
+        "relative_load_difference": 7.899661011489898e-17,
+        "relative_matrix_difference": 3.7338549067493865e-16,
+        "resolution": 8,
+        "triangles": 1024
+      },
+      {
+        "case": "cylinder_outer_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 1.865174681370263e-14,
+        "nodes": 160,
+        "passed": true,
+        "relative_load_difference": 4.798718198033027e-16,
+        "relative_matrix_difference": 3.858729105679682e-16,
+        "resolution": 4,
+        "triangles": 256
+      },
+      {
+        "case": "cylinder_outer_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 3.064215547965432e-14,
+        "nodes": 576,
+        "passed": true,
+        "relative_load_difference": 4.518042907060271e-16,
+        "relative_matrix_difference": 3.7338549067493865e-16,
+        "resolution": 8,
+        "triangles": 1024
+      },
+      {
+        "case": "airfoil_dirichlet",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 1.1546319456101628e-14,
+        "nodes": 320,
+        "passed": true,
+        "relative_load_difference": 1.973243188194028e-16,
+        "relative_matrix_difference": 5.260155280923537e-16,
+        "resolution": 4,
+        "triangles": 512
+      },
+      {
+        "case": "airfoil_dirichlet",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 3.2862601528904634e-14,
+        "nodes": 1152,
+        "passed": true,
+        "relative_load_difference": 1.1004903070042824e-16,
+        "relative_matrix_difference": 4.162380590127277e-16,
+        "resolution": 8,
+        "triangles": 2048
+      },
+      {
+        "case": "airfoil_airfoil_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 7.072120666862247e-14,
+        "nodes": 320,
+        "passed": true,
+        "relative_load_difference": 1.980473858036538e-16,
+        "relative_matrix_difference": 5.260155280923537e-16,
+        "resolution": 4,
+        "triangles": 512
+      },
+      {
+        "case": "airfoil_airfoil_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 1.850741782050136e-13,
+        "nodes": 1152,
+        "passed": true,
+        "relative_load_difference": 1.1257840810706869e-16,
+        "relative_matrix_difference": 4.162380590127277e-16,
+        "resolution": 8,
+        "triangles": 2048
+      },
+      {
+        "case": "airfoil_farfield_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 2.1316282072803006e-14,
+        "nodes": 320,
+        "passed": true,
+        "relative_load_difference": 2.7594885328415223e-16,
+        "relative_matrix_difference": 5.260155280923537e-16,
+        "resolution": 4,
+        "triangles": 512
+      },
+      {
+        "case": "airfoil_farfield_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 7.549516567451064e-14,
+        "nodes": 1152,
+        "passed": true,
+        "relative_load_difference": 3.9793101668186393e-16,
+        "relative_matrix_difference": 4.162380590127277e-16,
+        "resolution": 8,
+        "triangles": 2048
+      },
+      {
+        "case": "mixed_sine_right",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 4.440892098500626e-15,
+        "nodes": 25,
+        "passed": true,
+        "relative_load_difference": 2.233955448300253e-16,
+        "relative_matrix_difference": 2.8159056500946525e-16,
+        "resolution": 4,
+        "triangles": 32
+      },
+      {
+        "case": "mixed_sine_right",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 8.881784197001252e-15,
+        "nodes": 81,
+        "passed": true,
+        "relative_load_difference": 2.073274760335012e-16,
+        "relative_matrix_difference": 2.399695588556595e-16,
+        "resolution": 8,
+        "triangles": 128
+      },
+      {
+        "case": "mixed_sine_left",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 3.1086244689504383e-15,
+        "nodes": 25,
+        "passed": true,
+        "relative_load_difference": 3.6101222519480927e-16,
+        "relative_matrix_difference": 2.8159056500946525e-16,
+        "resolution": 4,
+        "triangles": 32
+      },
+      {
+        "case": "mixed_sine_left",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 6.661338147750939e-15,
+        "nodes": 81,
+        "passed": true,
+        "relative_load_difference": 3.0470099548437555e-16,
+        "relative_matrix_difference": 2.399695588556595e-16,
+        "resolution": 8,
+        "triangles": 128
+      },
+      {
+        "case": "parametric_square_dirichlet",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 2.948752353404416e-13,
+        "nodes": 25,
+        "passed": true,
+        "relative_load_difference": 4.667392968226906e-13,
+        "relative_matrix_difference": 2.523506174122585e-16,
+        "resolution": 4,
+        "triangles": 32
+      },
+      {
+        "case": "parametric_square_dirichlet",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 2.886579864025407e-15,
+        "nodes": 81,
+        "passed": true,
+        "relative_load_difference": 2.513465701323903e-16,
+        "relative_matrix_difference": 2.3127539432693256e-16,
+        "resolution": 8,
+        "triangles": 128
+      },
+      {
+        "case": "parametric_square_right_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 2.353672812205332e-13,
+        "nodes": 25,
+        "passed": true,
+        "relative_load_difference": 4.794604538942878e-13,
+        "relative_matrix_difference": 2.523506174122585e-16,
+        "resolution": 4,
+        "triangles": 32
+      },
+      {
+        "case": "parametric_square_right_neumann",
+        "max_boundary_error": 0.0,
+        "max_nodal_difference": 2.886579864025407e-15,
+        "nodes": 81,
+        "passed": true,
+        "relative_load_difference": 2.381948724491068e-16,
+        "relative_matrix_difference": 2.3127539432693256e-16,
+        "resolution": 8,
+        "triangles": 128
+      }
+    ],
+    "status": "passed"
+  },
+  "focused": "76 passed in 14.46s",
+  "pytest": {
+    "PYTEST_ADDOPTS": "numerical-pytest.txt",
+    "command": "python -m pytest -q",
+    "exit_code": 0,
+    "reason": "No training or inference. All numerical tests included.",
+    "skips": [
+      "SKIPPED [1] tests/test_fenicsx_comparison.py:30: this test exercises the missing-dependency path",
+      "SKIPPED [8] tests/test_rocm_flow.py:14: explicit real GPU test run required",
+      "SKIPPED [1] tests/test_rocm_refactor.py:17: explicit real GPU test run required"
+    ],
+    "summary": "629 passed, 10 skipped, 75 deselected in 109.71s (0:01:49)"
+  },
+  "python": "3.12.13",
+  "revision": "d7a026b584023a6b6146846f3bbee62014b68bd5",
+  "schema": "c0-regression/1"
+}
