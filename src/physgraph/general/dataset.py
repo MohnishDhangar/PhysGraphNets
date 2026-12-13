@@ -12,7 +12,6 @@ from physgraph.fem.stokes import taylor_hood_space
 from physgraph.foundation.mixed import pack, topology, unpack
 
 from .geometry import Geometry, check, digest, encode
-from .meshing import plan
 from .quality import check_boundary, mesh_id
 from .records import array, inspect, key, seal, stage, write_json
 
@@ -32,7 +31,7 @@ KINDS = {
 
 
 def _native(mesh, g):
-    check_boundary(mesh, plan(g))
+    check_boundary(mesh, g)
     # Old graph builder also emitted case-specific scales and clocks. Keep these
     # exclusively in the trajectory contract for a reusable static graph.
     d = SimpleNamespace(
@@ -183,12 +182,29 @@ class Run:
             "incomplete boundary, load, initial or source data",
         )
         check(
-            set(p["scales"]) == {"length", "velocity"}
+            isinstance(p["scales"], dict)
+            and set(p["scales"]) == {"length", "velocity"}
             and all(
                 type(x) in (float, int) and 0 < x < np.inf
                 for x in (p["density"], p["viscosity"], *p["scales"].values())
             ),
             "invalid scales or fluid properties",
+        )
+        loads = p["loads"]
+        check(
+            isinstance(loads, dict)
+            and loads.get("estimator") == "body_laplacian_conormal"
+            and loads.get("moment") == "counterclockwise"
+            and all(loads.get(k, v) == v for k, v in p["scales"].items()),
+            "unknown load convention or inconsistent scales",
+        )
+        axes = np.asarray([loads.get(k) for k in ("drag", "lift", "origin")])
+        check(
+            axes.shape == (3, 2)
+            and axes.dtype.kind in "iuf"
+            and np.isfinite(axes).all()
+            and np.allclose(axes[:2] @ axes[:2].T, np.eye(2), atol=1e-12, rtol=0),
+            "require finite force origin and orthonormal load axes",
         )
         for record, required in [
             (self.solver, ("method", "source_id", "versions", "options")),
@@ -205,12 +221,50 @@ class Run:
             and self.recovery["mode"] in ("rest", "continuation", "restart"),
             "invalid reference or recovery kind",
         )
+        check(
+            isinstance(self.solver["versions"], dict)
+            and isinstance(self.solver["options"], dict),
+            "solver versions and options must be objects",
+        )
+        key(self.solver["source_id"])
+        key(self.provenance["source_id"])
+        key(self.provenance.get("mesh_id"))
+        for token in (
+            self.solver["method"],
+            self.recovery["chain"],
+            self.provenance["origin"],
+            self.provenance["revision"],
+            self.provenance["run_id"],
+        ):
+            check(isinstance(token, str) and token.strip(), "invalid identity label")
+        config = self.solver["options"].get("configuration", {})
+        check(
+            isinstance(config, dict)
+            and all(
+                config.get(k, v) == v
+                for k, v in (
+                    ("dt", self.dt),
+                    ("output_dt", self.output_dt),
+                    ("pressure_datum", p["pressure_datum"]),
+                    ("integrator", self.solver["method"]),
+                )
+            ),
+            "solver configuration conflicts with the run contract",
+        )
         if self.recovery["mode"] != "rest":
             key(self.recovery.get("parent_checkpoint"))
+        else:
+            check(
+                self.recovery.get("parent_checkpoint") is None,
+                "a rest start cannot reuse a checkpoint",
+            )
         check(
             isinstance(self.eligibility, dict)
             and self.eligibility
-            and set(self.eligibility.values()) <= KINDS,
+            and all(
+                isinstance(v, str) and v in KINDS for v in self.eligibility.values()
+            )
+            and self.eligibility.get("training", "BLOCKED") == "BLOCKED",
             "missing or unrecognized numerical eligibility",
         )
         encode(asdict(self))
@@ -277,7 +331,10 @@ class Series:
 
 def _load(folder, pin, graph, record, static_id):
     meta = inspect(folder, pin, REF_SCHEMA, REF_FILES)
-    run = Run(**meta["run"])
+    try:
+        run = Run(**meta["run"])
+    except (TypeError, KeyError) as e:
+        raise ValueError("incomplete run metadata") from e
     check(
         encode(meta)
         == encode(contract(run, record, static_id) | dict(files=meta["files"])),
@@ -300,7 +357,8 @@ def _load(folder, pin, graph, record, static_id):
             isinstance(diag, dict)
             and diag.get("step") == step
             and diag.get("time") == step * run.dt
-            and diag.get("metrics"),
+            and isinstance(diag.get("metrics"), dict)
+            and diag["metrics"],
             "diagnostic clock or metrics missing",
         )
         encode(diag)

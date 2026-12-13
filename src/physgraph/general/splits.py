@@ -5,7 +5,7 @@ from itertools import combinations
 
 import numpy as np
 
-from .geometry import check, digest
+from .geometry import canonical, check, digest
 from .validation import admit
 
 
@@ -40,6 +40,34 @@ class Identity:
             **kwargs,
         )
 
+    @classmethod
+    def from_reference(cls, series, g, *, condition, method, resolution, **relations):
+        """Bind a verified interval to its physical outline and original recovery chain.
+
+        Operating conditions must be catalogued independently of geometry and
+        numerical choices. A physical problem digest includes the body, so using
+        it here would incorrectly label the same inflow as an unseen condition.
+        """
+        meta = series.meta
+        record = g.resolve()
+        check(
+            meta["geometry_id"] == record["geometry_id"]
+            and meta["approximation_id"] == record["approximation_id"]
+            and meta["precision"] == "float64"
+            and condition != meta["problem_id"],
+            "incompatible reference, outline or operating condition",
+        )
+        return cls.from_geometry(
+            g,
+            trajectory=meta["trajectory_id"],
+            mesh=meta["mesh_id"],
+            chain=meta["run"]["recovery"]["chain"],
+            condition=condition,
+            method=method,
+            resolution=resolution,
+            **relations,
+        )
+
 
 MODES = (
     "geometry",
@@ -55,7 +83,7 @@ LABELS = ("train", "validation", "test")
 
 
 def _signature(outline, n=128):
-    p = np.asarray(outline, float)
+    p = canonical(outline)
     check(
         p.ndim == 2 and p.shape[1] == 2 and len(p) >= 3 and np.isfinite(p).all(),
         "require a shape witness",
@@ -89,6 +117,7 @@ def groups(records, mode="geometry", near=0.035):
     parent = {r.trajectory: r.trajectory for r in rows}
     signatures = {}
     geometry = {}
+    meshes = {}
 
     def find(k):
         while parent[k] != k:
@@ -120,12 +149,29 @@ def groups(records, mode="geometry", near=0.035):
                     r.chain,
                 ]
             )
-            and 0 < r.resolution < np.inf,
+            and type(r.resolution) in (float, int)
+            and 0 < r.resolution < np.inf
+            and all(
+                isinstance(k, str) and (not k or k.strip())
+                for k in (
+                    r.lineage,
+                    r.parent,
+                    r.symmetry,
+                    r.perturbation,
+                    r.repeat,
+                    r.predecessor,
+                )
+            ),
             "incomplete trajectory identity",
         )
         check(
             geometry.setdefault(r.geometry, r.family) == r.family,
             "geometry maps to conflicting families",
+        )
+        metadata = (r.geometry, r.method, r.resolution)
+        check(
+            meshes.setdefault(r.mesh, metadata) == metadata,
+            "same mesh has conflicting geometry, method or resolution",
         )
         # Collapse aliases and restart trees, even when intermediate parents are absent.
         tokens = [
@@ -157,6 +203,12 @@ def groups(records, mode="geometry", near=0.035):
             if x:
                 unite(r.trajectory, catalog.setdefault((kind, x), r.trajectory), kind)
         token = digest(r.outline)
+        if strict:
+            unite(
+                r.trajectory,
+                catalog.setdefault(("outline", token), r.trajectory),
+                "identical outline",
+            )
         if token not in signatures:
             signatures[token] = (r.trajectory, _signature(r.outline))
     if strict:
@@ -196,7 +248,9 @@ def audit(records, assignment, mode="geometry", near=0.035):
         elif mode == "condition":
             ok = any(p.mesh == r.mesh for p in peers)
         elif mode == "resolution":
-            ok = bool(matches) and r.resolution > max(p.resolution for p in matches)
+            ok = any(p.method == r.method for p in matches) and r.resolution > max(
+                p.resolution for p in matches
+            )
         elif mode in ("method", "unseen_mesh"):
             ok = any(
                 p.resolution == r.resolution
@@ -270,3 +324,24 @@ def manifest(
         audit=result,
     )
     return body | dict(split_id=digest(body))
+
+
+def verify_manifest(data, expected_id):
+    """Rebuild relations and require a caller-held digest outside the manifest."""
+    try:
+        records = [Identity(**row) for row in data["records"]]
+        rebuilt = manifest(
+            records,
+            data["mode"],
+            near=data["near_rms"],
+            seed=data["seed"],
+            assignment=data["assignment"],
+            ratios=data["targets"],
+        )
+    except (TypeError, KeyError) as exc:
+        raise ValueError("incomplete partition record") from exc
+    check(
+        rebuilt["split_id"] == expected_id and digest(rebuilt) == digest(data),
+        "split identity or audit mismatch",
+    )
+    return rebuilt["audit"]

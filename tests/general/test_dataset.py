@@ -32,11 +32,17 @@ def example(square, tmp_path):
             scales=dict(length=1.0, velocity=1.0),
             equation="incompressible-laplacian",
             pressure_datum="natural",
-            loads="laplacian",
+            loads=dict(
+                estimator="body_laplacian_conormal",
+                origin=[1.5, 1.5],
+                drag=[1.0, 0.0],
+                lift=[0.0, 1.0],
+                moment="counterclockwise",
+            ),
         ),
         solver=dict(
             method="test",
-            source_id="test",
+            source_id="1" * 64,
             versions={"python": "3"},
             options={"test": 1},
             precision="float64",
@@ -48,7 +54,7 @@ def example(square, tmp_path):
             run_id="a",
             revision="test",
             origin="synthetic",
-            source_id="b",
+            source_id="2" * 64,
             kind="native-fp64",
             mesh_id=link["mesh_id"],
         ),
@@ -70,6 +76,8 @@ def example(square, tmp_path):
 
 
 def test_round_trip(example, tmp_path, square):
+    from physgraph.general.splits import Identity
+
     link, run, frames = example
     m, g = square
     assert static(tmp_path, m, Geometry.restore(g.geometry), reserve=0) == link
@@ -77,6 +85,17 @@ def test_round_trip(example, tmp_path, square):
     series = open_reference(tmp_path, **receipt)
     assert not series.meta["training_eligible"] and not series.meta["restart"]
     assert np.array_equal(series.graph["pressure_cells"], m.triangles)
+    args = dict(condition="constant", method="test", resolution=1)
+    identity = Identity.from_reference(series, Geometry.restore(g.geometry), **args)
+    assert identity.trajectory == receipt["trajectory_id"] and identity.chain == "test"
+    with pytest.raises(ValueError):
+        Identity.from_reference(series, Geometry("circle", {"radius": 0.1}), **args)
+    with pytest.raises(ValueError):
+        Identity.from_reference(
+            series,
+            Geometry.restore(g.geometry),
+            **(args | dict(condition=series.meta["problem_id"])),
+        )
     assert series.graph["arcs"].shape == (64, 2)
     assert np.array_equal(
         series.graph["velocity_points"][16:],
@@ -129,6 +148,15 @@ def test_defensive(tmp_path, example):
         replace(run, dt=0.007),
         replace(run, provenance={}),
         replace(run, eligibility={}),
+        replace(run, eligibility={"training": "QUALIFIED_LOOSE"}),
+        replace(run, solver=run.solver | dict(source_id="unknown")),
+        replace(
+            run, solver=run.solver | dict(options=dict(configuration=dict(dt=1.0)))
+        ),
+        replace(
+            run,
+            physics=run.physics | dict(loads=run.physics["loads"] | dict(lift=[1, 0])),
+        ),
         replace(run, provenance=run.provenance | dict(mesh_id="z")),
         replace(run, physics=run.physics | dict(pressure_datum="mean_zero")),
         replace(run, physics=run.physics | dict(units={})),
@@ -187,4 +215,37 @@ def test_tamper(tmp_path, example):
     np.savez(file, **arrays)
     link["static_id"] = reseal(folder, file.name)
     with pytest.raises(ValueError, match="DOF"):
+        export(tmp_path, link, run, frames, reserve=0)
+
+
+def test_stable_reference_and_clock(square, example, tmp_path):
+    link, run, frames = example
+    mesh, case = square
+    first = export(tmp_path, link, run, iter(frames), reserve=0)
+    other = tmp_path / "duplicate"
+    copy = static(other, mesh, Geometry.restore(case.geometry), reserve=0)
+    assert link == copy and export(other, copy, run, iter(frames), reserve=0) == first
+    folder = other / "references" / first["trajectory_id"]
+    path = folder / "clock.npy"
+    x = np.load(path)
+    x[1] += 0.001
+    np.save(path, x)
+    with pytest.raises(ValueError, match="clock"):
+        open_reference(other, first["trajectory_id"], reseal(folder, path.name))
+
+
+@pytest.mark.parametrize("name", ["pressure_cells", "areas", "normals", "tags"])
+def test_resealed_static_corruption(name, tmp_path, example):
+    link, run, frames = example
+    folder = tmp_path / "meshes" / link["mesh_id"]
+    path = folder / "graph.npz"
+    with np.load(path) as files:
+        d = dict(files)
+    if name == "tags":
+        d[name].flat[0] = "invalid"
+    else:
+        d[name].flat[0] += 1
+    np.savez(path, **d)
+    link["static_id"] = reseal(folder, path.name)
+    with pytest.raises(ValueError, match="corrupt"):
         export(tmp_path, link, run, frames, reserve=0)

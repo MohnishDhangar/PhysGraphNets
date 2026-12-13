@@ -74,3 +74,41 @@ def test_continuation_and_hidden_parent():
     assert len(groups(rows, "unseen_mesh")[0]) == 1
     a, b = rows[:2]
     assert not audit([a, b], {"0": "train", "1": "test"}, "unseen_mesh")["passed"]
+
+
+def test_outline_alias_and_reflection():
+    import numpy as np
+
+    g = Geometry(
+        "harmonic",
+        dict(radius=0.053, coefficients=[[0.04, 0.02], [0.19, 0.02], [0.05, -0.08]]),
+    )
+    a = identity("a", g)
+    b = replace(
+        identity("b", g), family="polygon", geometry="different-analytical-definition"
+    )
+    assert len(groups([a, b])[0]) == 1
+    mirror = tuple(map(tuple, np.array(b.outline) * [-1.0, 1.0] + [0.8, 0.0]))
+    assert len(groups([a, replace(b, outline=mirror)])[0]) == 1
+
+
+def test_sealed_and_conflicts():
+    import json
+
+    from physgraph.general.splits import verify_manifest
+
+    a, b = identity("a"), identity("b")
+    m = manifest([a, b], "unseen_mesh", ratios=(0.5, 0, 0.5))
+    copy = json.loads(encode(m))
+    assert verify_manifest(copy, m["split_id"])["passed"]
+    copy["audit"]["passed"] = False
+    with pytest.raises(ValueError):
+        verify_manifest(copy, m["split_id"])
+    for field in (dict(resolution=2), dict(method="changed"), dict(geometry="changed")):
+        with pytest.raises(ValueError, match="conflicting"):
+            groups([a, replace(b, mesh=a.mesh, **field)])
+    assert not audit(
+        [a, replace(b, method="B", resolution=2)],
+        dict(a="train", b="test"),
+        "resolution",
+    )["passed"]
