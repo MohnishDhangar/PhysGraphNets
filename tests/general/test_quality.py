@@ -39,6 +39,7 @@ def test_shared(square):
         and same["counts"]["triangles"]["shared"] == 16
     )
     assert not any(same["screen"].values())
+    assert same["same_oriented_connectivity"]
     child = compare(m, g, refine(m), g, screens=screens)
     assert child["screen"]["spatial_refinement"] and child["same_polygon"]
     assert (
@@ -78,9 +79,34 @@ def test_domains(square):
 def test_corrupt(square):
     m, g = square
     for kwargs in [
+        dict(boundary=np.zeros_like(m.boundary)),
         dict(boundary_edges=m.boundary_edges[:, ::-1]),
         dict(boundary_edge_tags=np.roll(m.boundary_edge_tags, 2)),
         dict(triangles=m.triangles[:, ::-1]),
     ]:
         with pytest.raises(ValueError):
             audit(replace(m, **kwargs), g)
+
+
+def test_motion(square):
+    from physgraph.general.meshing import motion_control
+
+    m, g = square
+    m = refine(refine(m))
+    a = motion_control(m, "interior")
+    p = compare(m, g, a, g)
+    assert p["same_body_segments"] and p["same_indexed_triangles"]
+    assert p["interior_degree_wasserstein"] == 0.0
+    assert not p["screen"]["unseen_mesh_candidate"]
+    assert p["same_oriented_connectivity"]
+    with pytest.raises(ValueError):
+        motion_control(m, "other")
+
+
+def test_diagonal_flip(square):
+    m, g = square
+    t = m.triangles.copy()
+    t[:2] = [[0, 1, 4], [1, 5, 4]]
+    p = compare(m, g, replace(m, triangles=t), g)
+    assert not p["same_oriented_connectivity"]
+    assert p["edges_changed_on_shared_nodes"] == 2

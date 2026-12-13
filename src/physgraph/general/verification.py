@@ -125,6 +125,7 @@ def stokes_control(mesh):
         residual=solved.diagnostics["relative_residual"],
     )
     check(
-        max(errors.values()) <= 1.0e-8, "manufactured mixed solve failed " + str(errors)
+        np.isfinite(list(errors.values())).all() and max(errors.values()) <= 1.0e-8,
+        "manufactured mixed solve failed " + str(errors),
     )
     return errors

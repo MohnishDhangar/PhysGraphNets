@@ -34,6 +34,7 @@ class Recipe:
     speed: float = 1.0
     duration: float = 8.0
     preserve_chords: bool = False
+    subdivide: int = 1
 
     def validate(self):
         check(
@@ -46,7 +47,9 @@ class Recipe:
             and 0 <= self.smooth <= 20
             and type(self.gap_cells) is int
             and 1 <= self.gap_cells <= 64
-            and type(self.preserve_chords) is bool,
+            and type(self.preserve_chords) is bool
+            and type(self.subdivide) is int
+            and 1 <= self.subdivide <= 32,
             "invalid algorithm, smoothing or boundary policy",
         )
         sizes = [
@@ -111,7 +114,7 @@ def plan(g: Geometry, r=Recipe(), policy=Admission()):
     d = admit(g, policy)
     record = g.resolve()
     p = np.array(record["outline"])
-    (x0, y0), (x1, y1) = d["bbox"]
+    (_, y0), (x1, y1) = d["bbox"]
     w, h = d["dimensions"]
     scale = max(h, 0.4 * w)
     wall = min(scale * r.wall, d["minimum_passage"] / r.gap_cells)
@@ -134,7 +137,11 @@ def plan(g: Geometry, r=Recipe(), policy=Admission()):
     # Reject requests outside the small offline working envelope before allocating.
     check(
         np.prod(g.channel) / sizes["far"] ** 2 < 100000
-        and scale / wall < 300
+        and scale / min(wall, sizes["corner"], sizes["wake"]) < 300
+        and (wake_box[1] - wake_box[0])
+        * (wake_box[3] - wake_box[2])
+        / sizes["wake"] ** 2
+        < 100000
         and d["perimeter"] / boundary < 4096,
         "meshing budget exceeded, review clearances and sizes",
     )
@@ -142,6 +149,7 @@ def plan(g: Geometry, r=Recipe(), policy=Admission()):
     counts = np.ceil(np.linalg.norm(edge, axis=1) / boundary).astype(int)
     if r.preserve_chords:
         counts[:] = 1
+    counts *= r.subdivide
     check(counts.sum() <= 4096, "too many boundary nodes")
     ring = np.vstack(
         [
@@ -230,6 +238,7 @@ def script(case: Plan):
 
 def read(case: Plan, path):
     path = Path(path)
+    check(0 < path.stat().st_size <= 64 * 2**20, "empty or over-budget MSH file")
     with path.open("rb") as f:
         check(
             f.readline(64).strip() == b"$MeshFormat"
@@ -270,6 +279,7 @@ def generate(case: Plan, directory, tool="gmsh", timeout=60, reserve=25_000_000_
                 cwd=target,
                 env=env,
                 capture_output=True,
+                check=False,
                 text=True,
                 timeout=timeout,
             )
@@ -292,3 +302,32 @@ def generate(case: Plan, directory, tool="gmsh", timeout=60, reserve=25_000_000_
         geo_sha256=file_hash(geo),
         warnings=log[-500:],
     )
+
+
+def motion_control(mesh, region, fraction=0.32):
+    """One relaxed Laplacian sweep, confined to a chosen set of free nodes."""
+    from dataclasses import replace
+
+    from physgraph.experiments.stage3b.geometry import signed_areas
+
+    check(0 < fraction <= 0.5, "invalid relaxation")
+    check(region in ("interior", "body"), "unknown motion region")
+    body = mesh.boundary_edges[mesh.boundary_edge_tags == "obstacle"]
+    t = mesh.triangles
+    adjacent = np.zeros_like(mesh.boundary)
+    adjacent[t[np.isin(t, body).any(axis=1)]] = True
+    locked = mesh.boundary | (adjacent if region == "interior" else ~adjacent)
+    x = mesh.nodes
+    edges = np.unique(
+        np.sort(t[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1), axis=0
+    )
+    i, j = np.vstack((edges, edges[:, ::-1])).T
+    mean = (
+        np.column_stack([np.bincount(i, weights=c[j]) for c in x.T])
+        / np.bincount(i)[:, None]
+    )
+    moved = x.copy()
+    moved[~locked] += fraction * (mean - x)[~locked]
+    candidate = replace(mesh, nodes=moved)
+    signed_areas(candidate)
+    return candidate

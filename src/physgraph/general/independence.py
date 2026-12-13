@@ -58,6 +58,7 @@ class Criteria:
     max_wall_ratio: float = 1.35
     refinement_factor: float = 1.5
     match_ulps: int = 256
+    min_interior_motion: float = 0.80
 
     def validate(self):
         check(
@@ -65,7 +66,8 @@ class Criteria:
             and 1 <= self.max_density_ratio < np.inf
             and 1 <= self.max_wall_ratio < np.inf
             and 1 < self.refinement_factor < np.inf
-            and 1 <= self.match_ulps <= 4096,
+            and 1 <= self.match_ulps <= 4096
+            and 0 < self.min_interior_motion <= 1,
             "invalid comparison criteria",
         )
 
@@ -92,6 +94,58 @@ def _members(mesh, vertex_ids):
         first_layer=keys(mesh.triangles[owners]),
         interior=keys(mesh.triangles[interior]),
     ), h
+
+
+def _topology_map(left, right):
+    """Transport numbering from the directed bottom-left facet through oriented cells.
+
+    This anchored comparison covers the admitted one-channel topology. Coordinates
+    of free nodes never enter the traversal. A relabelled mesh cannot masquerade as
+    new connectivity by displacing its vertices.
+    """
+    if (len(left.nodes), len(left.triangles)) != (
+        len(right.nodes),
+        len(right.triangles),
+    ):
+        return None
+
+    def atlas(m):
+        tags = dict(
+            zip(map(tuple, m.boundary_edges), m.boundary_edge_tags, strict=True)
+        )
+        corner = np.lexsort((m.nodes[:, 1], m.nodes[:, 0]))[0]
+        root = next(e for e in tags if e[0] == corner)
+        opposite = {}
+        for i, j, k in m.triangles.tolist():
+            opposite[i, j], opposite[j, k], opposite[k, i] = k, i, j
+        return root, tags, opposite
+
+    start, first, u = atlas(left)
+    other, second, v = atlas(right)
+    ids = dict(zip(start, other, strict=True))
+    queue = [start]
+    seen = set()
+    while queue:
+        i, j = queue.pop()
+        x, y = ids[i], ids[j]
+        if first.get((i, j)) != second.get((x, y)):
+            return None
+        if (i, j) not in u:
+            if (x, y) in v:
+                return None
+            continue
+        if (i, j) in seen:
+            continue
+        k, z = u[i, j], v.get((x, y))
+        if z is None or ids.setdefault(k, z) != z:
+            return None
+        seen.update([(i, j), (j, k), (k, i)])
+        queue.extend([(k, j), (i, k)])
+    if len(set(ids.values())) != len(left.nodes) or len(seen) != 3 * len(
+        left.triangles
+    ):
+        return None
+    return np.array([ids[i] for i in range(len(ids))])
 
 
 def compare(left, a, right, b, criteria=Criteria(), screens=Screens()):
@@ -138,13 +192,44 @@ def compare(left, a, right, b, criteria=Criteria(), screens=Screens()):
         and l["status"] == r["status"] == "PASS"
     )
     balanced = max(wall, height) <= criteria.max_wall_ratio
-    inside = layout and independent("interior")
+    degrees = []
+    for m in (left, right):
+        edges = cell_sets(m)[0]
+        degrees.append(np.bincount(edges.ravel())[~m.boundary])
+    tv = float(wasserstein_distance(*degrees)) if all(d.size for d in degrees) else None
+    overlap = counts["interior"]["fraction_smaller"]
+    fixed = (
+        layout
+        and u["boundary"] == v["boundary"]
+        and u["obstacle_adjacent"] == v["obstacle_adjacent"]
+    )
+    interior_only = bool(
+        fixed and overlap is not None and 1 - overlap >= criteria.min_interior_motion
+    )
+    inside = layout and balanced and independent("interior")
+    shared_nodes = u["vertices"] & v["vertices"]
+    matched = [{e for e in row["edges"] if set(e) <= shared_nodes} for row in (u, v)]
     skin = (
         layout
         and balanced
         and independent("first_layer")
         and independent("obstacle_adjacent")
     )
+    transported = _topology_map(left, right)
+    localized = False
+    moved = None
+    if transported is not None:
+        delta = np.linalg.norm(left.nodes - right.nodes[transported], axis=1)
+        body_nodes = np.unique(left.triangles[cell_sets(left)[3]])
+        changed = np.flatnonzero(delta > tol)
+        moved = dict(vertices=len(changed), maximum_m=float(delta.max()))
+        localized = bool(
+            layout
+            and balanced
+            and changed.size
+            and np.all(np.isin(changed, body_nodes))
+            and not left.boundary[changed].any()
+        )
     coarse, fine = (l, r) if len(h) <= len(k) else (r, l)
     smaller = (
         all(
@@ -167,25 +252,38 @@ def compare(left, a, right, b, criteria=Criteria(), screens=Screens()):
         density_ratio=density,
         median_wall_ratio=wall,
         median_height_ratio=height,
+        interior_degree_wasserstein=tv,
+        edges_changed_on_shared_nodes=len(matched[0] ^ matched[1]),
+        same_indexed_triangles=bool(np.array_equal(left.triangles, right.triangles)),
+        same_oriented_connectivity=transported is not None,
+        vertex_motion=moved,
         element_h_wasserstein_m=float(wasserstein_distance(h, k)),
         interior_triangle_jaccard_change=1
         - len(u["interior"] & v["interior"])
         / max(1, len(u["interior"] | v["interior"])),
         criteria=asdict(criteria),
         screen=dict(
-            interior_layout=inside,
+            interior_layout=inside or interior_only,
+            isolated_interior_motion=interior_only,
             wall_layout=skin,
+            localized_wall_motion=localized,
             spatial_refinement=bool(
                 physical
                 and same
                 and density >= criteria.refinement_factor
                 and smaller
+                and fine["regions"]["full"]["h"]["p95"]
+                < coarse["regions"]["full"]["h"]["p95"]
+                and fine["wall_lengths"]["median"] < coarse["wall_lengths"]["median"]
                 and l["status"] == r["status"] == "PASS"
             ),
             boundary_approximation=physical
             and not same
             and density <= criteria.max_density_ratio
             and l["status"] == r["status"] == "PASS",
-            unseen_mesh_candidate=inside and skin and independent("triangles"),
+            unseen_mesh_candidate=inside
+            and skin
+            and independent("triangles")
+            and transported is None,
         ),
     )

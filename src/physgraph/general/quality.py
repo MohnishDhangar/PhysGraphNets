@@ -10,7 +10,7 @@ from physgraph.experiments.stage3b.geometry import signed_areas
 from physgraph.fem.boundary import exterior_edges
 from physgraph.mesh.quality import mesh_quality
 
-from .geometry import check, cross, encode
+from .geometry import Geometry, check, cross, encode
 from .meshing import Plan
 
 
@@ -41,8 +41,19 @@ def mesh_id(mesh):
     return h.hexdigest()
 
 
-def check_boundary(mesh, case: Plan):
+def check_boundary(mesh, case: Plan | Geometry):
     """Prove tag locations, complete directed cycles and collinear subdivision."""
+    if isinstance(case, Geometry):
+        from types import SimpleNamespace
+
+        from .validation import admit
+
+        case = SimpleNamespace(
+            length=case.channel[0],
+            height=case.channel[1],
+            geometry=case.resolve(),
+            descriptors=admit(case),
+        )
     q = mesh_quality(mesh)
     check(
         q["holes"] == 1 and len(np.unique(mesh.nodes, axis=0)) == len(mesh.nodes),

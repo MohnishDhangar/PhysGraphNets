@@ -44,6 +44,17 @@ def test_mesher(tmp_path):
         2.2 * 0.41
     )
     assert np.sum(mesh.boundary_edge_tags == "obstacle") == len(case.boundary)
+    from physgraph.general.independence import compare
+    from physgraph.general.meshing import motion_control
+
+    for region, expected in [
+        ("interior", "isolated_interior_motion"),
+        ("body", "localized_wall_motion"),
+    ]:
+        moved = motion_control(mesh, region)
+        d = compare(mesh, case, moved, case)
+        assert d["same_oriented_connectivity"] and d["vertex_motion"]["vertices"] > 0
+        assert d["screen"][expected] and not d["screen"]["unseen_mesh_candidate"]
     with pytest.raises(FileExistsError):
         generate(case, path, TOOL)
     with pytest.raises(ValueError, match="space"):
@@ -61,3 +72,20 @@ def test_mesher(tmp_path):
         bad.write_text("\n".join(copy))
         with pytest.raises(ValueError):
             read(case, bad)
+
+
+def test_all_fixtures():
+    from physgraph.general.fixtures import geometries, layouts
+    from physgraph.general.validation import Admission
+
+    assert len(geometries()) == 12
+    for name, body in geometries().items():
+        for _, g, recipe in layouts(body, name):
+            case = plan(g, recipe)
+            assert Geometry.restore(case.geometry).resolve() == case.geometry
+            assert case.descriptors["minimum_passage"] > 0
+        for ulps in (32, 512):
+            assert (
+                plan(body, policy=Admission(ulps=ulps)).descriptors["orientation"]
+                == "CCW"
+            )
