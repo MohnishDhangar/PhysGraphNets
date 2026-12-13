@@ -24,6 +24,7 @@ def test_invariance():
     assert d["minimum_passage"] == pytest.approx(0.02)
     for p in [U[::-1], np.roll(U, 3, axis=0)]:
         assert g.resolve() == poly(p).resolve()
+    assert admit(poly(U[::-1]))["input_orientation"] == "CW"
     for s in [0.001, 1, 50]:
         h = replace(
             poly(U * s),

@@ -23,6 +23,20 @@ PARAMETERS = dict(
 )
 
 
+DEFINITIONS = {
+    "circle": "radius * (cos(t),sin(t))",
+    "ellipse": "(a*cos(t),b*sin(t))",
+    "square": "max(abs(x),abs(y)) = side/2",
+    "rectangle": "max(2*abs(x)/width,2*abs(y)/height) = 1",
+    "rounded_rectangle": "rectangle inset by radius, Minkowski sum with disk of radius",
+    "regular_polygon": "CCW circumcircle vertices at t = 2*pi*j/sides",
+    "polygon": "straight segments between successive vertices, implicit closing edge",
+    "polyline": "straight segments with explicit closure",
+    "harmonic": "r(t) = radius*(1+sum(a_k*cos(k*t)+b_k*sin(k*t))), k starts at 1",
+    "naca": "closed symmetric NACA, -0.1036 quartic coefficient, chord midpoint origin",
+}
+
+
 def encode(value):
     return json.dumps(
         value, allow_nan=False, sort_keys=True, separators=(",", ":")
@@ -140,7 +154,8 @@ class Geometry:
             "missing source",
         )
         check(
-            self.family in PARAMETERS
+            isinstance(self.family, str)
+            and self.family in PARAMETERS
             and isinstance(self.parameters, dict)
             and set(self.parameters) == set(PARAMETERS[self.family].split()),
             "unknown family or parameter mismatch",
@@ -150,6 +165,13 @@ class Geometry:
             and 12 <= self.samples <= 2048
             and not self.samples % 4,
             "samples must be a multiple of 4 in [12,2048]",
+        )
+        check(
+            type(self.rotation_deg) in (float, int)
+            and type(self.length) in (float, int)
+            and np.asarray(self.channel).dtype.kind in "iuf"
+            and np.asarray(self.center).dtype.kind in "iuf",
+            "dimensions and placement must be real numbers",
         )
         box = np.array(self.channel, float)
         center = np.array(self.center, float)
@@ -162,7 +184,12 @@ class Geometry:
         )
         k = self.parameters.copy()
         for key, value in k.items():
-            if key not in ("vertices", "coefficients", "sides"):
+            if key in ("vertices", "coefficients"):
+                check(
+                    np.asarray(value).dtype.kind in "iuf",
+                    "coordinates and coefficients must be real numbers",
+                )
+            elif key != "sides":
                 check(
                     type(value) in (float, int) and np.isfinite(value) and value > 0,
                     "invalid " + key,
@@ -203,6 +230,7 @@ class Geometry:
         return dict(
             spec=spec,
             geometry_id=gid,
+            definition=DEFINITIONS[self.family],
             outline=outline.tolist(),
             dimensions=np.ptp(outline, axis=0).tolist(),
             approximation_id=digest(["chords/1", box.tolist(), outline.tolist()]),
@@ -210,7 +238,10 @@ class Geometry:
 
     @classmethod
     def restore(cls, record):
-        obj = cls(**record["spec"])
+        try:
+            obj = cls(**record["spec"])
+        except (TypeError, KeyError) as e:
+            raise ValueError("missing or unsupported geometry metadata") from e
         check(
             encode(obj.resolve()) == encode(record),
             "geometry digest or outline mismatch",
@@ -220,12 +251,71 @@ class Geometry:
 
 def from_channel(case):
     """Preserve even a nonstandard historical sampled body as measured, without fitting."""
-    return Geometry(
-        "polygon",
-        {"vertices": (case.polygon() - case.center).tolist()},
-        tuple(case.center),
-        (case.length, case.height),
+    opts = dict(
+        center=tuple(case.center),
+        channel=(case.length, case.height),
         length=case.scales[1],
         source="teacher.Channel/" + case.geometry_id,
         parent=case.geometry_id,
     )
+    body = canonical(case.polygon())
+    spec = case.spec["geometry"]
+    if len(spec.get("cos_xy", [])) == len(spec.get("sin_xy", [])) == 1:
+        (a, b), (c, d) = spec["cos_xy"][0], spec["sin_xy"][0]
+        if (
+            b == c == 0
+            and min(a, d) > 0
+            and 12 <= len(body) <= 2048
+            and len(body) % 4 == 0
+        ):
+            candidate = Geometry("ellipse", dict(a=a, b=d), samples=len(body), **opts)
+            if np.array_equal(body, candidate.resolve()["outline"]):
+                return candidate
+    sampled = Geometry("polygon", {"vertices": (body - case.center).tolist()}, **opts)
+    check(
+        np.array_equal(body, sampled.resolve()["outline"]),
+        "adapter cannot preserve historical coordinates exactly",
+    )
+    return sampled
+
+
+def from_dfg(case, mesh):
+    """Map DFG's undirected exterior tags to fluid-left edges without changing any cell."""
+    from dataclasses import replace
+
+    from physgraph.fem.boundary import exterior_edges
+
+    tags = {
+        "left": "inlet",
+        "right": "right",
+        "bottom": "wall",
+        "top": "wall",
+        "cylinder": "obstacle",
+    }
+    check(set(mesh.boundary_edge_tags) == set(tags), "unexpected DFG boundary groups")
+    lookup = {
+        tuple(sorted(edge)): tags[tag]
+        for edge, tag in zip(mesh.boundary_edges, mesh.boundary_edge_tags, strict=True)
+    }
+    edges = exterior_edges(mesh)
+    mapped = np.array([lookup[tuple(sorted(x))] for x in edges])
+    body = np.unique(edges[mapped == "obstacle"])
+    g = Geometry(
+        "circle",
+        dict(radius=case.radius),
+        tuple(case.center),
+        (case.length, case.height),
+        length=2 * case.radius,
+        samples=len(body),
+        source="cylinder_flow_mesh",
+        lineage=case.name,
+    )
+    x, y = (mesh.nodes[body] - case.center).T
+    order = np.argsort(np.arctan2(y, x))
+    check(
+        np.array_equal(
+            canonical(mesh.nodes[body[order]]), np.array(g.resolve()["outline"])
+        ),
+        "DFG contour differs from declared regular polygon",
+    )
+    return g, replace(mesh, boundary_edges=edges, boundary_edge_tags=mapped)

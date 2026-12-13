@@ -153,7 +153,11 @@ def admit(g: Geometry, policy=Admission()):
     )
     separation, gaps = _distances(p, v, length, tol)
     throat = min([gap] + [d for d, _, _ in gaps])
-    check(throat > tol and throat >= policy.min_passage, "unresolved narrow passage")
+    lower_bound = min([gap - err] + [d - 2 * err for d, _, _ in gaps])
+    check(
+        lower_bound > tol and lower_bound >= policy.min_passage,
+        "unresolved narrow passage",
+    )
     turns = np.arctan2(z, dot)
     curvature = 2 * np.sin(turns) / np.linalg.norm(prev + v, axis=1)
     # Four obstacle-to-domain witnesses, plus detected concave bottlenecks.
@@ -165,6 +169,12 @@ def admit(g: Geometry, policy=Admission()):
             b[axis] = side
             paths.append([a.tolist(), b.tolist()])
     paths.extend([a, b] for d, a, b in gaps)
+    source_orientation = "CCW"
+    if g.family in ("polygon", "polyline"):
+        local = np.array(g.parameters["vertices"], dtype=float)
+        local -= local[0]
+        if cross(local, np.roll(local, -1, axis=0)).sum() < 0:
+            source_orientation = "CW"
     return dict(
         area=area,
         perimeter=float(length.sum()),
@@ -174,6 +184,7 @@ def admit(g: Geometry, policy=Admission()):
         blockage=float(h / box[1]),
         clearance=gap,
         minimum_passage=throat,
+        passage_lower_bound=lower_bound,
         passages=paths,
         minimum_feature=float(min(length.min(), separation)),
         shortest_edge=float(length.min()),
@@ -181,6 +192,7 @@ def admit(g: Geometry, policy=Admission()):
         curvature_per_m=curvature.tolist() if err else None,
         convex=bool(np.all(z >= -tol * np.maximum(length, np.roll(length, 1)))),
         orientation="CCW",
+        input_orientation=source_orientation,
         tolerance_m=tol,
         chord_bound_m=err,
         policy=asdict(policy),
